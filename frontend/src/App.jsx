@@ -1,5 +1,5 @@
 import { Routes, Route, useLocation, Navigate, Link } from 'react-router-dom';
-import { useEffect, lazy, Suspense } from 'react';
+import { Component, useEffect, lazy, Suspense } from 'react';
 import MainLayout from './components/MainLayout';
 import Loader from './components/Loader';
 import Home from './pages/Home';
@@ -62,6 +62,12 @@ const AdminPPID = lazy(() => import('./pages/Admin/PPID'));
 const AdminProfil = lazy(() => import('./pages/Admin/Profil'));
 const AdminTema = lazy(() => import('./pages/Admin/Tema'));
 const AdminPosterStudio = lazy(() => import('./pages/Admin/PosterStudio'));
+const AdminInfoPariwisata = lazy(() => import('./pages/Admin/InfoPariwisata'));
+const AdminLayananMasuk = lazy(() => import('./pages/Admin/LayananMasuk'));
+const AdminUsers = lazy(() => import('./pages/Admin/Users'));
+const AdminToastProvider = lazy(() =>
+  import('./pages/Admin/components/AdminUI').then((m) => ({ default: m.AdminToastProvider }))
+);
 
 import api from './services/api';
 import { useLanguage } from './context/LanguageContext';
@@ -90,6 +96,38 @@ const ProtectedRoute = ({ children }) => {
   }
   return children;
 };
+
+// Error Boundary agar error tak terduga tidak membuat halaman blank putih
+class AppErrorBoundary extends Component {
+  constructor(props) {
+    super(props);
+    this.state = { hasError: false, message: '' };
+  }
+  static getDerivedStateFromError(error) {
+    return { hasError: true, message: error?.message || 'Terjadi kesalahan saat memuat halaman.' };
+  }
+  componentDidCatch(error, info) {
+    console.error('UI ErrorBoundary caught:', error, info);
+  }
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div className="min-h-screen flex flex-col items-center justify-center bg-slate-50 px-4 text-center">
+          <h1 className="text-xl font-bold text-slate-900 mb-2">Halaman mengalami kendala</h1>
+          <p className="text-sm text-slate-600 max-w-md mb-5">{this.state.message}</p>
+          <button
+            type="button"
+            onClick={() => window.location.reload()}
+            className="px-5 py-2.5 rounded-xl bg-[#1F5BA6] hover:bg-[#164480] text-white text-sm font-bold cursor-pointer"
+          >
+            Muat Ulang Halaman
+          </button>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
 
 // Halaman 404 untuk rute publik yang tidak ditemukan
 const NotFoundPage = ({ language }) => {
@@ -127,27 +165,35 @@ function App() {
 
   if (isAdmin) {
     return (
-      <Suspense fallback={<div className="min-h-screen flex items-center justify-center bg-slate-50 text-slate-500 text-sm">Memuat Portal Admin...</div>}>
-        <Routes>
-          <Route path="/portal-internal-dispar" element={<Navigate to="/portal-internal-dispar/login" replace />} />
-          <Route path="/portal-internal-dispar/login" element={<AdminLogin />} />
-          <Route path="/portal-internal-dispar/dashboard" element={<ProtectedRoute><AdminDashboard /></ProtectedRoute>} />
-          <Route path="/portal-internal-dispar/slider" element={<ProtectedRoute><AdminSlider /></ProtectedRoute>} />
-          <Route path="/portal-internal-dispar/berita" element={<ProtectedRoute><AdminBerita /></ProtectedRoute>} />
-          <Route path="/portal-internal-dispar/dtw" element={<ProtectedRoute><AdminDTW /></ProtectedRoute>} />
-          <Route path="/portal-internal-dispar/desa-wisata" element={<ProtectedRoute><AdminDesaWisata /></ProtectedRoute>} />
-          <Route path="/portal-internal-dispar/profil" element={<ProtectedRoute><AdminProfil /></ProtectedRoute>} />
-          <Route path="/portal-internal-dispar/ppid" element={<ProtectedRoute><AdminPPID /></ProtectedRoute>} />
-          <Route path="/portal-internal-dispar/poster" element={<ProtectedRoute><AdminPosterStudio /></ProtectedRoute>} />
-          <Route path="/portal-internal-dispar/tema" element={<ProtectedRoute><AdminTema /></ProtectedRoute>} />
-          <Route path="*" element={<Navigate to="/portal-internal-dispar/login" replace />} />
-        </Routes>
-      </Suspense>
+      <AppErrorBoundary>
+        <Suspense fallback={<div className="min-h-screen flex items-center justify-center bg-slate-50 text-slate-500 text-sm">Memuat Portal Admin...</div>}>
+          <AdminToastProvider>
+          <Routes>
+            <Route path="/portal-internal-dispar" element={<Navigate to="/portal-internal-dispar/login" replace />} />
+            <Route path="/portal-internal-dispar/login" element={<AdminLogin />} />
+            <Route path="/portal-internal-dispar/dashboard" element={<ProtectedRoute><AdminDashboard /></ProtectedRoute>} />
+            <Route path="/portal-internal-dispar/slider" element={<ProtectedRoute><AdminSlider /></ProtectedRoute>} />
+            <Route path="/portal-internal-dispar/berita" element={<ProtectedRoute><AdminBerita /></ProtectedRoute>} />
+            <Route path="/portal-internal-dispar/dtw" element={<ProtectedRoute><AdminDTW /></ProtectedRoute>} />
+            <Route path="/portal-internal-dispar/desa-wisata" element={<ProtectedRoute><AdminDesaWisata /></ProtectedRoute>} />
+            <Route path="/portal-internal-dispar/info-pariwisata" element={<ProtectedRoute><AdminInfoPariwisata /></ProtectedRoute>} />
+            <Route path="/portal-internal-dispar/profil" element={<ProtectedRoute><AdminProfil /></ProtectedRoute>} />
+            <Route path="/portal-internal-dispar/ppid" element={<ProtectedRoute><AdminPPID /></ProtectedRoute>} />
+            <Route path="/portal-internal-dispar/layanan-masuk" element={<ProtectedRoute><AdminLayananMasuk /></ProtectedRoute>} />
+            <Route path="/portal-internal-dispar/poster" element={<ProtectedRoute><AdminPosterStudio /></ProtectedRoute>} />
+            <Route path="/portal-internal-dispar/tema" element={<ProtectedRoute><AdminTema /></ProtectedRoute>} />
+            <Route path="/portal-internal-dispar/users" element={<ProtectedRoute><AdminUsers /></ProtectedRoute>} />
+            <Route path="*" element={<Navigate to="/portal-internal-dispar/login" replace />} />
+          </Routes>
+          </AdminToastProvider>
+        </Suspense>
+      </AppErrorBoundary>
     );
   }
 
   return (
-    <MainLayout language={language} setLanguage={setLanguage}>
+    <AppErrorBoundary>
+      <MainLayout language={language} setLanguage={setLanguage}>
       <Suspense fallback={<Loader text={language === 'EN' ? 'Loading page...' : 'Memuat halaman...'} />}>
       <Routes>
         {/* Anti-Scraping / Obfuscation: Blokir dan redirect rute admin umum ke beranda */}
@@ -218,6 +264,7 @@ function App() {
       </Routes>
       </Suspense>
     </MainLayout>
+    </AppErrorBoundary>
   );
 }
 

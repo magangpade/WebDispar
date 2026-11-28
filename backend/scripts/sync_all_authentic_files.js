@@ -54,7 +54,7 @@ async function run() {
   console.log('\n--- 3. Setting up /laporan/ files ---');
   copyIfSrcExists('images/LAKIP/DISPAR_LAKIP_2020_compressed.pdf', 'laporan/laporan-ppid-2020.pdf');
   copyIfSrcExists('images/PerjanjianKinerja/DISPAR_Perjanjian_Kinerja_2021_compressed.pdf', 'laporan/laporan-ppid-2021.pdf');
-  copyIfSrcExists('images/Cascading/CASCADING_KINERJA_2022.pdf', 'laporan/laporan-ppid-2022.pdf');
+  copyIfSrcExists('images/Cascading/Diagram_Sasaran_Dinas_Pariwisata_1776139418795_-_2025.pdf', 'laporan/laporan-ppid-2022.pdf');
   copyIfSrcExists('images/CALK/CALK_DINAS_PARIWISATA_AUDITED_2023.pdf', 'laporan/laporan-ppid-2023.pdf');
   copyIfSrcExists('images/LPPD/LPPD_DISPAR_TAHUN_2024_-_Fix.pdf', 'laporan/laporan-ppid-2024.pdf');
 

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
-import { Calendar, Newspaper, Pencil, Plus, Search, Trash2 } from 'lucide-react';
+import { Calendar, ChevronLeft, ChevronRight, Newspaper, Pencil, Plus, Search, Trash2 } from 'lucide-react';
 import api from '../../services/api';
 import { getImageSrc } from '../../utils/imageHelper';
 import {
@@ -13,6 +13,7 @@ import {
   AdminDrawer,
   AdminDropzone,
   AdminLayout,
+  AdminMediaPreviewModal,
   AdminPageShell,
   useAdminToast,
 } from './components/AdminUI';
@@ -40,8 +41,11 @@ const AdminBerita = () => {
 
   const [beritaList, setBeritaList] = useState([]);
   const [totalBerita, setTotalBerita] = useState(0);
+  const [page, setPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
+  const [debouncedSearch, setDebouncedSearch] = useState('');
 
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -49,16 +53,30 @@ const AdminBerita = () => {
   const [form, setForm] = useState(emptyForm);
   const [file, setFile] = useState(null);
   const [preview, setPreview] = useState(null);
+  const [previewMedia, setPreviewMedia] = useState(null);
 
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [deleting, setDeleting] = useState(false);
 
-  const fetchBerita = async () => {
+  useEffect(() => {
+    const t = setTimeout(() => {
+      setDebouncedSearch((prev) => {
+        if (prev !== search) setPage(1);
+        return search;
+      });
+    }, 300);
+    return () => clearTimeout(t);
+  }, [search]);
+
+  const fetchBerita = async (targetPage = page, query = debouncedSearch) => {
     setLoading(true);
     try {
-      const res = await api.get('/berita?limit=150');
+      const params = new URLSearchParams({ page: String(targetPage), limit: '15' });
+      if (query.trim()) params.set('q', query.trim());
+      const res = await api.get(`/berita?${params.toString()}`);
       setBeritaList(res.data?.data || []);
       setTotalBerita(res.data?.total || (res.data?.data?.length ?? 0));
+      setTotalPages(Math.max(1, res.data?.totalPages || 1));
     } catch {
       showToast('Gagal memuat daftar berita', 'error');
     } finally {
@@ -67,8 +85,8 @@ const AdminBerita = () => {
   };
 
   useEffect(() => {
-    fetchBerita();
-  }, []);
+    fetchBerita(page, debouncedSearch);
+  }, [page, debouncedSearch]);
 
   const openAdd = () => {
     setEditItem(null);
@@ -225,7 +243,22 @@ const AdminBerita = () => {
                     variants={staggerItem}
                     className="admin-news-row glass"
                   >
-                    <div className="admin-thumb">
+                    <div
+                      className="admin-thumb"
+                      role={item.gambar ? 'button' : undefined}
+                      tabIndex={item.gambar ? 0 : undefined}
+                      style={{ cursor: item.gambar ? 'pointer' : 'default' }}
+                      title={item.gambar ? 'Klik untuk preview gambar' : undefined}
+                      onClick={() => {
+                        if (item.gambar) {
+                          setPreviewMedia({
+                            url: getImageSrc(item.gambar, '/images/admin/danau-lindu.jpg'),
+                            title: item.judul,
+                            type: 'image',
+                          });
+                        }
+                      }}
+                    >
                       {item.gambar ? (
                         <img
                           src={getImageSrc(item.gambar, '/images/admin/danau-lindu.jpg')}
@@ -277,6 +310,32 @@ const AdminBerita = () => {
                 );
               })}
             </motion.div>
+          )}
+
+          {totalPages > 1 && (
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10, marginTop: 18 }}>
+              <button
+                type="button"
+                className="admin-btn admin-btn-sm admin-btn-ghost"
+                disabled={page <= 1}
+                onClick={() => setPage((p) => Math.max(1, p - 1))}
+              >
+                <ChevronLeft className="ic-sm" />
+                <span>Sebelumnya</span>
+              </button>
+              <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--ink-soft)' }}>
+                Halaman {page} / {totalPages}
+              </span>
+              <button
+                type="button"
+                className="admin-btn admin-btn-sm admin-btn-ghost"
+                disabled={page >= totalPages}
+                onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+              >
+                <span>Berikutnya</span>
+                <ChevronRight className="ic-sm" />
+              </button>
+            </div>
           )}
         </div>
       </AdminPageShell>
@@ -373,6 +432,8 @@ const AdminBerita = () => {
           />
         </div>
       </AdminDrawer>
+
+      <AdminMediaPreviewModal media={previewMedia} onClose={() => setPreviewMedia(null)} />
 
       <AdminConfirmModal
         open={Boolean(deleteTarget)}

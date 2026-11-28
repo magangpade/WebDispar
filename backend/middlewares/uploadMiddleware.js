@@ -19,11 +19,12 @@ const storage = multer.diskStorage({
 });
 
 const fileFilter = (req, file, cb) => {
-  const allowed = /jpeg|jpg|png|gif|pdf|doc|docx/;
-  const ext = allowed.test(path.extname(file.originalname).toLowerCase());
-  const mime = allowed.test(file.mimetype);
+  const allowedExt = /\.(jpeg|jpg|png|gif|webp|pdf|doc|docx)$/i;
+  const allowedMime = /^(image\/(jpeg|jpg|png|gif|webp)|application\/pdf|application\/msword|application\/vnd\.openxmlformats-officedocument\.wordprocessingml\.document)$/i;
+  const ext = allowedExt.test(path.extname(file.originalname).toLowerCase());
+  const mime = allowedMime.test(file.mimetype);
   if (ext && mime) cb(null, true);
-  else cb(new Error('Format file tidak didukung'));
+  else cb(new Error('Format file tidak didukung (gunakan JPG, PNG, GIF, WEBP, PDF, DOC, atau DOCX)'));
 };
 
 const upload = multer({ storage, fileFilter, limits: { fileSize: 5 * 1024 * 1024 } });

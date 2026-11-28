@@ -185,7 +185,7 @@ const Regulasi = () => {
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Cari regulasi, RIPPARDA, Permen, Perda..."
-                  className="w-full pl-10 pr-4 py-2.5 text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-purple-600 focus:border-transparent transition"
+                  className="w-full pl-10 pr-4 py-2.5 text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-primary-600 focus:border-transparent transition"
                 />
                 {searchQuery && (
                   <button
@@ -201,7 +201,7 @@ const Regulasi = () => {
               <div className="flex flex-wrap items-center gap-4 text-xs">
                 <div className="flex items-center gap-2 text-slate-500 font-medium">
                   <CheckCircle2 size={16} className="text-emerald-500" />
-                  <span>11 Dokumen Resmi Lokal (100% PDF Valid)</span>
+                  <span>{data.length} Dokumen Resmi</span>
                 </div>
 
                 <div className="flex items-center gap-2 text-slate-600 font-medium border-l border-slate-200 pl-4">
@@ -212,7 +212,7 @@ const Regulasi = () => {
                       onClick={() => setPageSize(size)}
                       className={`px-2.5 py-1 rounded-md text-xs font-bold transition ${
                         pageSize === size
-                          ? 'bg-purple-700 text-white'
+                          ? 'bg-primary-600 text-white'
                           : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
                       }`}
                     >
@@ -247,25 +247,25 @@ const Regulasi = () => {
                   return (
                     <div
                       key={item.id || idx}
-                      className="p-4 md:p-5 hover:bg-purple-50/40 transition-colors flex flex-col md:flex-row md:items-center justify-between gap-4 group"
+                      className="p-4 md:p-5 hover:bg-primary-50/40 transition-colors flex flex-col md:flex-row md:items-center justify-between gap-4 group"
                     >
                       <div className="flex items-start gap-3 flex-1 min-w-0">
                         {/* Number Indicator */}
-                        <div className="w-7 h-7 rounded-lg bg-slate-100 text-slate-700 font-bold text-xs flex items-center justify-center flex-shrink-0 group-hover:bg-purple-700 group-hover:text-white transition-colors">
+                        <div className="w-7 h-7 rounded-lg bg-slate-100 text-slate-700 font-bold text-xs flex items-center justify-center flex-shrink-0 group-hover:bg-primary-600 group-hover:text-white transition-colors">
                           {globalIdx}
                         </div>
 
                         {/* Title & Badge */}
                         <div className="flex-1 min-w-0">
-                          <h3 className="text-sm font-bold text-slate-900 group-hover:text-purple-700 transition-colors leading-snug">
+                          <h3 className="text-sm font-bold text-slate-900 group-hover:text-primary-600 transition-colors leading-snug">
                             {item.judul}
                           </h3>
                           <div className="flex items-center gap-3 mt-2 text-xs text-slate-400">
-                            <span className="font-semibold text-purple-700 bg-purple-50 px-2 py-0.5 rounded border border-purple-100">
+                            <span className="font-semibold text-primary-600 bg-primary-50 px-2 py-0.5 rounded border border-primary-100">
                               PDF DOKUMEN
                             </span>
                             <span className="text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded font-medium">
-                              Lokal 100%
+                              Dokumen Resmi
                             </span>
                             <span className="truncate max-w-[200px] text-slate-400">
                               {fileName}
@@ -278,7 +278,7 @@ const Regulasi = () => {
                       <div className="flex items-center gap-2 self-end md:self-center flex-shrink-0">
                         <button
                           onClick={() => setSelectedFile(item)}
-                          className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 hover:text-purple-700 bg-slate-100 hover:bg-purple-100/60 py-2 px-3 rounded-lg transition"
+                          className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 hover:text-primary-600 bg-slate-100 hover:bg-primary-100/60 py-2 px-3 rounded-lg transition"
                           title="Pratinjau Dokumen PDF Langsung"
                         >
                           <Eye size={14} />
@@ -290,7 +290,7 @@ const Regulasi = () => {
                           download
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1.5 text-xs font-bold text-white bg-purple-700 hover:bg-purple-800 py-2 px-3.5 rounded-lg shadow-sm hover:shadow transition"
+                          className="inline-flex items-center gap-1.5 text-xs font-bold text-white bg-primary-600 hover:bg-primary-700 py-2 px-3.5 rounded-lg shadow-sm hover:shadow transition"
                           title="Unduh Berkas PDF Asli"
                         >
                           <Download size={14} />
@@ -333,7 +333,7 @@ const Regulasi = () => {
                     onClick={() => setCurrentPage(page)}
                     className={`w-8 h-8 rounded-lg text-xs font-bold transition ${
                       currentPage === page
-                        ? 'bg-purple-700 text-white shadow-sm'
+                        ? 'bg-primary-600 text-white shadow-sm'
                         : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
                     }`}
                   >
@@ -375,7 +375,7 @@ const Regulasi = () => {
               {/* Modal Header */}
               <div className="p-4 px-6 border-b border-slate-100 flex items-center justify-between bg-slate-50">
                 <div className="flex-1 min-w-0 pr-4">
-                  <span className="inline-block text-[10px] font-bold tracking-wider uppercase text-purple-700 mb-0.5">
+                  <span className="inline-block text-[10px] font-bold tracking-wider uppercase text-primary-600 mb-0.5">
                     Pratinjau Dokumen Regulasi Resmi
                   </span>
                   <h3 className="text-sm md:text-base font-bold text-slate-900 truncate">
@@ -388,7 +388,7 @@ const Regulasi = () => {
                     download
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 text-xs font-bold text-white bg-purple-700 hover:bg-purple-800 px-3 py-1.5 rounded-lg transition"
+                    className="inline-flex items-center gap-1 text-xs font-bold text-white bg-primary-600 hover:bg-primary-700 px-3 py-1.5 rounded-lg transition"
                   >
                     <Download size={14} /> Unduh Berkas
                   </a>

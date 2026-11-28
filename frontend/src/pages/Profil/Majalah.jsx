@@ -4,6 +4,7 @@ import { BookOpen, Download, Eye } from 'lucide-react';
 import { motion } from 'framer-motion';
 import api from '../../services/api';
 import PageHeader from '../../components/PageHeader';
+import { getImageSrc } from '../../utils/imageHelper';
 
 const OFFICIAL_MAJALAH = [
   {
@@ -32,14 +33,39 @@ const OFFICIAL_MAJALAH = [
   },
 ];
 
+const resolveMedia = (val) => {
+  if (!val) return '';
+  const str = String(val).trim();
+  if (!str) return '';
+  if (str.startsWith('http://') || str.startsWith('https://') || str.startsWith('/')) return str;
+  return `/uploads/${str}`;
+};
+
+const toDrivePreviewUrl = (url = '') => {
+  const m = String(url).match(/drive\.google\.com\/file\/d\/([^/]+)/i);
+  return m ? `https://drive.google.com/file/d/${m[1]}/preview` : url;
+};
+
 const Majalah = () => {
   const [majalah, setMajalah] = useState(OFFICIAL_MAJALAH);
 
   useEffect(() => {
     api.get('/profil/majalah')
       .then((res) => {
-        if (res.data?.length && res.data[0].file_pdf) {
-          setMajalah(res.data);
+        const rows = Array.isArray(res.data) ? res.data : [];
+        if (rows.length > 0) {
+          const mapped = rows.map((r) => {
+            const isGambarPdf = /\.pdf(\?.*)?$/i.test(r.gambar || '');
+            const pdfHref = resolveMedia(r.file_pdf) || (isGambarPdf ? resolveMedia(r.gambar) : '') || '#';
+            const coverUrl = r.gambar && !isGambarPdf ? getImageSrc(r.gambar, '') : '';
+            return {
+              judul: r.judul || 'Publikasi Resmi',
+              cover: coverUrl,
+              file_pdf: pdfHref,
+              baca_link: toDrivePreviewUrl(pdfHref),
+            };
+          });
+          setMajalah(mapped);
         }
       })
       .catch(() => {});

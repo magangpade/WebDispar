@@ -2,6 +2,7 @@ import { Helmet } from 'react-helmet-async';
 import { FileText, Shield, CheckCircle2 } from 'lucide-react';
 import { motion } from 'framer-motion';
 import PageHeader from '../../components/PageHeader';
+import DynamicPageSupplement from '../../components/DynamicPageSupplement';
 
 const TugasPPID = () => {
   const tugasPPIDProvinsi = [
@@ -57,6 +58,7 @@ const TugasPPID = () => {
 
       <section className="py-12 lg:py-16">
         <div className="container-custom max-w-5xl space-y-8">
+          <DynamicPageSupplement kategori="ppid_tugas" badge="Pembaruan Tugas PPID" className="" />
           {/* Tugas PPID Provinsi */}
           <motion.div
             initial={{ opacity: 0, y: 30 }}

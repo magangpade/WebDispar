@@ -310,7 +310,7 @@ const PejabatDetailModal = ({ pejabat, detail, onClose, language }) => {
           className="relative w-full max-w-3xl bg-white rounded-3xl shadow-2xl border border-slate-100 overflow-hidden z-10 my-8 max-h-[90vh] flex flex-col"
         >
           {/* Header Banner Gradient */}
-          <div className="relative bg-gradient-to-r from-[#1F5BA6] via-[#383087] to-[#5C2180] text-white p-6 sm:p-8 shrink-0">
+          <div className="relative theme-header-bg text-white p-6 sm:p-8 shrink-0">
             {/* Close Button */}
             <button
               onClick={onClose}

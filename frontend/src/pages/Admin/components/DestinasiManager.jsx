@@ -9,6 +9,7 @@ import {
   AdminDrawer,
   AdminDropzone,
   AdminLayout,
+  AdminMediaPreviewModal,
   AdminPageShell,
   useAdminToast,
 } from './AdminUI';
@@ -44,6 +45,7 @@ const DestinasiManager = ({
   const [form, setForm] = useState({ kabupaten: defaultKabupaten, name: '', deskripsi: '' });
   const [file, setFile] = useState(null);
   const [preview, setPreview] = useState(null);
+  const [previewMedia, setPreviewMedia] = useState(null);
 
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [deleting, setDeleting] = useState(false);
@@ -257,7 +259,21 @@ const DestinasiManager = ({
                   variants={staggerItem}
                   className="admin-card glass"
                 >
-                  <div className="admin-card-img">
+                  <div
+                    className="admin-card-img"
+                    role={item.gambar ? 'button' : undefined}
+                    style={{ cursor: item.gambar ? 'pointer' : 'default' }}
+                    title={item.gambar ? 'Klik untuk preview gambar penuh' : undefined}
+                    onClick={() => {
+                      if (item.gambar) {
+                        setPreviewMedia({
+                          url: getImageSrc(item.gambar, fallbackImg),
+                          title: item[nameKey],
+                          type: 'image',
+                        });
+                      }
+                    }}
+                  >
                     {item.gambar ? (
                       <img
                         src={getImageSrc(item.gambar, fallbackImg)}
@@ -364,6 +380,8 @@ const DestinasiManager = ({
           />
         </div>
       </AdminDrawer>
+
+      <AdminMediaPreviewModal media={previewMedia} onClose={() => setPreviewMedia(null)} />
 
       <AdminConfirmModal
         open={Boolean(deleteTarget)}

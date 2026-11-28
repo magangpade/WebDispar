@@ -91,7 +91,7 @@ const SuratKeputusan = () => {
 
           <div className="card overflow-hidden overflow-x-auto shadow-sm border border-slate-200">
             <table className="w-full min-w-[900px] border-collapse">
-              <thead className="bg-navy-900 text-white">
+              <thead className="theme-header-bg text-white">
                 <tr>
                   <th className="px-5 py-4 text-left text-xs font-bold uppercase tracking-wider w-80">JENIS SK</th>
                   {TAHUN.map((thn) => (

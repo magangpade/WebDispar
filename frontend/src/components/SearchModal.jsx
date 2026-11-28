@@ -222,7 +222,7 @@ const SearchModal = ({ isOpen, onClose, language = 'ID' }) => {
 
               <button
                 type="submit"
-                className="bg-gradient-to-r from-[#1F5BA6] via-[#383087] to-[#5C2180] hover:opacity-95 active:scale-98 text-white font-bold text-xs sm:text-sm px-7 py-3 rounded-xl flex items-center justify-center gap-2 tracking-wider uppercase transition-all shadow-md shadow-purple-900/20 cursor-pointer shrink-0"
+                className="theme-header-bg hover:opacity-95 active:scale-98 text-white font-bold text-xs sm:text-sm px-7 py-3 rounded-xl flex items-center justify-center gap-2 tracking-wider uppercase transition-all shadow-md cursor-pointer shrink-0"
               >
                 <Search className="w-4 h-4 text-amber-300" />
                 <span>{langKey === 'EN' ? 'SEARCH' : 'CARI'}</span>

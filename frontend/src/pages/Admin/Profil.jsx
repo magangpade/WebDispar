@@ -3,10 +3,12 @@ import { useSearchParams } from 'react-router-dom';
 import { motion, useReducedMotion } from 'framer-motion';
 import {
   BookOpen,
+  ExternalLink,
   FileText,
   History,
   Image as ImageIcon,
   Pencil,
+  Play,
   Plus,
   Search,
   Target,
@@ -21,7 +23,10 @@ import {
   AdminDrawer,
   AdminDropzone,
   AdminLayout,
+  AdminMediaCell,
+  AdminMediaPreviewModal,
   AdminPageShell,
+  resolveAdminMediaUrl,
   useAdminToast,
 } from './components/AdminUI';
 import { SCALE, SPRING, getStaggerContainer, getStaggerItem } from './adminMotion';
@@ -33,10 +38,11 @@ const SUB_MENUS = [
   { id: 'tupoksi', label: 'Tupoksi', icon: FileText, desc: 'Tugas Pokok & Fungsi Dinas Pariwisata' },
   { id: 'majalah', label: 'Majalah', icon: BookOpen, desc: 'Publikasi dan majalah promosi pariwisata' },
   { id: 'logo', label: 'Logo Resmi', icon: ImageIcon, desc: 'Aset branding, lambang, dan logo resmi' },
+  { id: 'video_beranda', label: 'Video Beranda', icon: Play, desc: 'Video YouTube Pariwisata & Desa Wisata pada halaman Home' },
 ];
 
 const AdminProfil = () => {
-  const [searchParams, setSearchParams] = useSearchParams();
+  const [searchParams] = useSearchParams();
   const activeSub = searchParams.get('sub') || 'sejarah';
   const { showToast } = useAdminToast();
   const reduce = useReducedMotion();
@@ -50,10 +56,12 @@ const AdminProfil = () => {
   const [submitting, setSubmitting] = useState(false);
   const [drawerMode, setDrawerMode] = useState('konten');
   const [editItem, setEditItem] = useState(null);
-  const [formKonten, setFormKonten] = useState({ judul: '', konten: '', kategori: activeSub });
+  const [formKonten, setFormKonten] = useState({ judul: '', konten: '', kategori: activeSub, file_pdf: '' });
   const [formPejabat, setFormPejabat] = useState({ nama: '', nip: '', jabatan: '', urutan: 1 });
   const [file, setFile] = useState(null);
+  const [pdfFile, setPdfFile] = useState(null);
   const [preview, setPreview] = useState(null);
+  const [previewMedia, setPreviewMedia] = useState(null);
 
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [deleting, setDeleting] = useState(false);
@@ -88,13 +96,14 @@ const AdminProfil = () => {
   const openAdd = () => {
     setEditItem(null);
     setFile(null);
+    setPdfFile(null);
     setPreview(null);
     if (activeSub === 'profil_pimpinan') {
       setDrawerMode('pejabat');
       setFormPejabat({ nama: '', nip: '', jabatan: '', urutan: pejabatList.length + 1 });
     } else {
       setDrawerMode('konten');
-      setFormKonten({ judul: '', konten: '', kategori: activeSub });
+      setFormKonten({ judul: '', konten: '', kategori: activeSub, file_pdf: '' });
     }
     setDrawerOpen(true);
   };
@@ -106,9 +115,12 @@ const AdminProfil = () => {
       judul: item.judul || '',
       konten: item.konten || '',
       kategori: item.kategori || activeSub,
+      file_pdf: item.file_pdf || '',
     });
     setFile(null);
-    setPreview(item.gambar ? getImageSrc(item.gambar, '/images/admin/kantor-dispar.jpg') : null);
+    setPdfFile(null);
+    const isPdf = typeof item.gambar === 'string' && item.gambar.toLowerCase().endsWith('.pdf');
+    setPreview(item.gambar && !isPdf ? getImageSrc(item.gambar, '/images/admin/kantor-dispar.jpg') : null);
     setDrawerOpen(true);
   };
 
@@ -156,6 +168,9 @@ const AdminProfil = () => {
         fd.append('kategori', formKonten.kategori || activeSub);
         if (file) fd.append('gambar', file);
         else if (editItem?.gambar) fd.append('gambar_lama', editItem.gambar);
+        if (pdfFile) fd.append('file_pdf', pdfFile);
+        else if (formKonten.file_pdf?.trim()) fd.append('file_pdf', formKonten.file_pdf.trim());
+        else if (editItem?.file_pdf) fd.append('file_pdf_lama', editItem.file_pdf);
 
         if (editItem) {
           await api.put(`/profil/${editItem.id}`, fd, {
@@ -244,29 +259,6 @@ const AdminProfil = () => {
             </motion.button>
           </div>
 
-          <div className="admin-tabs glass" role="tablist" aria-label="Submenu Profil">
-            {SUB_MENUS.map((sub) => {
-              const Icon = sub.icon;
-              const active = activeSub === sub.id;
-              return (
-                <button
-                  key={sub.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={active}
-                  onClick={() => {
-                    setSearchParams({ sub: sub.id });
-                    setSearch('');
-                  }}
-                  className={`admin-tab ${active ? 'active' : ''}`}
-                >
-                  <Icon className="ic-sm" />
-                  <span>{sub.label}</span>
-                </button>
-              );
-            })}
-          </div>
-
           <div className="admin-toolbar" style={{ marginTop: 4 }}>
             <div className="admin-search-box">
               <Search className="ic" />
@@ -313,7 +305,14 @@ const AdminProfil = () => {
                           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                             <div
                               className="admin-thumb"
-                              style={{ width: 42, height: 42, borderRadius: 10 }}
+                              role={p.foto ? 'button' : undefined}
+                              style={{ width: 42, height: 42, borderRadius: 10, cursor: p.foto ? 'pointer' : 'default' }}
+                              title={p.foto ? 'Klik untuk preview foto' : undefined}
+                              onClick={() => {
+                                if (p.foto) {
+                                  setPreviewMedia({ url: getImageSrc(p.foto, ''), title: p.nama, type: 'image' });
+                                }
+                              }}
                             >
                               {p.foto ? (
                                 <img
@@ -374,25 +373,38 @@ const AdminProfil = () => {
                   variants={staggerItem}
                   className="admin-news-row glass"
                 >
-                  <div className="admin-thumb">
-                    {item.gambar ? (
-                      <img
-                        src={getImageSrc(item.gambar, '/images/admin/kantor-dispar.jpg')}
-                        alt={item.judul}
-                        onError={(e) => {
-                          e.currentTarget.style.display = 'none';
-                        }}
-                      />
-                    ) : (
-                      <FileText className="ic" />
-                    )}
-                  </div>
+                  <AdminMediaCell
+                    file={item.gambar || item.file_pdf}
+                    title={item.judul}
+                    onPreview={setPreviewMedia}
+                  />
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <div className="admin-news-title">{item.judul}</div>
                     <div className="admin-news-date" style={{ display: 'block', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                      {(item.konten || '').replace(/<[^>]+>/g, '').slice(0, 110) || '—'}
+                      {(item.konten || '').replace(/<[^>]+>/g, '').slice(0, 110) || item.file_pdf || '—'}
                     </div>
                   </div>
+                  {item.file_pdf && (
+                    /^https?:\/\//i.test(item.file_pdf) ? (
+                      <a
+                        href={item.file_pdf}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="admin-pdf-pill"
+                        title="Buka tautan majalah / dokumen di tab baru"
+                      >
+                        <ExternalLink size={13} />
+                        <span>Buka Tautan</span>
+                      </a>
+                    ) : (
+                      <AdminMediaCell
+                        file={item.file_pdf}
+                        title={`${item.judul} (Dokumen)`}
+                        label="Preview PDF"
+                        onPreview={setPreviewMedia}
+                      />
+                    )
+                  )}
                   <span className="admin-badge blue">{currentSub.label}</span>
                   <div className="admin-row-actions">
                     <motion.button
@@ -511,30 +523,81 @@ const AdminProfil = () => {
               />
             </div>
             <div className="admin-d-field">
-              <label htmlFor="profilKonten">Isi Konten</label>
+              <label htmlFor="profilKonten">
+                {activeSub === 'video_beranda' ? 'Deskripsi Singkat Video' : 'Isi Konten'}
+              </label>
               <textarea
                 id="profilKonten"
-                rows={6}
-                placeholder="Tulis isi konten..."
+                rows={activeSub === 'video_beranda' ? 3 : 6}
+                placeholder={
+                  activeSub === 'video_beranda'
+                    ? 'Tulis deskripsi singkat video pariwisata...'
+                    : 'Tulis isi konten...'
+                }
                 value={formKonten.konten}
                 onChange={(e) => setFormKonten((f) => ({ ...f, konten: e.target.value }))}
               />
             </div>
             <div className="admin-d-field">
-              <label>Gambar / Lampiran (Opsional)</label>
+              <label htmlFor="profilFilePdf">
+                {activeSub === 'video_beranda'
+                  ? 'Link YouTube Video (Wajib)'
+                  : activeSub === 'majalah'
+                    ? 'Tautan PDF / Google Drive (Opsional jika upload file)'
+                    : 'Tautan Eksternal / Dokumen PDF (Opsional)'}
+              </label>
+              <input
+                id="profilFilePdf"
+                type="text"
+                placeholder={
+                  activeSub === 'video_beranda'
+                    ? 'https://www.youtube.com/watch?v=...'
+                    : 'https://drive.google.com/...'
+                }
+                value={formKonten.file_pdf || ''}
+                onChange={(e) => setFormKonten((f) => ({ ...f, file_pdf: e.target.value }))}
+                required={activeSub === 'video_beranda'}
+              />
+            </div>
+            {activeSub !== 'video_beranda' && (
+              <div className="admin-d-field">
+                <label>Unggah Berkas PDF Lampiran (Opsional)</label>
+                <AdminDropzone
+                  accept=".pdf,.doc,.docx"
+                  fileName={pdfFile?.name || (!/^https?:\/\//i.test(editItem?.file_pdf || '') ? editItem?.file_pdf : '')}
+                  fileUrl={resolveAdminMediaUrl(editItem?.file_pdf)}
+                  onPreviewFile={setPreviewMedia}
+                  hint="Klik untuk unggah PDF (Majalah, SK, Tupoksi, Panduan)"
+                  onFileSelect={(f) => setPdfFile(f)}
+                />
+              </div>
+            )}
+            <div className="admin-d-field">
+              <label>
+                {activeSub === 'video_beranda'
+                  ? 'Thumbnail Kustom (Opsional — otomatis dari YouTube jika kosong)'
+                  : activeSub === 'majalah'
+                    ? 'Gambar Cover Majalah'
+                    : 'Gambar / Ilustrasi (Opsional)'}
+              </label>
               <AdminDropzone
                 accept="image/*,.pdf"
                 previewUrl={preview}
-                fileName={file?.name}
+                fileName={file?.name || editItem?.gambar}
+                fileUrl={resolveAdminMediaUrl(editItem?.gambar)}
+                onPreviewFile={setPreviewMedia}
                 onFileSelect={(f) => {
                   setFile(f);
                   if (f.type.startsWith('image/')) setPreview(URL.createObjectURL(f));
+                  else setPreview(null);
                 }}
               />
             </div>
           </>
         )}
       </AdminDrawer>
+
+      <AdminMediaPreviewModal media={previewMedia} onClose={() => setPreviewMedia(null)} />
 
       <AdminConfirmModal
         open={Boolean(deleteTarget)}

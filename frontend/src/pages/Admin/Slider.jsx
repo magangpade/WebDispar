@@ -8,6 +8,7 @@ import {
   AdminDrawer,
   AdminDropzone,
   AdminLayout,
+  AdminMediaPreviewModal,
   AdminPageShell,
   useAdminToast,
 } from './components/AdminUI';
@@ -25,6 +26,7 @@ const SliderContent = () => {
   const [form, setForm] = useState({ judul: '', urutan: 1, aktif: '1' });
   const [file, setFile] = useState(null);
   const [preview, setPreview] = useState(null);
+  const [previewMedia, setPreviewMedia] = useState(null);
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [deleting, setDeleting] = useState(false);
 
@@ -182,7 +184,17 @@ const SliderContent = () => {
                     variants={staggerItem}
                     className="admin-slider-row glass"
                   >
-                    <div className="admin-slider-img">
+                    <div
+                      className="admin-slider-img"
+                      role={s.gambar ? 'button' : undefined}
+                      style={{ cursor: s.gambar ? 'pointer' : 'default' }}
+                      title={s.gambar ? 'Klik untuk preview gambar penuh' : undefined}
+                      onClick={() => {
+                        if (s.gambar) {
+                          setPreviewMedia({ url: imgSrc, title: s.judul || `Slider #${s.urutan}`, type: 'image' });
+                        }
+                      }}
+                    >
                       {s.gambar ? (
                         <img
                           src={imgSrc}
@@ -293,6 +305,8 @@ const SliderContent = () => {
           />
         </div>
       </AdminDrawer>
+
+      <AdminMediaPreviewModal media={previewMedia} onClose={() => setPreviewMedia(null)} />
 
       <AdminConfirmModal
         open={Boolean(deleteTarget)}

@@ -5,7 +5,7 @@ const {
   getAllProfil, getByKategori, getPejabat,
   createProfil, updateProfil, deleteProfil,
   createPejabat, updatePejabat, deletePejabat,
-  createPesanKontak, getPesanKontak
+  createPesanKontak, getPesanKontak, updatePesanKontak, deletePesanKontak
 } = require('../controllers/profilController');
 const { verifyToken, isAdmin } = require('../middlewares/authMiddleware');
 const upload = require('../middlewares/uploadMiddleware');
@@ -27,11 +27,18 @@ router.put('/pejabat/:id', verifyToken, isAdmin, upload.single('foto'), updatePe
 router.delete('/pejabat/:id', verifyToken, isAdmin, deletePejabat);
 router.post('/pesan', contactLimiter, createPesanKontak);
 router.get('/pesan', verifyToken, isAdmin, getPesanKontak);
+router.put('/pesan/:id', verifyToken, isAdmin, updatePesanKontak);
+router.delete('/pesan/:id', verifyToken, isAdmin, deletePesanKontak);
 
 // Parameterized route after specific routes
+const profilUpload = upload.fields([
+  { name: 'gambar', maxCount: 1 },
+  { name: 'file_pdf', maxCount: 1 },
+]);
+
 router.get('/:kategori', getByKategori);
-router.post('/', verifyToken, isAdmin, upload.single('gambar'), createProfil);
-router.put('/:id', verifyToken, isAdmin, upload.single('gambar'), updateProfil);
+router.post('/', verifyToken, isAdmin, profilUpload, createProfil);
+router.put('/:id', verifyToken, isAdmin, profilUpload, updateProfil);
 router.delete('/:id', verifyToken, isAdmin, deleteProfil);
 
 module.exports = router;

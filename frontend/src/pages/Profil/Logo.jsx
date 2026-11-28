@@ -1,8 +1,10 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { Download, Image as ImageIcon, FileText, ExternalLink } from 'lucide-react';
 import { motion } from 'framer-motion';
 import PageHeader from '../../components/PageHeader';
+import api from '../../services/api';
+import { getImageSrc } from '../../utils/imageHelper';
 
 const OFFICIAL_LOGOS = [
   {
@@ -69,8 +71,41 @@ const GUIDELINES = [
   }
 ];
 
+const resolveMedia = (val) => {
+  if (!val) return '';
+  const str = String(val).trim();
+  if (!str) return '';
+  if (str.startsWith('http://') || str.startsWith('https://') || str.startsWith('/')) return str;
+  return `/uploads/${str}`;
+};
+
 const Logo = () => {
   const [activeTab, setActiveTab] = useState('logo');
+  const [logos, setLogos] = useState(OFFICIAL_LOGOS);
+
+  useEffect(() => {
+    api
+      .get('/profil/logo')
+      .then((res) => {
+        const rows = Array.isArray(res.data) ? res.data : [];
+        if (rows.length > 0) {
+          const mapped = rows.map((r) => {
+            const previewUrl = r.gambar ? getImageSrc(r.gambar, '') : '/images/dinas_pariwisata-COLOR_BLACK.png';
+            const cleanText = String(r.konten || '').replace(/<[^>]+>/g, '').trim();
+            const downloadHref = resolveMedia(r.file_pdf) || previewUrl;
+            return {
+              label: r.judul || 'Logo Resmi',
+              desc: cleanText || 'Aset logo resmi Dinas Pariwisata Sulawesi Tengah',
+              preview: previewUrl,
+              link: downloadHref,
+              format: /\.pdf$/i.test(downloadHref) ? 'PDF' : 'PNG HD',
+            };
+          });
+          setLogos(mapped);
+        }
+      })
+      .catch(() => {});
+  }, []);
 
   return (
     <>
@@ -117,7 +152,7 @@ const Logo = () => {
 
           {activeTab === 'logo' && (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-              {OFFICIAL_LOGOS.map((item, idx) => (
+              {logos.map((item, idx) => (
                 <motion.div
                   key={idx}
                   initial={{ opacity: 0, y: 20 }}

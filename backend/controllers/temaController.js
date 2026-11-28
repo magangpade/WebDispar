@@ -69,15 +69,16 @@ exports.resetTema = async (req, res) => {
   };
   try {
     await db.query(
-      `UPDATE pengaturan_tema SET
-       primary_color = ?,
-       secondary_color = ?,
-       accent_color = ?,
-       highlight_color = ?,
-       nama_tema = ?,
-       badge_icon = ?,
-       seasonal_badge = ?
-       WHERE id = 1`,
+      `INSERT INTO pengaturan_tema (id, primary_color, secondary_color, accent_color, highlight_color, nama_tema, badge_icon, seasonal_badge)
+       VALUES (1, ?, ?, ?, ?, ?, ?, ?)
+       ON DUPLICATE KEY UPDATE
+       primary_color = VALUES(primary_color),
+       secondary_color = VALUES(secondary_color),
+       accent_color = VALUES(accent_color),
+       highlight_color = VALUES(highlight_color),
+       nama_tema = VALUES(nama_tema),
+       badge_icon = VALUES(badge_icon),
+       seasonal_badge = VALUES(seasonal_badge)`,
       [
         defaultTema.primary_color,
         defaultTema.secondary_color,

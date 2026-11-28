@@ -2,6 +2,7 @@ import { Helmet } from 'react-helmet-async';
 import { Target, Flag } from 'lucide-react';
 import { motion } from 'framer-motion';
 import PageHeader from '../../components/PageHeader';
+import DynamicPageSupplement from '../../components/DynamicPageSupplement';
 
 const VisiMisiPPID = () => {
   const visi = 'Terwujudnya Pelayanan Informasi Publik Yang Transparan dan Akuntabel Untuk Memenuhi Hak Pemohon Informasi Sesuai Dengan Ketentuan Peraturan Perundang-Undangan.';
@@ -29,6 +30,7 @@ const VisiMisiPPID = () => {
 
       <section className="py-12 lg:py-16">
         <div className="container-custom max-w-4xl">
+          <DynamicPageSupplement kategori="ppid_visi_misi" badge="Pembaruan Visi & Misi PPID" />
           {/* Visi */}
           <motion.div
             initial={{ opacity: 0, y: 30 }}

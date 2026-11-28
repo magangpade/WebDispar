@@ -1,5 +1,5 @@
 import { Helmet } from 'react-helmet-async';
-import { Target, Flag, ArrowRight, Compass } from 'lucide-react';
+import { ArrowRight, Compass } from 'lucide-react';
 import PageHeader from '../../components/PageHeader';
 import { motion } from 'framer-motion';
 

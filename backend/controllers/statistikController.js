@@ -133,24 +133,74 @@ exports.getWisatawan = async (req, res) => {
   }
 };
 
+const DEFAULT_IKM = {
+  nilai: 89.444,
+  predikat: 'SANGAT BAIK',
+  unsur: [
+    { kode: 'U1', nama: 'Persyaratan', nilai: 3533 },
+    { kode: 'U2', nama: 'Prosedur', nilai: 3533 },
+    { kode: 'U3', nama: 'Waktu Pelayanan', nilai: 3350 },
+    { kode: 'U4', nama: 'Biaya/Tarif', nilai: 3983 },
+    { kode: 'U5', nama: 'Produk Layanan', nilai: 3383 },
+    { kode: 'U6', nama: 'Kompetensi Pelaksana', nilai: 3600 },
+    { kode: 'U7', nama: 'Perilaku Pelaksana', nilai: 3617 },
+    { kode: 'U8', nama: 'Sarana dan Prasarana', nilai: 3350 },
+    { kode: 'U9', nama: 'Penanganan Pengaduan', nilai: 3850 }
+  ]
+};
+
+const ensureIkmTable = async () => {
+  await db.query(`
+    CREATE TABLE IF NOT EXISTS pengaturan_ikm (
+      id INT PRIMARY KEY,
+      nilai DECIMAL(6,3) NOT NULL,
+      predikat VARCHAR(50) NOT NULL,
+      unsur JSON NOT NULL,
+      updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+  `);
+};
+
 exports.getIKM = async (req, res) => {
   try {
-    // Data IKM statis atau dari database
-    res.json({
-      nilai: 89.444,
-      predikat: 'SANGAT BAIK',
-      unsur: [
-        { kode: 'U1', nama: 'Persyaratan', nilai: 3533 },
-        { kode: 'U2', nama: 'Prosedur', nilai: 3533 },
-        { kode: 'U3', nama: 'Waktu Pelayanan', nilai: 3350 },
-        { kode: 'U4', nama: 'Biaya/Tarif', nilai: 3983 },
-        { kode: 'U5', nama: 'Produk Layanan', nilai: 3383 },
-        { kode: 'U6', nama: 'Kompetensi Pelaksana', nilai: 3600 },
-        { kode: 'U7', nama: 'Perilaku Pelaksana', nilai: 3617 },
-        { kode: 'U8', nama: 'Sarana dan Prasarana', nilai: 3350 },
-        { kode: 'U9', nama: 'Penanganan Pengaduan', nilai: 3850 }
-      ]
-    });
+    const cached = cache.get('statistik:ikm');
+    if (cached) return res.json(cached);
+
+    await ensureIkmTable();
+    const [rows] = await db.query('SELECT * FROM pengaturan_ikm WHERE id = 1');
+    let payload = DEFAULT_IKM;
+    if (rows.length > 0) {
+      const row = rows[0];
+      const unsur = typeof row.unsur === 'string' ? JSON.parse(row.unsur) : row.unsur;
+      payload = {
+        nilai: Number(row.nilai),
+        predikat: row.predikat,
+        unsur: Array.isArray(unsur) ? unsur : DEFAULT_IKM.unsur
+      };
+    }
+    cache.set('statistik:ikm', payload, 300000);
+    res.json(payload);
+  } catch (err) {
+    res.json(DEFAULT_IKM);
+  }
+};
+
+exports.updateIKM = async (req, res) => {
+  const { nilai, predikat, unsur } = req.body || {};
+  try {
+    await ensureIkmTable();
+    const cleanNilai = Number(nilai) || DEFAULT_IKM.nilai;
+    const cleanPredikat = String(predikat || 'SANGAT BAIK').trim();
+    const cleanUnsur = Array.isArray(unsur) && unsur.length > 0 ? unsur : DEFAULT_IKM.unsur;
+    await db.query(
+      `INSERT INTO pengaturan_ikm (id, nilai, predikat, unsur)
+       VALUES (1, ?, ?, ?)
+       ON DUPLICATE KEY UPDATE
+       nilai = VALUES(nilai), predikat = VALUES(predikat), unsur = VALUES(unsur)`,
+      [cleanNilai, cleanPredikat, JSON.stringify(cleanUnsur)]
+    );
+    cache.delByPrefix('statistik:');
+    res.json({ message: 'Data IKM berhasil diperbarui', data: { nilai: cleanNilai, predikat: cleanPredikat, unsur: cleanUnsur } });
   } catch (err) {
     res.status(500).json({ message: err.message });
   }

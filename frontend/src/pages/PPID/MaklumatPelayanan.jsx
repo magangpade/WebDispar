@@ -2,6 +2,7 @@ import { Helmet } from 'react-helmet-async';
 import { Shield, CheckCircle2, Download, FileText } from 'lucide-react';
 import { motion } from 'framer-motion';
 import PageHeader from '../../components/PageHeader';
+import DynamicPageSupplement from '../../components/DynamicPageSupplement';
 
 const MaklumatPelayanan = () => {
   const pernyataan = [
@@ -27,6 +28,7 @@ const MaklumatPelayanan = () => {
 
       <section className="py-12 lg:py-16">
         <div className="container-custom max-w-5xl">
+          <DynamicPageSupplement kategori="ppid_maklumat" badge="Pembaruan Maklumat Pelayanan" />
           <motion.div
             initial={{ opacity: 0, y: 30 }}
             whileInView={{ opacity: 1, y: 0 }}

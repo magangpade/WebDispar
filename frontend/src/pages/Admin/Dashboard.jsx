@@ -2,13 +2,17 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, useReducedMotion } from 'framer-motion';
 import {
+  AlertCircle,
   Building2,
   Calendar,
   ChevronRight,
+  ClipboardCheck,
   Compass,
   FileText,
   Home,
   Images,
+  Inbox,
+  Mail,
   MapPin,
   Newspaper,
   Sparkles,
@@ -110,6 +114,13 @@ const QUICK_LINKS = [
     bg: 'color-mix(in srgb, var(--amber) 16%, transparent)',
     color: 'var(--amber-dark)',
   },
+  {
+    label: 'Formulir & Pesan Masuk',
+    to: '/portal-internal-dispar/layanan-masuk?tab=pesan',
+    icon: Inbox,
+    bg: 'rgba(16, 185, 129, 0.13)',
+    color: 'var(--emerald)',
+  },
 ];
 
 const Dashboard = () => {
@@ -124,18 +135,25 @@ const Dashboard = () => {
   });
   const [latestBerita, setLatestBerita] = useState([]);
   const [yearlyStats, setYearlyStats] = useState([]);
+  const [visitorStats, setVisitorStats] = useState({ today: 0, thisWeek: 0, thisMonth: 0, allDays: 0 });
+  const [formCounts, setFormCounts] = useState({ pesan: 0, permohonan: 0, keberatan: 0, survey: 0 });
 
   useEffect(() => {
     let active = true;
     async function loadDashboard() {
       setLoading(true);
       try {
-        const [bRes, slRes, dtwRes, desaRes, thRes] = await Promise.all([
+        const [bRes, slRes, dtwRes, desaRes, thRes, visRes, pesanRes, permRes, kebRes, survRes] = await Promise.all([
           api.get('/berita?limit=5').catch(() => ({ data: { data: [], total: 0 } })),
           api.get('/slider/all').catch(() => ({ data: [] })),
           api.get('/info-pariwisata/dtw').catch(() => ({ data: [] })),
           api.get('/info-pariwisata/desa-wisata').catch(() => ({ data: [] })),
           api.get('/info-pariwisata/statistik-kunjungan/tahun').catch(() => ({ data: [] })),
+          api.get('/statistik/pengunjung?peek=true').catch(() => ({ data: {} })),
+          api.get('/profil/pesan').catch(() => ({ data: [] })),
+          api.get('/ppid/permohonan').catch(() => ({ data: [] })),
+          api.get('/ppid/keberatan').catch(() => ({ data: [] })),
+          api.get('/ppid/survey').catch(() => ({ data: [] })),
         ]);
 
         const years = Array.isArray(thRes.data) && thRes.data.length > 0
@@ -160,6 +178,20 @@ const Dashboard = () => {
         });
         setLatestBerita(Array.isArray(bRes.data?.data) ? bRes.data.data.slice(0, 5) : []);
         setYearlyStats(yearSummaries.filter(Boolean));
+        setFormCounts({
+          pesan: Array.isArray(pesanRes.data) ? pesanRes.data.length : 0,
+          permohonan: Array.isArray(permRes.data) ? permRes.data.length : 0,
+          keberatan: Array.isArray(kebRes.data) ? kebRes.data.length : 0,
+          survey: Array.isArray(survRes.data) ? survRes.data.length : 0,
+        });
+        if (visRes?.data) {
+          setVisitorStats({
+            today: Number(visRes.data.today || 0),
+            thisWeek: Number(visRes.data.thisWeek || 0),
+            thisMonth: Number(visRes.data.thisMonth || 0),
+            allDays: Number(visRes.data.allDays || 0),
+          });
+        }
       } finally {
         if (active) setLoading(false);
       }
@@ -255,6 +287,87 @@ const Dashboard = () => {
               );
             })}
           </motion.div>
+
+          {/* Statistik Pengunjung Website */}
+          <div style={{ marginTop: 22, display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))', gap: 12 }}>
+            {[
+              { label: 'Pengunjung Hari Ini', val: visitorStats.today },
+              { label: 'Minggu Ini', val: visitorStats.thisWeek },
+              { label: 'Bulan Ini', val: visitorStats.thisMonth },
+              { label: 'Total Kunjungan Web', val: visitorStats.allDays },
+            ].map((v) => (
+              <div key={v.label} className="glass" style={{ padding: '14px 16px', borderRadius: 16 }}>
+                <div style={{ fontSize: 12, color: 'var(--ink-soft)', fontWeight: 600 }}>{v.label}</div>
+                <div style={{ fontSize: 22, fontWeight: 800, color: 'var(--blue)', marginTop: 4 }}>
+                  {loading ? '—' : v.val.toLocaleString('id-ID')}
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* Formulir & Layanan Masuk Masyarakat */}
+          <h2 className="admin-section-title">Formulir &amp; Layanan Masuk</h2>
+          <p className="admin-section-sub">
+            Kiriman masyarakat dari keempat formulir online di web publik — klik untuk membaca detail
+          </p>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: 12 }}>
+            {[
+              {
+                label: 'Form Hubungi Kami',
+                val: formCounts.pesan,
+                to: '/portal-internal-dispar/layanan-masuk?tab=pesan',
+                icon: Mail,
+                color: 'var(--blue)',
+              },
+              {
+                label: 'Form Permohonan PPID',
+                val: formCounts.permohonan,
+                to: '/portal-internal-dispar/layanan-masuk?tab=permohonan',
+                icon: FileText,
+                color: 'var(--emerald)',
+              },
+              {
+                label: 'Form Keberatan PPID',
+                val: formCounts.keberatan,
+                to: '/portal-internal-dispar/layanan-masuk?tab=keberatan',
+                icon: AlertCircle,
+                color: '#e11d48',
+              },
+              {
+                label: 'Form Survey Kepuasan',
+                val: formCounts.survey,
+                to: '/portal-internal-dispar/layanan-masuk?tab=survey',
+                icon: ClipboardCheck,
+                color: 'var(--amber-dark)',
+              },
+            ].map((f) => {
+              const Icon = f.icon;
+              return (
+                <Link
+                  key={f.label}
+                  to={f.to}
+                  className="glass"
+                  style={{
+                    padding: '14px 16px',
+                    borderRadius: 16,
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    gap: 10,
+                    textDecoration: 'none',
+                  }}
+                >
+                  <div>
+                    <div style={{ fontSize: 12, color: 'var(--ink-soft)', fontWeight: 600 }}>{f.label}</div>
+                    <div style={{ fontSize: 22, fontWeight: 800, color: f.color, marginTop: 2 }}>
+                      {loading ? '—' : f.val.toLocaleString('id-ID')}
+                    </div>
+                  </div>
+                  <Icon size={20} style={{ color: f.color, flexShrink: 0 }} />
+                </Link>
+              );
+            })}
+          </div>
 
           {/* Destinasi Unggulan */}
           <h2 className="admin-section-title">Destinasi Unggulan</h2>
