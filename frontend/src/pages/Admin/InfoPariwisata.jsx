@@ -17,6 +17,7 @@ import {
   Users,
 } from 'lucide-react';
 import api from '../../services/api';
+import { htmlToPlainText } from '../../utils/sanitize';
 import { formatDateId } from './adminConstants';
 import {
   AdminConfirmModal,
@@ -56,12 +57,18 @@ const AdminInfoPariwisata = () => {
   const validTab = TABS.some((t) => t.id === urlTab) ? urlTab : 'paket';
 
   const [activeTab, setActiveTab] = useState(validTab);
+  // Sub-mode khusus tab 'hunian' & 'statistik': 'data' (angka bulanan) | 'pdf' (dokumen PDF)
+  const [subMode, setSubMode] = useState('data');
 
   useEffect(() => {
     if (urlTab && TABS.some((t) => t.id === urlTab)) {
       setActiveTab(urlTab);
     }
   }, [urlTab]);
+
+  useEffect(() => {
+    setSubMode('data');
+  }, [activeTab]);
 
   const selectTab = (tabId) => {
     setActiveTab(tabId);
@@ -90,10 +97,31 @@ const AdminInfoPariwisata = () => {
 
   const currentTab = TABS.find((t) => t.id === activeTab) || TABS[0];
 
+  const isHunianMonthly = activeTab === 'hunian' && subMode === 'data';
+  const isHunianPdf = activeTab === 'hunian' && subMode === 'pdf';
+  const isStatMonthly = activeTab === 'statistik' && subMode === 'data';
+  const isStatPdf = activeTab === 'statistik' && subMode === 'pdf';
+
+  const activeEndpoint = isHunianMonthly
+    ? '/info-pariwisata/statistik-hunian'
+    : isStatPdf
+      ? '/info-pariwisata/statistik-kunjungan/dokumen'
+      : currentTab.endpoint;
+
+  const activeModeLabel = isHunianMonthly
+    ? 'Data Hunian Bulanan'
+    : isHunianPdf
+      ? 'Dokumen PDF Data Hunian'
+      : isStatMonthly
+        ? 'Statistik Kunjungan Bulanan'
+        : isStatPdf
+          ? 'Dokumen PDF Statistik Kunjungan'
+          : currentTab.label;
+
   const loadData = useCallback(async () => {
     setLoading(true);
     try {
-      const res = await api.get(currentTab.endpoint);
+      const res = await api.get(activeEndpoint);
       if (activeTab === 'ikm') {
         setIkm({
           nilai: Number(res.data?.nilai ?? 89.444),
@@ -105,12 +133,12 @@ const AdminInfoPariwisata = () => {
         setRows(Array.isArray(res.data) ? res.data : []);
       }
     } catch {
-      showToast(`Gagal memuat ${currentTab.label}`, 'error');
+      showToast(`Gagal memuat ${activeModeLabel}`, 'error');
       setRows([]);
     } finally {
       setLoading(false);
     }
-  }, [activeTab, currentTab.endpoint, currentTab.label, showToast]);
+  }, [activeTab, activeEndpoint, activeModeLabel, showToast]);
 
   useEffect(() => {
     setSearch('');
@@ -135,8 +163,19 @@ const AdminInfoPariwisata = () => {
     const today = new Date().toISOString().split('T')[0];
     if (activeTab === 'event') {
       setForm({ judul: '', tanggal: today, lokasi: '', deskripsi: '' });
-    } else if (activeTab === 'statistik') {
+    } else if (isHunianMonthly) {
+      setForm({
+        tahun: String(new Date().getFullYear()),
+        bulan: 'Januari',
+        tpk_bintang: '0',
+        tpk_non_bintang: '0',
+        rata_lama_menginap: '1.5',
+        jumlah_tamu: '0',
+      });
+    } else if (isStatMonthly) {
       setForm({ tahun: String(new Date().getFullYear()), bulan: 'Januari', domestik: '0', mancanegara: '0' });
+    } else if (isStatPdf) {
+      setForm({ tahun: String(new Date().getFullYear()), judul: '', deskripsi: '' });
     } else if (activeTab === 'rencana') {
       setForm({ judul: '', jadwal_rilis: today, status: 'Belum Rilis' });
     } else {
@@ -157,14 +196,29 @@ const AdminInfoPariwisata = () => {
         judul: item.judul || '',
         tanggal: item.tanggal ? String(item.tanggal).split('T')[0] : '',
         lokasi: item.lokasi || '',
-        deskripsi: item.deskripsi || '',
+        deskripsi: htmlToPlainText(item.deskripsi || ''),
       });
-    } else if (activeTab === 'statistik') {
+    } else if (isHunianMonthly) {
+      setForm({
+        tahun: String(item.tahun || new Date().getFullYear()),
+        bulan: item.bulan || 'Januari',
+        tpk_bintang: String(item.tpk_bintang ?? 0),
+        tpk_non_bintang: String(item.tpk_non_bintang ?? 0),
+        rata_lama_menginap: String(item.rata_lama_menginap ?? 0),
+        jumlah_tamu: String(item.jumlah_tamu ?? 0),
+      });
+    } else if (isStatMonthly) {
       setForm({
         tahun: String(item.tahun || new Date().getFullYear()),
         bulan: item.bulan || 'Januari',
         domestik: String(item.domestik ?? 0),
         mancanegara: String(item.mancanegara ?? 0),
+      });
+    } else if (isStatPdf) {
+      setForm({
+        tahun: String(item.tahun || new Date().getFullYear()),
+        judul: item.judul || '',
+        deskripsi: htmlToPlainText(item.deskripsi || ''),
       });
     } else if (activeTab === 'rencana') {
       setForm({
@@ -173,7 +227,7 @@ const AdminInfoPariwisata = () => {
         status: item.status || 'Belum Rilis',
       });
     } else {
-      setForm({ judul: item.judul || '', deskripsi: item.deskripsi || '' });
+      setForm({ judul: item.judul || '', deskripsi: htmlToPlainText(item.deskripsi || '') });
     }
     setDrawerOpen(true);
   };
@@ -182,18 +236,20 @@ const AdminInfoPariwisata = () => {
     e.preventDefault();
     setSubmitting(true);
     try {
-      const isJsonTab = activeTab === 'statistik' || activeTab === 'rencana';
+      const isJsonTab = isStatMonthly || isHunianMonthly || activeTab === 'rencana';
       if (isJsonTab) {
         if (editItem) {
-          await api.put(`${currentTab.endpoint}/${editItem.id}`, form);
-          showToast(`${currentTab.label} berhasil diperbarui`);
+          await api.put(`${activeEndpoint}/${editItem.id}`, form);
+          showToast(`${activeModeLabel} berhasil diperbarui`);
         } else {
-          await api.post(currentTab.endpoint, form);
-          showToast(`${currentTab.label} berhasil ditambahkan`);
+          await api.post(activeEndpoint, form);
+          showToast(`${activeModeLabel} berhasil ditambahkan`);
         }
       } else {
         const fd = new FormData();
-        Object.entries(form).forEach(([k, v]) => fd.append(k, v ?? ''));
+        Object.entries(form).forEach(([k, v]) =>
+          fd.append(k, k === 'deskripsi' ? htmlToPlainText(v ?? '') : (v ?? ''))
+        );
         if (activeTab === 'paket') {
           if (filePrimary) fd.append('gambar', filePrimary);
           else if (editItem?.gambar) fd.append('gambar_lama', editItem.gambar);
@@ -208,17 +264,17 @@ const AdminInfoPariwisata = () => {
         }
         const cfg = { headers: { 'Content-Type': 'multipart/form-data' } };
         if (editItem) {
-          await api.put(`${currentTab.endpoint}/${editItem.id}`, fd, cfg);
-          showToast(`${currentTab.label} berhasil diperbarui`);
+          await api.put(`${activeEndpoint}/${editItem.id}`, fd, cfg);
+          showToast(`${activeModeLabel} berhasil diperbarui`);
         } else {
-          await api.post(currentTab.endpoint, fd, cfg);
-          showToast(`${currentTab.label} berhasil ditambahkan`);
+          await api.post(activeEndpoint, fd, cfg);
+          showToast(`${activeModeLabel} berhasil ditambahkan`);
         }
       }
       setDrawerOpen(false);
       loadData();
     } catch (err) {
-      showToast(err.response?.data?.message || `Gagal menyimpan ${currentTab.label}`, 'error');
+      showToast(err.response?.data?.message || `Gagal menyimpan ${activeModeLabel}`, 'error');
     } finally {
       setSubmitting(false);
     }
@@ -228,12 +284,12 @@ const AdminInfoPariwisata = () => {
     if (!deleteTarget) return;
     setDeleting(true);
     try {
-      await api.delete(`${currentTab.endpoint}/${deleteTarget.id}`);
-      showToast(`${currentTab.label} berhasil dihapus`);
+      await api.delete(`${activeEndpoint}/${deleteTarget.id}`);
+      showToast(`${activeModeLabel} berhasil dihapus`);
       setDeleteTarget(null);
       loadData();
     } catch (err) {
-      showToast(err.response?.data?.message || `Gagal menghapus ${currentTab.label}`, 'error');
+      showToast(err.response?.data?.message || `Gagal menghapus ${activeModeLabel}`, 'error');
     } finally {
       setDeleting(false);
     }
@@ -272,10 +328,33 @@ const AdminInfoPariwisata = () => {
                 transition={SPRING.press}
               >
                 <Plus className="ic-sm" strokeWidth={2.4} />
-                <span>Tambah {currentTab.label}</span>
+                <span>Tambah {activeModeLabel}</span>
               </motion.button>
             )}
           </div>
+
+          {(activeTab === 'hunian' || activeTab === 'statistik') && (
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 18 }}>
+              <button
+                type="button"
+                onClick={() => setSubMode('data')}
+                className={`admin-section-subnav-link ${subMode === 'data' ? 'active' : ''}`}
+                style={{ cursor: 'pointer' }}
+              >
+                <BarChart3 size={14} />
+                <span>{activeTab === 'hunian' ? 'Data Hunian Bulanan (TPK)' : 'Data Kunjungan Bulanan'}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setSubMode('pdf')}
+                className={`admin-section-subnav-link ${subMode === 'pdf' ? 'active' : ''}`}
+                style={{ cursor: 'pointer' }}
+              >
+                <FileText size={14} />
+                <span>{activeTab === 'hunian' ? 'Dokumen PDF Data Hunian' : 'Dokumen PDF Laporan'}</span>
+              </button>
+            </div>
+          )}
 
           {activeTab === 'ikm' ? (
             <form onSubmit={handleSaveIkm} className="glass" style={{ padding: 20, borderRadius: 18 }}>
@@ -358,12 +437,28 @@ const AdminInfoPariwisata = () => {
                   <table className="admin-table">
                     <thead>
                       <tr>
-                        {activeTab === 'statistik' ? (
+                        {isHunianMonthly ? (
+                          <>
+                            <th>Tahun</th>
+                            <th>Bulan</th>
+                            <th>TPK Bintang (%)</th>
+                            <th>TPK Non-Bintang (%)</th>
+                            <th>Lama Menginap</th>
+                            <th>Jumlah Tamu</th>
+                          </>
+                        ) : isStatMonthly ? (
                           <>
                             <th>Tahun</th>
                             <th>Bulan</th>
                             <th>Wisatawan Domestik</th>
                             <th>Mancanegara</th>
+                          </>
+                        ) : isStatPdf ? (
+                          <>
+                            <th>Preview</th>
+                            <th>Tahun</th>
+                            <th>Judul Laporan PDF</th>
+                            <th>Deskripsi</th>
                           </>
                         ) : activeTab === 'event' ? (
                           <>
@@ -392,12 +487,37 @@ const AdminInfoPariwisata = () => {
                     <tbody>
                       {filteredRows.map((item) => (
                         <tr key={item.id}>
-                          {activeTab === 'statistik' ? (
+                          {isHunianMonthly ? (
+                            <>
+                              <td><strong>{item.tahun}</strong></td>
+                              <td>{item.bulan}</td>
+                              <td>{Number(item.tpk_bintang || 0).toFixed(2).replace('.', ',')}%</td>
+                              <td>{Number(item.tpk_non_bintang || 0).toFixed(2).replace('.', ',')}%</td>
+                              <td>{Number(item.rata_lama_menginap || 0).toFixed(2).replace('.', ',')} Hari</td>
+                              <td>{Number(item.jumlah_tamu || 0).toLocaleString('id-ID')}</td>
+                            </>
+                          ) : isStatMonthly ? (
                             <>
                               <td><strong>{item.tahun}</strong></td>
                               <td>{item.bulan}</td>
                               <td>{Number(item.domestik || 0).toLocaleString('id-ID')}</td>
                               <td>{Number(item.mancanegara || 0).toLocaleString('id-ID')}</td>
+                            </>
+                          ) : isStatPdf ? (
+                            <>
+                              <td>
+                                <AdminMediaCell
+                                  file={item.file}
+                                  title={item.judul}
+                                  label="Preview PDF"
+                                  onPreview={setPreviewMedia}
+                                />
+                              </td>
+                              <td><strong>{item.tahun}</strong></td>
+                              <td><strong>{item.judul}</strong></td>
+                              <td style={{ maxWidth: 280, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                                {item.deskripsi || '—'}
+                              </td>
                             </>
                           ) : activeTab === 'event' ? (
                             <>
@@ -472,11 +592,79 @@ const AdminInfoPariwisata = () => {
       <AdminDrawer
         open={drawerOpen}
         onClose={() => setDrawerOpen(false)}
-        title={`${editItem ? 'Edit' : 'Tambah'} ${currentTab.label}`}
+        title={`${editItem ? 'Edit' : 'Tambah'} ${activeModeLabel}`}
         submitting={submitting}
         onSubmit={handleSubmit}
       >
-        {activeTab === 'statistik' ? (
+        {isHunianMonthly ? (
+          <>
+            <div className="admin-d-field">
+              <label>Tahun</label>
+              <input
+                type="number"
+                value={form.tahun || ''}
+                onChange={(e) => setForm((f) => ({ ...f, tahun: e.target.value }))}
+                required
+              />
+            </div>
+            <div className="admin-d-field">
+              <label>Bulan</label>
+              <select
+                value={form.bulan || 'Januari'}
+                onChange={(e) => setForm((f) => ({ ...f, bulan: e.target.value }))}
+              >
+                {BULAN_LIST.map((b) => (
+                  <option key={b} value={b}>{b}</option>
+                ))}
+              </select>
+            </div>
+            <div className="admin-d-field">
+              <label>TPK Hotel Berbintang (%)</label>
+              <input
+                type="number"
+                step="0.01"
+                min="0"
+                max="100"
+                value={form.tpk_bintang ?? 0}
+                onChange={(e) => setForm((f) => ({ ...f, tpk_bintang: e.target.value }))}
+                required
+              />
+            </div>
+            <div className="admin-d-field">
+              <label>TPK Hotel Non-Bintang (%)</label>
+              <input
+                type="number"
+                step="0.01"
+                min="0"
+                max="100"
+                value={form.tpk_non_bintang ?? 0}
+                onChange={(e) => setForm((f) => ({ ...f, tpk_non_bintang: e.target.value }))}
+                required
+              />
+            </div>
+            <div className="admin-d-field">
+              <label>Rata-Rata Lama Menginap (Hari)</label>
+              <input
+                type="number"
+                step="0.01"
+                min="0"
+                value={form.rata_lama_menginap ?? 0}
+                onChange={(e) => setForm((f) => ({ ...f, rata_lama_menginap: e.target.value }))}
+                required
+              />
+            </div>
+            <div className="admin-d-field">
+              <label>Jumlah Tamu Menginap</label>
+              <input
+                type="number"
+                min="0"
+                value={form.jumlah_tamu ?? 0}
+                onChange={(e) => setForm((f) => ({ ...f, jumlah_tamu: e.target.value }))}
+                required
+              />
+            </div>
+          </>
+        ) : isStatMonthly ? (
           <>
             <div className="admin-d-field">
               <label>Tahun</label>
@@ -552,6 +740,17 @@ const AdminInfoPariwisata = () => {
           </>
         ) : (
           <>
+            {isStatPdf && (
+              <div className="admin-d-field">
+                <label>Tahun Laporan</label>
+                <input
+                  type="number"
+                  value={form.tahun || ''}
+                  onChange={(e) => setForm((f) => ({ ...f, tahun: e.target.value }))}
+                  required
+                />
+              </div>
+            )}
             <div className="admin-d-field">
               <label>Judul</label>
               <input
@@ -622,14 +821,20 @@ const AdminInfoPariwisata = () => {
               </>
             ) : (
               <div className="admin-d-field">
-                <label>{activeTab === 'event' ? 'Poster / Gambar Event' : 'Berkas Dokumen / Gambar'}</label>
+                <label>
+                  {activeTab === 'event'
+                    ? 'Poster / Gambar Event'
+                    : (isStatPdf || isHunianPdf)
+                      ? 'Berkas Dokumen PDF'
+                      : 'Berkas Dokumen / Gambar'}
+                </label>
                 <AdminDropzone
-                  accept={activeTab === 'event' ? 'image/*' : '.pdf,.doc,.docx,image/*'}
+                  accept={activeTab === 'event' ? 'image/*' : (isStatPdf || isHunianPdf) ? '.pdf' : '.pdf,.doc,.docx,image/*'}
                   previewUrl={filePrimaryPreview}
                   fileName={filePrimary?.name || editItem?.gambar || editItem?.file}
                   fileUrl={resolveAdminMediaUrl(editItem?.gambar || editItem?.file)}
                   onPreviewFile={setPreviewMedia}
-                  hint="Klik untuk memilih berkas"
+                  hint={(isStatPdf || isHunianPdf) ? 'Klik untuk memilih berkas PDF laporan' : 'Klik untuk memilih berkas'}
                   onFileSelect={(f) => {
                     setFilePrimary(f);
                     setFilePrimaryPreview(f.type?.startsWith('image/') ? URL.createObjectURL(f) : null);

@@ -15,12 +15,13 @@ import {
   Mail,
   MapPin,
   Newspaper,
+  RotateCcw,
   Sparkles,
   TrendingUp,
 } from 'lucide-react';
 import api from '../../services/api';
 import { getImageSrc } from '../../utils/imageHelper';
-import { AdminLayout, AdminPageShell } from './components/AdminUI';
+import { AdminConfirmModal, AdminLayout, AdminPageShell, useAdminToast } from './components/AdminUI';
 import { SPRING, getStaggerContainer, getStaggerItem } from './adminMotion';
 
 export { AdminLayout };
@@ -45,21 +46,21 @@ const formatDateId = (dateStr) => {
 
 const SHOWCASE_SPOTS = [
   {
-    name: 'Danau Lindu',
+    name: 'Danau Tambing',
     loc: 'Taman Nasional Lore Lindu',
-    img: '/images/admin/danau-lindu.jpg',
+    img: '/images/DTWdonggala/NOMINATOR_DESTINASI_MOHAMMAD_ISRA__DANAU_TAMBING.jpg',
     to: '/portal-internal-dispar/dtw',
   },
   {
     name: 'Air Terjun Saluopa',
     loc: 'Tentena, Kab. Poso',
-    img: '/images/admin/air-terjun-saluopa.jpg',
+    img: '/images/DTWdonggala/HARAPAN_1_IG_NOVI_WONOMBONG.jpg',
     to: '/portal-internal-dispar/dtw',
   },
   {
-    name: 'Kepulauan Togian',
-    loc: 'Kab. Tojo Una-Una',
-    img: '/images/admin/kepulauan-togian.jpg',
+    name: 'Kepulauan Togean',
+    loc: 'Pulau Papan, Kab. Tojo Una-Una',
+    img: '/images/TOJOCOE/6_Festival_Pesona_Lipuku_5.jpg',
     to: '/portal-internal-dispar/dtw',
   },
 ];
@@ -125,7 +126,10 @@ const QUICK_LINKS = [
 
 const Dashboard = () => {
   const reduce = useReducedMotion();
+  const { showToast } = useAdminToast();
   const [loading, setLoading] = useState(true);
+  const [resetOpen, setResetOpen] = useState(false);
+  const [resetting, setResetting] = useState(false);
   const [counts, setCounts] = useState({
     berita: 0,
     sliderTotal: 0,
@@ -137,13 +141,14 @@ const Dashboard = () => {
   const [yearlyStats, setYearlyStats] = useState([]);
   const [visitorStats, setVisitorStats] = useState({ today: 0, thisWeek: 0, thisMonth: 0, allDays: 0 });
   const [formCounts, setFormCounts] = useState({ pesan: 0, permohonan: 0, keberatan: 0, survey: 0 });
+  const [unreadForms, setUnreadForms] = useState({ pesan: 0, permohonan: 0, keberatan: 0, survey: 0, total: 0 });
 
   useEffect(() => {
     let active = true;
     async function loadDashboard() {
       setLoading(true);
       try {
-        const [bRes, slRes, dtwRes, desaRes, thRes, visRes, pesanRes, permRes, kebRes, survRes] = await Promise.all([
+        const [bRes, slRes, dtwRes, desaRes, thRes, visRes, pesanRes, permRes, kebRes, survRes, notifRes] = await Promise.all([
           api.get('/berita?limit=5').catch(() => ({ data: { data: [], total: 0 } })),
           api.get('/slider/all').catch(() => ({ data: [] })),
           api.get('/info-pariwisata/dtw').catch(() => ({ data: [] })),
@@ -154,6 +159,7 @@ const Dashboard = () => {
           api.get('/ppid/permohonan').catch(() => ({ data: [] })),
           api.get('/ppid/keberatan').catch(() => ({ data: [] })),
           api.get('/ppid/survey').catch(() => ({ data: [] })),
+          api.get('/ppid/notifications').catch(() => ({ data: {} })),
         ]);
 
         const years = Array.isArray(thRes.data) && thRes.data.length > 0
@@ -184,6 +190,15 @@ const Dashboard = () => {
           keberatan: Array.isArray(kebRes.data) ? kebRes.data.length : 0,
           survey: Array.isArray(survRes.data) ? survRes.data.length : 0,
         });
+        if (notifRes?.data) {
+          setUnreadForms({
+            pesan: Number(notifRes.data.pesan || 0),
+            permohonan: Number(notifRes.data.permohonan || 0),
+            keberatan: Number(notifRes.data.keberatan || 0),
+            survey: Number(notifRes.data.survey || 0),
+            total: Number(notifRes.data.total || 0),
+          });
+        }
         if (visRes?.data) {
           setVisitorStats({
             today: Number(visRes.data.today || 0),
@@ -201,6 +216,20 @@ const Dashboard = () => {
       active = false;
     };
   }, []);
+
+  const handleResetVisitors = async () => {
+    setResetting(true);
+    try {
+      await api.delete('/statistik/pengunjung/reset');
+      setVisitorStats({ today: 0, thisWeek: 0, thisMonth: 0, allDays: 0 });
+      setResetOpen(false);
+      showToast('Statistik pengunjung web berhasil direset ke 0');
+    } catch {
+      showToast('Gagal mereset statistik pengunjung', 'error');
+    } finally {
+      setResetting(false);
+    }
+  };
 
   const maxVisit = useMemo(() => {
     const vals = yearlyStats.flatMap((y) => [Number(y.domestic) || 0, Number(y.international) || 0]);
@@ -289,7 +318,24 @@ const Dashboard = () => {
           </motion.div>
 
           {/* Statistik Pengunjung Website */}
-          <div style={{ marginTop: 22, display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))', gap: 12 }}>
+          <div style={{ marginTop: 24, display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 10, marginBottom: 10 }}>
+            <div>
+              <div style={{ fontSize: 13.5, fontWeight: 800, color: 'var(--ink)' }}>Statistik Pengunjung Web</div>
+              <div style={{ fontSize: 11.5, color: 'var(--ink-soft)' }}>
+                Otomatis menghitung kunjungan publik saat website sudah aktif di domain resmi (localhost tidak dihitung)
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => setResetOpen(true)}
+              className="admin-btn admin-btn-sm admin-btn-ghost"
+              title="Reset seluruh angka kunjungan web menjadi 0"
+            >
+              <RotateCcw className="ic-sm" />
+              <span>Reset ke 0</span>
+            </button>
+          </div>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))', gap: 12 }}>
             {[
               { label: 'Pengunjung Hari Ini', val: visitorStats.today },
               { label: 'Minggu Ini', val: visitorStats.thisWeek },
@@ -308,13 +354,14 @@ const Dashboard = () => {
           {/* Formulir & Layanan Masuk Masyarakat */}
           <h2 className="admin-section-title">Formulir &amp; Layanan Masuk</h2>
           <p className="admin-section-sub">
-            Kiriman masyarakat dari keempat formulir online di web publik — klik untuk membaca detail
+            Kiriman masyarakat dari keempat formulir online di web publik — tanda merah menandakan kiriman baru
           </p>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: 12 }}>
             {[
               {
                 label: 'Form Hubungi Kami',
                 val: formCounts.pesan,
+                unread: unreadForms.pesan,
                 to: '/portal-internal-dispar/layanan-masuk?tab=pesan',
                 icon: Mail,
                 color: 'var(--blue)',
@@ -322,6 +369,7 @@ const Dashboard = () => {
               {
                 label: 'Form Permohonan PPID',
                 val: formCounts.permohonan,
+                unread: unreadForms.permohonan,
                 to: '/portal-internal-dispar/layanan-masuk?tab=permohonan',
                 icon: FileText,
                 color: 'var(--emerald)',
@@ -329,6 +377,7 @@ const Dashboard = () => {
               {
                 label: 'Form Keberatan PPID',
                 val: formCounts.keberatan,
+                unread: unreadForms.keberatan,
                 to: '/portal-internal-dispar/layanan-masuk?tab=keberatan',
                 icon: AlertCircle,
                 color: '#e11d48',
@@ -336,6 +385,7 @@ const Dashboard = () => {
               {
                 label: 'Form Survey Kepuasan',
                 val: formCounts.survey,
+                unread: unreadForms.survey,
                 to: '/portal-internal-dispar/layanan-masuk?tab=survey',
                 icon: ClipboardCheck,
                 color: 'var(--amber-dark)',
@@ -348,6 +398,7 @@ const Dashboard = () => {
                   to={f.to}
                   className="glass"
                   style={{
+                    position: 'relative',
                     padding: '14px 16px',
                     borderRadius: 16,
                     display: 'flex',
@@ -357,6 +408,14 @@ const Dashboard = () => {
                     textDecoration: 'none',
                   }}
                 >
+                  {f.unread > 0 && (
+                    <span
+                      className="admin-notif-badge admin-notif-badge--corner"
+                      title={`${f.unread} kiriman baru belum ditindaklanjuti`}
+                    >
+                      {f.unread > 99 ? '99+' : f.unread}
+                    </span>
+                  )}
                   <div>
                     <div style={{ fontSize: 12, color: 'var(--ink-soft)', fontWeight: 600 }}>{f.label}</div>
                     <div style={{ fontSize: 22, fontWeight: 800, color: f.color, marginTop: 2 }}>
@@ -386,11 +445,11 @@ const Dashboard = () => {
                 </Link>
               ))}
             </div>
-            <Link to="/portal-internal-dispar/profil" className="admin-showcase-office">
-              <img src="/images/admin/kantor-dispar.jpg" alt="Kantor Dinas Pariwisata Sulawesi Tengah" />
+            <Link to="/portal-internal-dispar/dtw" className="admin-showcase-office">
+              <img src="/images/Tugu_Perdamaian_Palu.jpg" alt="Monumen Nosarara Nosabatutu Kota Palu" />
               <span>
-                <span className="admin-photo-name">Kantor Dispar</span>
-                <span className="admin-photo-loc">Dinas Pariwisata Provinsi Sulawesi Tengah</span>
+                <span className="admin-photo-name">Monumen Nosarara Nosabatutu</span>
+                <span className="admin-photo-loc">Ikon Kota Palu · Sulawesi Tengah</span>
               </span>
             </Link>
           </div>
@@ -519,12 +578,18 @@ const Dashboard = () => {
               <div>
                 {QUICK_LINKS.map((q) => {
                   const Icon = q.icon;
+                  const isFormsLink = q.to.includes('/layanan-masuk');
                   return (
                     <Link key={q.to} to={q.to} className="admin-quick-item">
                       <span className="admin-quick-ic" style={{ background: q.bg, color: q.color }}>
                         <Icon className="ic" />
                       </span>
-                      <span>{q.label}</span>
+                      <span style={{ flex: 1 }}>{q.label}</span>
+                      {isFormsLink && unreadForms.total > 0 && (
+                        <span className="admin-notif-badge admin-notif-badge--sm">
+                          {unreadForms.total > 99 ? '99+' : unreadForms.total}
+                        </span>
+                      )}
                       <ChevronRight className="ic-sm chev" strokeWidth={2.4} />
                     </Link>
                   );
@@ -534,6 +599,16 @@ const Dashboard = () => {
           </div>
         </div>
       </AdminPageShell>
+
+      <AdminConfirmModal
+        open={resetOpen}
+        onClose={() => !resetting && setResetOpen(false)}
+        onConfirm={handleResetVisitors}
+        loading={resetting}
+        title="Reset Statistik Pengunjung Web?"
+        message="Seluruh angka pengunjung web (Hari Ini, Minggu Ini, Bulan Ini, dan Total Kunjungan) akan dikembalikan ke 0. Data statistik wisatawan tahunan tidak akan terpengaruh."
+        confirmLabel="Reset ke 0"
+      />
     </AdminLayout>
   );
 };

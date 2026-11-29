@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
-import { Image as ImageIcon, Pencil, Plus, Trash2 } from 'lucide-react';
+import { Image as ImageIcon, Lock, Pencil, Plus, Sparkles, Trash2 } from 'lucide-react';
 import api from '../../services/api';
 import { getImageSrc } from '../../utils/imageHelper';
 import {
@@ -14,11 +14,21 @@ import {
 } from './components/AdminUI';
 import { SCALE, SPRING, getStaggerContainer, getStaggerItem } from './adminMotion';
 
+const HERO_ANIMATED_SLIDE = {
+  title: 'Slider Utama Beranimasi — Destinasi Wisata Unggulan Sulawesi Tengah',
+  subtitle: 'Animasi dual-scene & tipografi resmi Dinas Pariwisata Sulteng (Megalit, Bukit Selena, Paisupok, Lore Lindu, Saluopa & Togian) — Selalu tampil pertama',
+  scenes: [
+    '/images/slider/hero-banner-destinasi-2.jpg?v=4kultra',
+    '/images/slider/hero-banner-destinasi-1.jpg?v=4kultra',
+  ],
+};
+
 const SliderContent = () => {
   const { showToast } = useAdminToast();
   const reduce = useReducedMotion();
 
   const [sliders, setSliders] = useState([]);
+  const [heroSceneIdx, setHeroSceneIdx] = useState(0);
   const [loading, setLoading] = useState(true);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -45,6 +55,14 @@ const SliderContent = () => {
   useEffect(() => {
     fetchSliders();
   }, []);
+
+  useEffect(() => {
+    if (reduce) return;
+    const timer = setInterval(() => {
+      setHeroSceneIdx((prev) => (prev === 0 ? 1 : 0));
+    }, 3500);
+    return () => clearInterval(timer);
+  }, [reduce]);
 
   const openAdd = () => {
     setEditItem(null);
@@ -145,7 +163,7 @@ const SliderContent = () => {
             <div>
               <h1 className="admin-panel-title">Slider</h1>
               <p className="admin-panel-sub">
-                Kelola banner slider pada halaman utama website — {sliders.length} slider, {activeCount} aktif.
+                Kelola banner slider pada halaman utama website — 1 slider utama beranimasi (terkunci) + {sliders.length} slider tambahan ({activeCount} aktif).
               </p>
             </div>
             <motion.button
@@ -166,8 +184,6 @@ const SliderContent = () => {
                 <div key={i} className="admin-skeleton" style={{ height: 98 }} />
               ))}
             </div>
-          ) : sliders.length === 0 ? (
-            <div className="admin-empty-note">Belum ada slider. Klik Tambah Slider untuk membuat banner baru.</div>
           ) : (
             <motion.div
               className="admin-slider-list"
@@ -175,6 +191,125 @@ const SliderContent = () => {
               initial="hidden"
               animate="show"
             >
+              {/* Slide 0: Slider Utama Beranimasi (Bawaan Sistem — Terkunci / Read-only) */}
+              <motion.div
+                variants={staggerItem}
+                className="admin-slider-row glass"
+                style={{
+                  border: '1.5px solid color-mix(in srgb, var(--amber) 45%, transparent)',
+                  background: 'linear-gradient(135deg, rgba(255, 251, 235, 0.72), rgba(255, 255, 255, 0.88))',
+                }}
+              >
+                <div
+                  className="admin-slider-img"
+                  role="button"
+                  style={{ cursor: 'pointer', position: 'relative' }}
+                  title="Klik untuk preview gambar slider utama beranimasi"
+                  onClick={() =>
+                    setPreviewMedia({
+                      url: HERO_ANIMATED_SLIDE.scenes[heroSceneIdx],
+                      title: HERO_ANIMATED_SLIDE.title,
+                      type: 'image',
+                    })
+                  }
+                >
+                  {HERO_ANIMATED_SLIDE.scenes.map((sceneUrl, idx) => (
+                    <img
+                      key={sceneUrl}
+                      src={sceneUrl}
+                      alt={`Slider Utama Beranimasi Adegan ${idx + 1}`}
+                      style={{
+                        position: idx === 0 ? 'relative' : 'absolute',
+                        inset: 0,
+                        width: '100%',
+                        height: '100%',
+                        objectFit: 'cover',
+                        opacity: heroSceneIdx === idx ? 1 : 0,
+                        transition: 'opacity 0.9s ease-in-out',
+                      }}
+                    />
+                  ))}
+                  <span
+                    style={{
+                      position: 'absolute',
+                      bottom: 4,
+                      left: 4,
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: 3,
+                      padding: '2px 6px',
+                      borderRadius: 999,
+                      background: 'rgba(15, 23, 42, 0.82)',
+                      color: '#fcd34d',
+                      fontSize: 9.5,
+                      fontWeight: 700,
+                      letterSpacing: '0.02em',
+                      backdropFilter: 'blur(4px)',
+                    }}
+                  >
+                    <Sparkles size={10} />
+                    <span>Animasi</span>
+                  </span>
+                </div>
+
+                <div className="admin-slider-info">
+                  <div className="admin-slider-name" style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                    <span>{HERO_ANIMATED_SLIDE.title}</span>
+                    <span
+                      className="admin-badge"
+                      style={{
+                        background: 'color-mix(in srgb, var(--amber) 18%, transparent)',
+                        color: 'var(--amber-dark)',
+                        fontSize: 10.5,
+                        fontWeight: 800,
+                      }}
+                    >
+                      Slide #1 · Bawaan Sistem
+                    </span>
+                  </div>
+                  <div className="admin-slider-sub">{HERO_ANIMATED_SLIDE.subtitle}</div>
+                </div>
+
+                <span
+                  className="admin-badge"
+                  style={{
+                    background: 'rgba(5, 150, 105, 0.12)',
+                    color: '#047857',
+                    fontWeight: 700,
+                    whiteSpace: 'nowrap',
+                  }}
+                >
+                  Selalu Aktif
+                </span>
+
+                <div className="admin-row-actions">
+                  <span
+                    title="Slider utama beranimasi dikunci oleh sistem agar animasi dan tata letak hero tetap terjaga"
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: 6,
+                      padding: '7px 12px',
+                      borderRadius: 999,
+                      background: 'rgba(100, 116, 139, 0.12)',
+                      border: '1px solid rgba(100, 116, 139, 0.22)',
+                      color: 'var(--ink-soft)',
+                      fontSize: 12,
+                      fontWeight: 700,
+                      whiteSpace: 'nowrap',
+                      userSelect: 'none',
+                    }}
+                  >
+                    <Lock size={13} />
+                    <span>Terkunci</span>
+                  </span>
+                </div>
+              </motion.div>
+
+              {sliders.length === 0 && (
+                <div className="admin-empty-note">Belum ada slider tambahan. Klik Tambah Slider untuk membuat banner baru.</div>
+              )}
+
               {sliders.map((s) => {
                 const imgSrc = getImageSrc(s.gambar, '/slider/Slider.jpg');
                 const isActive = s.aktif === 1;

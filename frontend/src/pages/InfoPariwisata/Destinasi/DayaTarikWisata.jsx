@@ -1,38 +1,170 @@
 import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
-import { MapPin, Eye, Compass, ChevronLeft, ChevronRight } from 'lucide-react';
-import { motion } from 'framer-motion';
+import { MapPin, Eye, Compass, ChevronLeft, ChevronRight, X, ExternalLink } from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
 import api from '../../../services/api';
 import PageHeader from '../../../components/PageHeader';
 import { useLanguage } from '../../../context/LanguageContext';
 import { KABUPATEN_MAP, slugify } from '../../../utils/translations';
+import { htmlToPlainText, plainTextToHtml } from '../../../utils/sanitize';
 
-const getDescriptionPreview = (html) => {
-  if (!html) return '';
-
-  const document = new DOMParser().parseFromString(html, 'text/html');
-  document.querySelectorAll('script, style, img, iframe, video, audio, svg').forEach((element) => element.remove());
-  return document.body.textContent.replace(/\s+/g, ' ').trim();
+const resolveDestImage = (gambar) => {
+  const image = typeof gambar === 'string' ? gambar.trim() : '';
+  if (!image) return '';
+  return image.startsWith('http') || image.startsWith('/') ? image : `/uploads/${image}`;
 };
 
-const DestinationCard = ({ item, index, isEn }) => {
+const getDescriptionPreview = (raw) => htmlToPlainText(raw).replace(/\s+/g, ' ').trim();
+
+const DestinationDetailModal = ({ item, isEn, onClose }) => {
   const [imageFailed, setImageFailed] = useState(false);
-  const image = typeof item.gambar === 'string' ? item.gambar.trim() : '';
-  const imageSrc = image
-    ? (image.startsWith('http') || image.startsWith('/') ? image : `/uploads/${image}`)
-    : '';
+
+  useEffect(() => {
+    const onKey = (e) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKey);
+    document.body.style.overflow = 'hidden';
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      document.body.style.overflow = '';
+    };
+  }, [onClose]);
+
+  if (!item) return null;
+
+  const imageSrc = resolveDestImage(item.gambar);
+  const kabObj = KABUPATEN_MAP.find((k) => k.id === item.kabupaten);
+  const kabDisplay = isEn && kabObj ? kabObj.en : item.kabupaten;
+  const cleanText = htmlToPlainText(item.deskripsi);
+  const formattedHtml = plainTextToHtml(cleanText);
+
+  return (
+    <AnimatePresence>
+      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 overflow-y-auto">
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          onClick={onClose}
+          className="fixed inset-0 bg-slate-950/75 backdrop-blur-sm"
+        />
+        <motion.div
+          initial={{ opacity: 0, scale: 0.94, y: 18 }}
+          animate={{ opacity: 1, scale: 1, y: 0 }}
+          exit={{ opacity: 0, scale: 0.94, y: 18 }}
+          transition={{ type: 'spring', damping: 26, stiffness: 320 }}
+          className="relative z-10 w-full max-w-3xl bg-white rounded-3xl shadow-2xl overflow-hidden max-h-[90vh] flex flex-col border border-slate-100"
+        >
+          {/* Foto Utama */}
+          <div className="relative h-64 sm:h-80 bg-slate-900 shrink-0 overflow-hidden">
+            {imageSrc && !imageFailed ? (
+              <img
+                src={imageSrc}
+                alt={item.judul || 'Daya tarik wisata'}
+                onError={() => setImageFailed(true)}
+                className="w-full h-full object-cover"
+              />
+            ) : (
+              <div className="w-full h-full flex flex-col items-center justify-center gap-2 text-slate-400">
+                <MapPin size={40} />
+                <span className="text-sm">{isEn ? 'Photo not available' : 'Foto belum tersedia'}</span>
+              </div>
+            )}
+            <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/20 to-transparent pointer-events-none" />
+            <div className="absolute top-4 left-4 flex items-center gap-2">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-400 px-3.5 py-1 text-xs font-bold text-slate-950 shadow">
+                <MapPin size={12} />
+                {kabDisplay}
+              </span>
+            </div>
+            <div className="absolute top-4 right-4 flex items-center gap-2">
+              {imageSrc && !imageFailed && (
+                <a
+                  href={imageSrc}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-black/45 hover:bg-black/65 text-white text-xs font-semibold backdrop-blur-sm transition-colors"
+                  title={isEn ? 'Open full image' : 'Buka gambar penuh'}
+                >
+                  <ExternalLink size={13} />
+                  <span className="hidden sm:inline">{isEn ? 'Full Image' : 'Gambar Penuh'}</span>
+                </a>
+              )}
+              <button
+                type="button"
+                onClick={onClose}
+                aria-label={isEn ? 'Close' : 'Tutup'}
+                className="w-9 h-9 rounded-full bg-black/45 hover:bg-black/70 text-white flex items-center justify-center backdrop-blur-sm transition-colors cursor-pointer"
+              >
+                <X size={18} />
+              </button>
+            </div>
+            <div className="absolute bottom-4 left-5 right-5 text-white">
+              <h2 className="text-xl sm:text-2xl font-extrabold leading-snug drop-shadow">
+                {item.judul}
+              </h2>
+              <div className="mt-1.5 flex items-center gap-4 text-xs text-white/80">
+                <span className="inline-flex items-center gap-1">
+                  <Eye size={13} /> {item.dilihat ?? 0} {isEn ? 'views' : 'dilihat'}
+                </span>
+              </div>
+            </div>
+          </div>
+
+          {/* Deskripsi Detail */}
+          <div className="p-6 sm:p-7 overflow-y-auto flex-1">
+            {formattedHtml ? (
+              <div
+                className="prose prose-sm sm:prose-base max-w-none text-slate-700 leading-relaxed space-y-3"
+                dangerouslySetInnerHTML={{ __html: formattedHtml }}
+              />
+            ) : (
+              <p className="text-sm text-slate-500">
+                {isEn ? 'Detailed description is not available yet.' : 'Deskripsi lengkap destinasi ini belum tersedia.'}
+              </p>
+            )}
+          </div>
+
+          <div className="px-6 py-4 bg-slate-50 border-t border-slate-100 flex items-center justify-end shrink-0">
+            <button
+              type="button"
+              onClick={onClose}
+              className="px-5 py-2 rounded-xl bg-primary-600 hover:bg-primary-700 text-white text-xs sm:text-sm font-bold transition-colors cursor-pointer"
+            >
+              {isEn ? 'Close' : 'Tutup'}
+            </button>
+          </div>
+        </motion.div>
+      </div>
+    </AnimatePresence>
+  );
+};
+
+const DestinationCard = ({ item, index, isEn, onSelect }) => {
+  const [imageFailed, setImageFailed] = useState(false);
+  const imageSrc = resolveDestImage(item.gambar);
   const description = getDescriptionPreview(item.deskripsi);
   const kabObj = KABUPATEN_MAP.find((k) => k.id === item.kabupaten);
   const kabDisplay = isEn && kabObj ? kabObj.en : item.kabupaten;
 
   return (
     <motion.div
+      role="button"
+      tabIndex={0}
+      onClick={() => onSelect(item)}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          onSelect(item);
+        }
+      }}
       initial={{ opacity: 0, y: 30 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true }}
-      transition={{ delay: index * 0.1 }}
-      className="card group flex h-[400px] flex-col"
+      transition={{ delay: index * 0.06 }}
+      className="card group flex h-[400px] flex-col cursor-pointer hover:shadow-xl hover:-translate-y-1 transition-all duration-300 text-left"
     >
       <div className="relative h-48 shrink-0 overflow-hidden bg-slate-100">
         {imageSrc && !imageFailed ? (
@@ -55,13 +187,19 @@ const DestinationCard = ({ item, index, isEn }) => {
         </div>
       </div>
       <div className="flex min-h-0 flex-1 flex-col p-5">
-        <h3 className="mb-2 line-clamp-2 text-lg font-bold text-navy-900">{item.judul}</h3>
+        <h3 className="mb-2 line-clamp-2 text-lg font-bold text-navy-900 group-hover:text-primary-600 transition-colors">{item.judul}</h3>
         <p className="mb-4 line-clamp-3 text-sm text-gray-600">
           {description || (isEn ? 'Description not available.' : 'Deskripsi belum tersedia.')}
         </p>
-        <span className="mt-auto inline-flex items-center gap-1 text-xs text-gray-400">
-          <Eye size={14} /> {item.dilihat ?? 0} {isEn ? 'views' : 'dilihat'}
-        </span>
+        <div className="mt-auto flex items-center justify-between pt-2 border-t border-slate-100">
+          <span className="inline-flex items-center gap-1 text-xs text-gray-400">
+            <Eye size={14} /> {item.dilihat ?? 0} {isEn ? 'views' : 'dilihat'}
+          </span>
+          <span className="inline-flex items-center gap-1 text-xs font-bold text-primary-600 group-hover:gap-1.5 transition-all">
+            <span>{isEn ? 'View Details' : 'Lihat Detail'}</span>
+            <ChevronRight size={14} />
+          </span>
+        </div>
       </div>
     </motion.div>
   );
@@ -74,6 +212,7 @@ const DayaTarikWisata = () => {
 
   const [data, setData] = useState([]);
   const [selected, setSelected] = useState('Kota Palu');
+  const [selectedItem, setSelectedItem] = useState(null);
   const [loading, setLoading] = useState(false);
   const [page, setPage] = useState(1);
   const ITEMS_PER_PAGE = 9;
@@ -151,7 +290,13 @@ const DayaTarikWisata = () => {
             <>
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 {pagedData.map((item, idx) => (
-                  <DestinationCard key={item.id} item={item} index={idx} isEn={isEn} />
+                  <DestinationCard
+                    key={item.id}
+                    item={item}
+                    index={idx}
+                    isEn={isEn}
+                    onSelect={setSelectedItem}
+                  />
                 ))}
               </div>
               {totalPages > 1 && (
@@ -181,6 +326,14 @@ const DayaTarikWisata = () => {
           )}
         </div>
       </section>
+
+      {selectedItem && (
+        <DestinationDetailModal
+          item={selectedItem}
+          isEn={isEn}
+          onClose={() => setSelectedItem(null)}
+        />
+      )}
     </>
   );
 };

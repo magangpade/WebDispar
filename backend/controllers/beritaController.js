@@ -1,5 +1,29 @@
 const db = require('../config/db');
 
+const isLocalHostOrIp = (val = '') => {
+  const s = String(val || '').toLowerCase().trim().replace(/^\[|\]$/g, '').split(':')[0];
+  if (!s) return true;
+  if (s === 'localhost' || s === '127.0.0.1' || s === '::1' || s === '0.0.0.0' || s === '1') return true;
+  if (/^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(s)) return true;
+  return false;
+};
+
+const isLocalRequest = (req) => {
+  if (process.env.ALLOW_LOCAL_VISITOR_TRACKING === 'true') return false;
+  const forwarded = req.headers['x-forwarded-for'];
+  const rawIp = forwarded ? forwarded.split(',')[0].trim() : (req.socket?.remoteAddress || req.ip || '127.0.0.1');
+  const ip = rawIp.replace(/^.*:/, '') || '127.0.0.1';
+  const hostHeader = req.headers['x-forwarded-host'] || req.headers.host || '';
+  const originHeader = req.headers.origin || req.headers.referer || '';
+  let originHost = '';
+  try {
+    if (originHeader) originHost = new URL(originHeader).hostname;
+  } catch {
+    originHost = '';
+  }
+  return isLocalHostOrIp(ip) || isLocalHostOrIp(hostHeader) || (originHost ? isLocalHostOrIp(originHost) : false);
+};
+
 exports.getAll = async (req, res) => {
   try {
     const page = Math.max(1, parseInt(req.query.page, 10) || 1);
@@ -30,7 +54,9 @@ exports.getBySlug = async (req, res) => {
   try {
     const [rows] = await db.query('SELECT * FROM berita WHERE slug = ?', [req.params.slug]);
     if (rows.length === 0) return res.status(404).json({ message: 'Berita tidak ditemukan' });
-    await db.query('UPDATE berita SET dilihat = dilihat + 1 WHERE id = ?', [rows[0].id]);
+    if (!isLocalRequest(req)) {
+      await db.query('UPDATE berita SET dilihat = dilihat + 1 WHERE id = ?', [rows[0].id]);
+    }
     res.json(rows[0]);
   } catch (err) {
     res.status(500).json({ message: err.message });

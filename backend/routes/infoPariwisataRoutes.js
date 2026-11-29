@@ -6,7 +6,9 @@ const {
   getPaketWisata, createPaketWisata, updatePaketWisata, deletePaketWisata,
   getKalenderEvent, createKalenderEvent, updateKalenderEvent, deleteKalenderEvent,
   getDataHunian, createDataHunian, updateDataHunian, deleteDataHunian,
+  getStatistikHunianTahun, getStatistikHunian, createStatistikHunian, updateStatistikHunian, deleteStatistikHunian,
   getStatistikKunjungan, getStatistikTahun, createStatistikKunjungan, updateStatistikKunjungan, deleteStatistikKunjungan,
+  getStatistikDokumen, createStatistikDokumen, updateStatistikDokumen, deleteStatistikDokumen,
   getEkonomiKreatif, createEkonomiKreatif, updateEkonomiKreatif, deleteEkonomiKreatif,
   getSumberDaya, createSumberDaya, updateSumberDaya, deleteSumberDaya
 } = require('../controllers/infoPariwisataController');
@@ -37,6 +39,17 @@ router.get('/data-hunian', getDataHunian);
 router.post('/data-hunian', verifyToken, isAdmin, upload.single('file'), createDataHunian);
 router.put('/data-hunian/:id', verifyToken, isAdmin, upload.single('file'), updateDataHunian);
 router.delete('/data-hunian/:id', verifyToken, isAdmin, deleteDataHunian);
+
+router.get('/statistik-hunian/tahun', getStatistikHunianTahun);
+router.get('/statistik-hunian', getStatistikHunian);
+router.post('/statistik-hunian', verifyToken, isAdmin, createStatistikHunian);
+router.put('/statistik-hunian/:id', verifyToken, isAdmin, updateStatistikHunian);
+router.delete('/statistik-hunian/:id', verifyToken, isAdmin, deleteStatistikHunian);
+
+router.get('/statistik-kunjungan/dokumen', getStatistikDokumen);
+router.post('/statistik-kunjungan/dokumen', verifyToken, isAdmin, upload.single('file'), createStatistikDokumen);
+router.put('/statistik-kunjungan/dokumen/:id', verifyToken, isAdmin, upload.single('file'), updateStatistikDokumen);
+router.delete('/statistik-kunjungan/dokumen/:id', verifyToken, isAdmin, deleteStatistikDokumen);
 
 router.get('/statistik-kunjungan/tahun', getStatistikTahun);
 router.get('/statistik-kunjungan', getStatistikKunjungan);

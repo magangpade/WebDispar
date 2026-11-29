@@ -160,8 +160,19 @@ function App() {
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'instant' });
-    api.post('/statistik/track').catch(() => {});
-  }, [location.pathname]);
+    if (isAdmin) return;
+    const host = typeof window !== 'undefined' ? window.location.hostname : '';
+    const isLocal =
+      !host ||
+      host === 'localhost' ||
+      host === '127.0.0.1' ||
+      host === '::1' ||
+      host === '0.0.0.0' ||
+      /^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(host);
+    if (!isLocal) {
+      api.post('/statistik/track').catch(() => {});
+    }
+  }, [location.pathname, isAdmin]);
 
   if (isAdmin) {
     return (

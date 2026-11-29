@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import api from '../../services/api';
 import { getImageSrc } from '../../utils/imageHelper';
+import { htmlToPlainText } from '../../utils/sanitize';
 import {
   AdminConfirmModal,
   AdminDrawer,
@@ -113,7 +114,7 @@ const AdminProfil = () => {
     setDrawerMode('konten');
     setFormKonten({
       judul: item.judul || '',
-      konten: item.konten || '',
+      konten: htmlToPlainText(item.konten || ''),
       kategori: item.kategori || activeSub,
       file_pdf: item.file_pdf || '',
     });
@@ -164,7 +165,7 @@ const AdminProfil = () => {
         }
       } else {
         fd.append('judul', formKonten.judul);
-        fd.append('konten', formKonten.konten);
+        fd.append('konten', htmlToPlainText(formKonten.konten));
         fd.append('kategori', formKonten.kategori || activeSub);
         if (file) fd.append('gambar', file);
         else if (editItem?.gambar) fd.append('gambar_lama', editItem.gambar);
@@ -528,15 +529,20 @@ const AdminProfil = () => {
               </label>
               <textarea
                 id="profilKonten"
-                rows={activeSub === 'video_beranda' ? 3 : 6}
+                rows={activeSub === 'video_beranda' ? 3 : 7}
                 placeholder={
                   activeSub === 'video_beranda'
                     ? 'Tulis deskripsi singkat video pariwisata...'
-                    : 'Tulis isi konten...'
+                    : 'Tulis isi konten dengan teks biasa (tekan Enter 2x untuk paragraf baru)...'
                 }
                 value={formKonten.konten}
                 onChange={(e) => setFormKonten((f) => ({ ...f, konten: e.target.value }))}
               />
+              {activeSub !== 'video_beranda' && (
+                <small style={{ fontSize: 11.5, color: 'var(--ink-soft)', marginTop: 4, display: 'block' }}>
+                  Cukup ketik teks biasa tanpa kode HTML — paragraf &amp; daftar poin (- ) otomatis rapi di web publik.
+                </small>
+              )}
             </div>
             <div className="admin-d-field">
               <label htmlFor="profilFilePdf">

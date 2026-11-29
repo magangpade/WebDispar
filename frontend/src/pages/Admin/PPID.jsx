@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 import { motion, useReducedMotion } from 'framer-motion';
 import { Pencil, Plus, Search, Trash2 } from 'lucide-react';
 import api from '../../services/api';
+import { htmlToPlainText } from '../../utils/sanitize';
 import { getImageSrc } from '../../utils/imageHelper';
 import {
   AdminConfirmModal,
@@ -249,7 +250,7 @@ const AdminPPID = () => {
       nama: row.nama || '',
       slug: row.slug || '',
       urutan: row.urutan ?? 1,
-      konten: row.konten || '',
+      konten: htmlToPlainText(row.konten || ''),
       halaman_kategori: row.kategori || DIRECT_INFO_TABS[activeTab] || selectedPageKey || 'ppid_profil',
       file_pdf: row.file_pdf || '',
     });
@@ -288,7 +289,7 @@ const AdminPPID = () => {
         const fd = new FormData();
         fd.append('kategori', targetKat);
         fd.append('judul', form.judul.trim());
-        fd.append('konten', form.konten || '');
+        fd.append('konten', htmlToPlainText(form.konten || ''));
         if (file) fd.append('gambar', file);
         else if (editItem?.gambar) fd.append('gambar_lama', editItem.gambar);
         if (pdfFile) fd.append('file_pdf', pdfFile);

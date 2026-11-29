@@ -19,12 +19,21 @@ const MOJIBAKE_REPLACEMENTS = [
   [/ÔÇ▓/g, '′'],
   [/ÔÇ│/g, '″'],
   [/┬á/g, ' '],
+  [/┬▒/g, '±'],
   [/┬½/g, '«'],
   [/┬╗/g, '»'],
   [/┬░/g, '°'],
   [/┬®/g, '®'],
   [/┬©/g, '©'],
   [/┬╖/g, '·'],
+  [/├®/g, 'é'],
+  [/├¿/g, 'è'],
+  [/├á/g, 'á'],
+  [/├¡/g, 'í'],
+  [/├│/g, 'ó'],
+  [/├║/g, 'ú'],
+  [/Penduku├▒g/g, 'Pendukung'],
+  [/├▒/g, 'ñ'],
   [/â€œ/g, '“'],
   [/â€\u009d/g, '”'],
   [/â€/g, '”'],
@@ -62,7 +71,7 @@ const REAL_DTW_IMAGES = {
   234: '/images/2_Bukit_Salena.jpeg', // Nikmati Indahnya Kota Palu Sambil Berkuliner Dari Sini!
   235: '/images/palucoe/02.jpg', // Wisata Religi Kota Palu : Guru Tua
   236: '/images/BANGGAILAUT/kabarselebes_id.jpg', // Banggai Laut
-  237: '/images/admin/air-terjun-saluopa.jpg', // Pariwisata Poso
+  237: '/images/DTWdonggala/NOMINATOR_DESTINASI_MOHAMMAD_ISRA__DANAU_TAMBING.jpg', // Pariwisata Poso
   238: '/images/DESA_WISATA_LUK_PANENTENG_page-0001.jpg', // Kawasan Monumen Trikora Jaya Wijaya
   239: '/images/DESA_WISATA_LUK_PANENTENG_page-0005.jpg', // Danau Tendetung
   240: '/images/DESA_WISATA_LUK_PANENTENG_page-0008.jpg', // Pantai Puganda
@@ -73,8 +82,8 @@ const REAL_DTW_IMAGES = {
   245: '/images/BANGGAICOE/inilahkoran_com.jpg', // Pulo Dua
   246: '/images/TOJOCOE/6_Festival_Pesona_Lipuku_1.jpg', // Air Panas Marowo
   247: '/images/TOJOCOE/6_Festival_Pesona_Lipuku_2.jpg', // Permandian Malotong
-  248: '/images/admin/kepulauan-togian.jpg', // Vulcano Gunung Colo
-  249: '/images/TOJOCOE/6_Festival_Pesona_Lipuku_3.jpg', // Desa Wisata Pulau Papan
+  248: '/images/TOJOCOE/6_Festival_Pesona_Lipuku_3.jpg', // Vulcano Gunung Colo
+  249: '/images/TOJOCOE/6_Festival_Pesona_Lipuku_5.jpg', // Desa Wisata Pulau Papan
   250: '/images/PaketWisata/wisata_diving.jpg', // Goa Kelelawar Desa Kadoda (Pulau Papan)
   251: '/images/PaketWisata/kayak.jpg', // Pulau Enam (Bangkai Pesawat B24)
   252: '/images/TOJOCOE/6_Festival_Pesona_Lipuku_5.jpg', // Pulau Tilupan / Desa Katupat

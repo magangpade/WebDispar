@@ -9,7 +9,7 @@ const {
   getLaporanTahunan,
   getPermohonan, createPermohonan, updatePermohonan, deletePermohonan,
   getKeberatan, createKeberatan, updateKeberatan, deleteKeberatan,
-  getSurvey, createSurvey, updateSurvey, deleteSurvey,
+  getSurvey, createSurvey, updateSurvey, deleteSurvey, markSurveyRead, getFormNotifications,
   getBerkala
 } = require('../controllers/ppidController');
 const { verifyToken, isAdmin } = require('../middlewares/authMiddleware');
@@ -50,8 +50,10 @@ router.get('/keberatan', verifyToken, isAdmin, getKeberatan);
 router.post('/keberatan', publicFormLimiter, createKeberatan);
 router.put('/keberatan/:id', verifyToken, isAdmin, updateKeberatan);
 router.delete('/keberatan/:id', verifyToken, isAdmin, deleteKeberatan);
+router.get('/notifications', verifyToken, isAdmin, getFormNotifications);
 router.get('/survey', verifyToken, isAdmin, getSurvey);
 router.post('/survey', publicFormLimiter, createSurvey);
+router.post('/survey/mark-read', verifyToken, isAdmin, markSurveyRead);
 router.put('/survey/:id', verifyToken, isAdmin, updateSurvey);
 router.delete('/survey/:id', verifyToken, isAdmin, deleteSurvey);
 

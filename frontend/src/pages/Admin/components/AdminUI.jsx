@@ -27,6 +27,7 @@ import {
   Users,
   X,
 } from 'lucide-react';
+import api from '../../../services/api';
 import { getImageSrc } from '../../../utils/imageHelper';
 import '../admin.css';
 import {
@@ -86,6 +87,7 @@ export const ADMIN_SECTIONS = [
     desc: 'Sejarah, Visi Misi, Pimpinan, Tupoksi, Majalah, Logo & Form Hubungi Kami',
     path: '/portal-internal-dispar/profil?sub=sejarah',
     icon: Building2,
+    notifKey: 'pesan',
     subItems: [
       { label: 'Sejarah', path: '/portal-internal-dispar/profil?sub=sejarah' },
       { label: 'Visi & Misi', path: '/portal-internal-dispar/profil?sub=visi_misi' },
@@ -93,7 +95,7 @@ export const ADMIN_SECTIONS = [
       { label: 'Tupoksi', path: '/portal-internal-dispar/profil?sub=tupoksi' },
       { label: 'Majalah', path: '/portal-internal-dispar/profil?sub=majalah' },
       { label: 'Logo Resmi', path: '/portal-internal-dispar/profil?sub=logo' },
-      { label: 'Form Hubungi Kami (Pesan)', path: '/portal-internal-dispar/layanan-masuk?tab=pesan' },
+      { label: 'Form Hubungi Kami (Pesan)', path: '/portal-internal-dispar/layanan-masuk?tab=pesan', notifKey: 'pesan' },
     ],
   },
   {
@@ -103,6 +105,7 @@ export const ADMIN_SECTIONS = [
     desc: 'Dokumen Berkala, Laporan Tahunan, Setiap Saat, Serta Merta, Dikecualikan, Regulasi, SK, Pengaduan & Form Layanan',
     path: '/portal-internal-dispar/ppid?tab=items',
     icon: FileText,
+    notifKey: 'ppidForms',
     subItems: [
       { label: 'Dokumen Berkala & Publik', path: '/portal-internal-dispar/ppid?tab=items' },
       { label: 'Laporan Tahunan PPID', path: '/portal-internal-dispar/ppid?tab=laporan-tahunan' },
@@ -114,9 +117,9 @@ export const ADMIN_SECTIONS = [
       { label: 'Prosedur Pengaduan', path: '/portal-internal-dispar/ppid?tab=prosedur-pengaduan' },
       { label: 'Profil & Standar PPID', path: '/portal-internal-dispar/ppid?tab=halaman' },
       { label: 'Kategori PPID', path: '/portal-internal-dispar/ppid?tab=kategori' },
-      { label: 'Form Permohonan Informasi', path: '/portal-internal-dispar/layanan-masuk?tab=permohonan' },
-      { label: 'Form Pengajuan Keberatan', path: '/portal-internal-dispar/layanan-masuk?tab=keberatan' },
-      { label: 'Survey Penilaian Layanan', path: '/portal-internal-dispar/layanan-masuk?tab=survey' },
+      { label: 'Form Permohonan Informasi', path: '/portal-internal-dispar/layanan-masuk?tab=permohonan', notifKey: 'permohonan' },
+      { label: 'Form Pengajuan Keberatan', path: '/portal-internal-dispar/layanan-masuk?tab=keberatan', notifKey: 'keberatan' },
+      { label: 'Survey Penilaian Layanan', path: '/portal-internal-dispar/layanan-masuk?tab=survey', notifKey: 'survey' },
     ],
   },
   {
@@ -278,12 +281,29 @@ export const AdminPageShell = ({ children }) => {
   );
 };
 
+export const ADMIN_NOTIF_EVENT = 'admin-notifications-refresh';
+export const notifyAdminBadgesRefresh = () => {
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new Event(ADMIN_NOTIF_EVENT));
+  }
+};
+
+const formatNotifCount = (n) => (n > 99 ? '99+' : String(n));
+
 export const AdminLayout = ({ children, drawerOpen = false }) => {
   const location = useLocation();
   const reduce = useReducedMotion();
   const isMobile = useIsMobile(720);
   const [menuOpen, setMenuOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [notifs, setNotifs] = useState({
+    pesan: 0,
+    permohonan: 0,
+    keberatan: 0,
+    survey: 0,
+    ppidForms: 0,
+    total: 0,
+  });
   const parentToast = useContext(ToastContext);
   const [toast, setToast] = useState({ visible: false, message: '', type: 'success', key: 0 });
   const closeTimerRef = useRef(null);
@@ -338,6 +358,37 @@ export const AdminLayout = ({ children, drawerOpen = false }) => {
   useEffect(() => {
     setMenuOpen(false);
     setMobileOpen(false);
+  }, [location.pathname, location.search]);
+
+  useEffect(() => {
+    let active = true;
+    const fetchNotifs = async () => {
+      if (!localStorage.getItem('token')) return;
+      try {
+        const res = await api.get('/ppid/notifications');
+        if (active && res.data) {
+          setNotifs({
+            pesan: Number(res.data.pesan || 0),
+            permohonan: Number(res.data.permohonan || 0),
+            keberatan: Number(res.data.keberatan || 0),
+            survey: Number(res.data.survey || 0),
+            ppidForms: Number(res.data.ppidForms || 0),
+            total: Number(res.data.total || 0),
+          });
+        }
+      } catch {
+        // Ignore network errors silently
+      }
+    };
+    fetchNotifs();
+    const interval = setInterval(fetchNotifs, 30000);
+    const onRefresh = () => fetchNotifs();
+    window.addEventListener(ADMIN_NOTIF_EVENT, onRefresh);
+    return () => {
+      active = false;
+      clearInterval(interval);
+      window.removeEventListener(ADMIN_NOTIF_EVENT, onRefresh);
+    };
   }, [location.pathname, location.search]);
 
   useEffect(() => {
@@ -423,6 +474,14 @@ export const AdminLayout = ({ children, drawerOpen = false }) => {
                   >
                     <CurrentNavIcon className="ic-sm" strokeWidth={2.4} />
                     <span>{currentNav.shortLabel || currentNav.label}</span>
+                    {notifs.total > 0 && (
+                      <span
+                        className="admin-notif-badge admin-notif-badge--sm"
+                        title={`${notifs.total} kiriman formulir baru belum ditindaklanjuti`}
+                      >
+                        {formatNotifCount(notifs.total)}
+                      </span>
+                    )}
                     <ChevronDown className="ic-sm chev" strokeWidth={2.4} />
                   </button>
 
@@ -430,6 +489,7 @@ export const AdminLayout = ({ children, drawerOpen = false }) => {
                     {ADMIN_SECTIONS.map((item) => {
                       const Icon = item.icon;
                       const active = isNavActive(item.id);
+                      const badgeCount = item.notifKey ? Number(notifs[item.notifKey] || 0) : 0;
                       return (
                         <Link
                           key={item.id}
@@ -439,6 +499,14 @@ export const AdminLayout = ({ children, drawerOpen = false }) => {
                         >
                           <Icon className="ic-sm" />
                           <span>{item.shortLabel || item.label}</span>
+                          {badgeCount > 0 && (
+                            <span
+                              className="admin-notif-badge admin-notif-badge--sm"
+                              aria-label={`${badgeCount} kiriman baru`}
+                            >
+                              {formatNotifCount(badgeCount)}
+                            </span>
+                          )}
                         </Link>
                       );
                     })}
@@ -493,13 +561,23 @@ export const AdminLayout = ({ children, drawerOpen = false }) => {
                   <div className="admin-section-subnav-links">
                     {currentNav.subItems.map((sub) => {
                       const subActive = matchSubPath(sub.path, location.pathname, location.search);
+                      const subNotif = sub.notifKey ? Number(notifs[sub.notifKey] || 0) : 0;
                       return (
                         <Link
                           key={sub.path}
                           to={sub.path}
                           className={`admin-section-subnav-link ${subActive ? 'active' : ''}`}
                         >
-                          {sub.label}
+                          <span>{sub.label}</span>
+                          {subNotif > 0 && (
+                            <span
+                              className="admin-notif-badge"
+                              title={`${subNotif} kiriman baru pada ${sub.label}`}
+                              aria-label={`${subNotif} kiriman baru`}
+                            >
+                              {formatNotifCount(subNotif)}
+                            </span>
+                          )}
                         </Link>
                       );
                     })}
@@ -523,6 +601,11 @@ export const AdminLayout = ({ children, drawerOpen = false }) => {
                 transition={SPRING.press}
                 onClick={() => setMobileOpen((v) => !v)}
               >
+                {!mobileOpen && notifs.total > 0 && (
+                  <span className="admin-notif-badge admin-notif-badge--corner">
+                    {formatNotifCount(notifs.total)}
+                  </span>
+                )}
                 <AnimatePresence mode="wait" initial={false}>
                   {mobileOpen ? (
                     <motion.span
@@ -573,6 +656,7 @@ export const AdminLayout = ({ children, drawerOpen = false }) => {
                     {ADMIN_SECTIONS.map((item) => {
                       const Icon = item.icon;
                       const active = isNavActive(item.id);
+                      const badgeCount = item.notifKey ? Number(notifs[item.notifKey] || 0) : 0;
                       return (
                         <Link
                           key={item.id}
@@ -581,7 +665,12 @@ export const AdminLayout = ({ children, drawerOpen = false }) => {
                           className={`admin-m-item ${active ? 'active' : ''}`}
                         >
                           <Icon className="ic-sm" />
-                          <span>{item.label}</span>
+                          <span style={{ flex: 1 }}>{item.label}</span>
+                          {badgeCount > 0 && (
+                            <span className="admin-notif-badge admin-notif-badge--sm">
+                              {formatNotifCount(badgeCount)}
+                            </span>
+                          )}
                         </Link>
                       );
                     })}

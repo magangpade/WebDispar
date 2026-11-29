@@ -1,6 +1,30 @@
 const db = require('../config/db');
 const cache = require('../utils/cache');
 
+const isLocalHostOrIp = (val = '') => {
+  const s = String(val || '').toLowerCase().trim().replace(/^\[|\]$/g, '').split(':')[0];
+  if (!s) return true;
+  if (s === 'localhost' || s === '127.0.0.1' || s === '::1' || s === '0.0.0.0' || s === '1') return true;
+  if (/^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(s)) return true;
+  return false;
+};
+
+const isLocalRequest = (req) => {
+  if (process.env.ALLOW_LOCAL_VISITOR_TRACKING === 'true') return false;
+  const forwarded = req.headers['x-forwarded-for'];
+  const rawIp = forwarded ? forwarded.split(',')[0].trim() : (req.socket?.remoteAddress || req.ip || '127.0.0.1');
+  const ip = rawIp.replace(/^.*:/, '') || '127.0.0.1';
+  const hostHeader = req.headers['x-forwarded-host'] || req.headers.host || '';
+  const originHeader = req.headers.origin || req.headers.referer || '';
+  let originHost = '';
+  try {
+    if (originHeader) originHost = new URL(originHeader).hostname;
+  } catch {
+    originHost = '';
+  }
+  return isLocalHostOrIp(ip) || isLocalHostOrIp(hostHeader) || (originHost ? isLocalHostOrIp(originHost) : false);
+};
+
 exports.getPengunjung = async (req, res) => {
   const forwarded = req.headers['x-forwarded-for'];
   const rawIp = forwarded ? forwarded.split(',')[0].trim() : (req.socket?.remoteAddress || req.ip || '127.0.0.1');
@@ -10,8 +34,8 @@ exports.getPengunjung = async (req, res) => {
   try {
     const today = new Date().toISOString().split('T')[0];
 
-    // Otomatis catat/hitung kunjungan jika tidak secara eksplisit di-skip (?peek=true)
-    if (req.query.peek !== 'true') {
+    // Otomatis catat/hitung kunjungan publik saja (skip saat peek=true atau masih localhost/belum hosting)
+    if (req.query.peek !== 'true' && !isLocalRequest(req)) {
       const [existing] = await db.query('SELECT id FROM pengunjung WHERE ip = ? AND tanggal = ? LIMIT 1', [ip, today]);
       if (existing && existing.length > 0) {
         await db.query('UPDATE pengunjung SET hits = hits + 1 WHERE id = ?', [existing[0].id]);
@@ -74,19 +98,38 @@ exports.getPengunjung = async (req, res) => {
 exports.trackVisitor = async (req, res) => {
   const forwarded = req.headers['x-forwarded-for'];
   const rawIp = forwarded ? forwarded.split(',')[0].trim() : (req.socket?.remoteAddress || req.ip || '127.0.0.1');
-  const ip = rawIp.replace(/^.*:/, '') || '127.0.0.1';
+  let ip = rawIp.replace(/^.*:/, '') || '127.0.0.1';
+  if (ip === '1') ip = '127.0.0.1';
+
+  // Jangan catat kunjungan selama masih di localhost / belum di-hosting
+  if (isLocalRequest(req)) {
+    return res.json({ message: 'Visitor tracking skipped on local environment', skipped: true, ip });
+  }
+
   const today = new Date().toISOString().split('T')[0];
 
   try {
-    const [existing] = await db.query('SELECT * FROM pengunjung WHERE ip = ? AND tanggal = ?', [ip, today]);
+    const [existing] = await db.query('SELECT id FROM pengunjung WHERE ip = ? AND tanggal = ? LIMIT 1', [ip, today]);
     if (existing && existing.length > 0) {
       await db.query('UPDATE pengunjung SET hits = hits + 1 WHERE id = ?', [existing[0].id]);
     } else {
       await db.query('INSERT INTO pengunjung (ip, tanggal, hits) VALUES (?, ?, 1)', [ip, today]);
     }
+    cache.delByPrefix('statistik:pengunjung:');
     res.json({ message: 'Visitor tracked', ip });
   } catch (err) {
     res.json({ message: 'Visitor tracked (cached)', ip });
+  }
+};
+
+exports.resetPengunjung = async (req, res) => {
+  try {
+    await db.query('TRUNCATE TABLE pengunjung');
+    cache.delByPrefix('statistik:pengunjung:');
+    res.json({ message: 'Statistik pengunjung web berhasil direset ke 0' });
+  } catch (err) {
+    console.error('Error resetPengunjung:', err);
+    res.status(500).json({ message: err.message });
   }
 };
 

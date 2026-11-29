@@ -3,6 +3,7 @@ import { motion, useReducedMotion } from 'framer-motion';
 import { Image as ImageIcon, MapPin, Pencil, Plus, Search, Trash2 } from 'lucide-react';
 import api from '../../../services/api';
 import { getImageSrc } from '../../../utils/imageHelper';
+import { htmlToPlainText } from '../../../utils/sanitize';
 import { KABUPATEN_OPTIONS, stripHtml } from '../adminConstants';
 import {
   AdminConfirmModal,
@@ -105,7 +106,7 @@ const DestinasiManager = ({
     setForm({
       kabupaten: item.kabupaten || defaultKabupaten,
       name: item[nameKey] || '',
-      deskripsi: item.deskripsi || '',
+      deskripsi: htmlToPlainText(item.deskripsi || ''),
     });
     setFile(null);
     setPreview(item.gambar ? getImageSrc(item.gambar, fallbackImg) : null);
@@ -123,7 +124,7 @@ const DestinasiManager = ({
       const fd = new FormData();
       fd.append('kabupaten', form.kabupaten);
       fd.append(nameKey, form.name);
-      fd.append('deskripsi', form.deskripsi);
+      fd.append('deskripsi', htmlToPlainText(form.deskripsi));
       if (file) fd.append('gambar', file);
       else if (editItem?.gambar) fd.append('gambar_lama', editItem.gambar);
 
@@ -362,10 +363,14 @@ const DestinasiManager = ({
           <label htmlFor="destDesc">Deskripsi</label>
           <textarea
             id="destDesc"
-            placeholder="Deskripsi singkat..."
+            rows={6}
+            placeholder="Tulis deskripsi destinasi dengan teks biasa. Tekan Enter 2x untuk paragraf baru (otomatis rapi di web publik)..."
             value={form.deskripsi}
             onChange={(e) => setForm((f) => ({ ...f, deskripsi: e.target.value }))}
           />
+          <small style={{ fontSize: 11.5, color: 'var(--ink-soft)', marginTop: 4, display: 'block' }}>
+            Cukup ketik teks biasa tanpa kode HTML — format paragraf otomatis menyesuaikan tampilan web publik.
+          </small>
         </div>
         <div className="admin-d-field">
           <label>Foto {entityLabel}</label>

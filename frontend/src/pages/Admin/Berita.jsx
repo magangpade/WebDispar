@@ -3,6 +3,7 @@ import { motion, useReducedMotion } from 'framer-motion';
 import { Calendar, ChevronLeft, ChevronRight, Newspaper, Pencil, Plus, Search, Trash2 } from 'lucide-react';
 import api from '../../services/api';
 import { getImageSrc } from '../../utils/imageHelper';
+import { htmlToPlainText } from '../../utils/sanitize';
 import {
   KATEGORI_BERITA_OPTIONS,
   formatDateId,
@@ -101,7 +102,7 @@ const AdminBerita = () => {
     setForm({
       judul: item.judul || '',
       slug: item.slug || '',
-      konten: item.konten || '',
+      konten: htmlToPlainText(item.konten || ''),
       kategori: item.kategori || 'WARTA PARIWISATA',
       penulis: item.penulis || 'Admin Dispar',
       tanggal: item.tanggal ? String(item.tanggal).split('T')[0] : new Date().toISOString().split('T')[0],
@@ -122,7 +123,7 @@ const AdminBerita = () => {
       const fd = new FormData();
       fd.append('judul', form.judul);
       fd.append('slug', form.slug || generateSlug(form.judul));
-      fd.append('konten', form.konten);
+      fd.append('konten', htmlToPlainText(form.konten));
       fd.append('kategori', form.kategori);
       fd.append('penulis', form.penulis);
       fd.append('tanggal', form.tanggal);
@@ -413,11 +414,14 @@ const AdminBerita = () => {
           <label htmlFor="beritaKonten">Isi Berita</label>
           <textarea
             id="beritaKonten"
-            rows={5}
-            placeholder="Tulis isi berita di sini..."
+            rows={7}
+            placeholder="Tulis isi berita dengan teks biasa. Tekan Enter 2x untuk paragraf baru (format tampilan di web publik otomatis rapi)."
             value={form.konten}
             onChange={(e) => setForm((f) => ({ ...f, konten: e.target.value }))}
           />
+          <small style={{ fontSize: 11.5, color: 'var(--ink-soft)', marginTop: 4, display: 'block' }}>
+            Cukup ketik teks biasa tanpa kode HTML — paragraf &amp; daftar poin (- ) akan diformat otomatis di web publik.
+          </small>
         </div>
         <div className="admin-d-field">
           <label>Gambar Cover</label>

@@ -18,6 +18,7 @@ import {
   AdminDrawer,
   AdminLayout,
   AdminPageShell,
+  notifyAdminBadgesRefresh,
   useAdminToast,
 } from './components/AdminUI';
 import { SCALE, SPRING } from './adminMotion';
@@ -220,6 +221,22 @@ const AdminLayananMasuk = () => {
     loadData();
   }, [loadData]);
 
+  // Tandai survey sudah dibaca setelah admin membuka tab Survey Penilaian Layanan
+  useEffect(() => {
+    if (activeTab !== 'survey' || loading) return;
+    const hasUnread = rows.some((r) => !r.is_read);
+    if (!hasUnread) return;
+    const timer = setTimeout(async () => {
+      try {
+        await api.post('/ppid/survey/mark-read');
+        notifyAdminBadgesRefresh();
+      } catch {
+        // Ignore silently
+      }
+    }, 1200);
+    return () => clearTimeout(timer);
+  }, [activeTab, loading, rows]);
+
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
     return rows.filter((r) => {
@@ -282,6 +299,7 @@ const AdminLayananMasuk = () => {
       setDrawerOpen(false);
       setEditItem(null);
       loadData();
+      notifyAdminBadgesRefresh();
     } catch (err) {
       showToast(err.response?.data?.message || 'Gagal menyimpan data', 'error');
     } finally {
@@ -301,6 +319,7 @@ const AdminLayananMasuk = () => {
         setEditItem(null);
       }
       loadData();
+      notifyAdminBadgesRefresh();
     } catch (err) {
       showToast(err.response?.data?.message || 'Gagal menghapus data', 'error');
     } finally {
@@ -325,16 +344,22 @@ const AdminLayananMasuk = () => {
       const arr = parseSurveyAnswers(item.jawaban);
       const avg = arr && arr.length > 0 ? arr.reduce((a, b) => a + b, 0) / arr.length : 0;
       const ikm = (avg * 20).toFixed(1);
-      return <span className="admin-badge blue">IKM {ikm}</span>;
+      return (
+        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+          {!item.is_read && <span className="admin-notif-dot" title="Responden baru" />}
+          <span className="admin-badge blue">IKM {ikm}</span>
+        </span>
+      );
     }
     const status = item.status || 'Baru';
     const st = STATUS_BADGE_STYLE[status] || STATUS_BADGE_STYLE.Baru;
     return (
       <span
         className="admin-badge"
-        style={{ background: st.background, color: st.color, fontWeight: 700 }}
+        style={{ background: st.background, color: st.color, fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: 6 }}
       >
-        {status}
+        {status === 'Baru' && <span className="admin-notif-dot" title="Kiriman baru belum diproses" />}
+        <span>{status}</span>
       </span>
     );
   };

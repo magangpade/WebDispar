@@ -391,8 +391,23 @@ exports.deleteKeberatan = async (req, res) => {
 };
 
 // Survey Kepuasan
+async function ensureSurveyReadColumn() {
+  if (ensuredFormTables.has('survey_kepuasan_read')) return;
+  try {
+    const [cols] = await db.query('SHOW COLUMNS FROM `survey_kepuasan`');
+    const names = new Set(cols.map((c) => c.Field));
+    if (!names.has('is_read')) {
+      await db.query('ALTER TABLE `survey_kepuasan` ADD COLUMN is_read TINYINT(1) NOT NULL DEFAULT 0');
+    }
+    ensuredFormTables.add('survey_kepuasan_read');
+  } catch (err) {
+    console.warn('[WARN] ensureSurveyReadColumn:', err.message);
+  }
+}
+
 exports.getSurvey = async (req, res) => {
   try {
+    await ensureSurveyReadColumn();
     const [rows] = await db.query('SELECT * FROM survey_kepuasan ORDER BY id DESC');
     res.json(rows);
   } catch (err) {
@@ -403,10 +418,51 @@ exports.getSurvey = async (req, res) => {
 exports.createSurvey = async (req, res) => {
   const { nama, nik, jawaban } = req.body;
   try {
-    await db.query('INSERT INTO survey_kepuasan (nama, nik, jawaban) VALUES (?, ?, ?)', [nama, nik, JSON.stringify(jawaban)]);
+    await ensureSurveyReadColumn();
+    await db.query('INSERT INTO survey_kepuasan (nama, nik, jawaban, is_read) VALUES (?, ?, ?, 0)', [nama, nik, JSON.stringify(jawaban)]);
     res.status(201).json({ message: 'Survey berhasil dikirim' });
   } catch (err) {
     res.status(500).json({ message: err.message });
+  }
+};
+
+exports.markSurveyRead = async (req, res) => {
+  try {
+    await ensureSurveyReadColumn();
+    await db.query('UPDATE survey_kepuasan SET is_read = 1 WHERE is_read = 0 OR is_read IS NULL');
+    res.json({ message: 'Survey ditandai sudah dibaca' });
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+};
+
+exports.getFormNotifications = async (req, res) => {
+  try {
+    await Promise.all([
+      ensureFormStatusColumns('pesan_kontak'),
+      ensureFormStatusColumns('permohonan_informasi'),
+      ensureFormStatusColumns('keberatan_informasi'),
+      ensureSurveyReadColumn(),
+    ]);
+
+    const [[pesanRow], [permRow], [kebRow], [survRow]] = await Promise.all([
+      db.query("SELECT COUNT(*) AS cnt FROM pesan_kontak WHERE status IS NULL OR status = '' OR status = 'Baru'"),
+      db.query("SELECT COUNT(*) AS cnt FROM permohonan_informasi WHERE status IS NULL OR status = '' OR status = 'Baru'"),
+      db.query("SELECT COUNT(*) AS cnt FROM keberatan_informasi WHERE status IS NULL OR status = '' OR status = 'Baru'"),
+      db.query('SELECT COUNT(*) AS cnt FROM survey_kepuasan WHERE is_read = 0 OR is_read IS NULL'),
+    ]);
+
+    const pesan = Number(pesanRow[0]?.cnt || 0);
+    const permohonan = Number(permRow[0]?.cnt || 0);
+    const keberatan = Number(kebRow[0]?.cnt || 0);
+    const survey = Number(survRow[0]?.cnt || 0);
+    const ppidForms = permohonan + keberatan + survey;
+    const total = pesan + ppidForms;
+
+    res.json({ pesan, permohonan, keberatan, survey, ppidForms, total });
+  } catch (err) {
+    console.error('Error getFormNotifications:', err);
+    res.json({ pesan: 0, permohonan: 0, keberatan: 0, survey: 0, ppidForms: 0, total: 0 });
   }
 };
 

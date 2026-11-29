@@ -619,7 +619,7 @@ const ProfilPimpinan = ({ language: propLanguage }) => {
 
       <section className="py-12 lg:py-16">
         <div className="container-custom">
-          {/* Header Actions & Live Database Status */}
+          {/* Header Actions */}
           <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
             <div className="flex flex-wrap gap-3">
               <a
@@ -638,22 +638,6 @@ const ProfilPimpinan = ({ language: propLanguage }) => {
               >
                 <Download size={18} /> {isEn ? 'Download DUK (Update 2025)' : 'Unduh DUK (Update 2025)'}
               </a>
-            </div>
-
-            <div className="flex items-center gap-2 text-xs text-gray-500 bg-gray-50 border border-gray-200 px-3 py-1.5 rounded-full">
-              {loading ? (
-                <span className="inline-flex items-center gap-1.5 text-blue-600">
-                  <RefreshCw size={14} className="animate-spin" /> {isEn ? 'Loading database...' : 'Memuat data database...'}
-                </span>
-              ) : isLiveFromDb ? (
-                <span className="inline-flex items-center gap-1.5 text-emerald-700 font-medium">
-                  <CheckCircle2 size={14} className="text-emerald-600" /> {isEn ? 'Directly Connected to Database' : 'Terhubung Langsung ke Database'} ({pejabat.length} {isEn ? 'Officials' : 'Pejabat'})
-                </span>
-              ) : (
-                <span className="inline-flex items-center gap-1.5 text-gray-600">
-                  {isEn ? 'Standard Mode' : 'Mode Standar'} ({pejabat.length} {isEn ? 'Officials' : 'Pejabat'})
-                </span>
-              )}
             </div>
           </div>
 
@@ -773,7 +757,7 @@ const ProfilPimpinan = ({ language: propLanguage }) => {
             <p className="flex items-start gap-2">
               <Users size={18} className="text-primary-600 flex-shrink-0 mt-0.5" />
               <span>
-                {isEn ? 'The officials above are directly integrated from the database system of the Department of Tourism of Central Sulawesi Province.' : 'Data pejabat di atas terintegrasi secara langsung dari database sistem Dinas Pariwisata Provinsi Sulawesi Tengah.'}
+                {isEn ? 'Official leadership and structural officials directory of the Department of Tourism of Central Sulawesi Province.' : 'Daftar resmi pimpinan dan pejabat struktural Dinas Pariwisata Provinsi Sulawesi Tengah.'}
                 {' '}
                 {isEn ? 'For more information, please contact' : 'Untuk informasi lebih lanjut, silakan hubungi'} <a href="mailto:dispar@sultengprov.go.id" className="text-primary-600 underline">dispar@sultengprov.go.id</a>.
               </span>
