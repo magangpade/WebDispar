@@ -115,6 +115,7 @@ app.use('/api/statistik', require('./routes/statistikRoutes'));
 app.use('/api/search', require('./routes/searchRoutes'));
 app.use('/api/slider', require('./routes/sliderRoutes'));
 app.use('/api/tema', require('./routes/temaRoutes'));
+app.use('/api/ai', require('./routes/aiAnalyticsRoutes'));
 
 // Error handler
 app.use((err, req, res, next) => {

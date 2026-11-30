@@ -1,7 +1,8 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import QRCode from 'qrcode';
 import {
+  Box,
   Check,
   Compass,
   Copy,
@@ -12,6 +13,7 @@ import {
   QrCode,
   RotateCcw,
   Search,
+  Sliders,
   Sparkles,
   Upload,
   Wand2,
@@ -19,9 +21,18 @@ import {
 import api from '../../services/api';
 import { useTheme } from '../../context/ThemeContext';
 import { getImageSrc } from '../../utils/imageHelper';
+import {
+  COLOR_PRESETS,
+  CONVOLUTION_KERNELS,
+  DEFAULT_GRAPHICS_SETTINGS,
+  hasCustomGraphics,
+  processPosterPhoto,
+} from '../../utils/posterGraphicsEngine';
 import { KABUPATEN_OPTIONS, stripHtml } from './adminConstants';
 import { AdminLayout, AdminPageShell, useAdminToast } from './components/AdminUI';
 import { SCALE, SPRING } from './adminMotion';
+
+const PosterMockup3D = lazy(() => import('./components/PosterMockup3D'));
 
 const FORMAT_OPTIONS = [
   { id: 'feed', label: 'IG Feed (3:4)', w: 1080, h: 1440, hint: '1080 × 1440 px' },
@@ -310,15 +321,17 @@ const drawImageCover = (ctx, img, x, y, w, h, radius = 0) => {
     roundRectPath(ctx, x, y, w, h, radius);
     ctx.clip();
   }
-  if (!img || !img.naturalWidth || !img.naturalHeight) {
+  const iw = img?.naturalWidth || img?.width || 0;
+  const ih = img?.naturalHeight || img?.height || 0;
+  if (!img || !iw || !ih) {
     ctx.fillStyle = '#0f2744';
     ctx.fillRect(x, y, w, h);
     ctx.restore();
     return;
   }
-  const scale = Math.max(w / img.naturalWidth, h / img.naturalHeight);
-  const dw = img.naturalWidth * scale;
-  const dh = img.naturalHeight * scale;
+  const scale = Math.max(w / iw, h / ih);
+  const dw = iw * scale;
+  const dh = ih * scale;
   const dx = x + (w - dw) / 2;
   const dy = y + (h - dh) / 2;
   ctx.drawImage(img, dx, dy, dw, dh);
@@ -1658,6 +1671,9 @@ const AdminPosterStudio = () => {
   const [copiedCaption, setCopiedCaption] = useState(false);
   const [ideaText, setIdeaText] = useState('');
   const [ideaResultNote, setIdeaResultNote] = useState('');
+  const [graphicsSettings, setGraphicsSettings] = useState(() => ({ ...DEFAULT_GRAPHICS_SETTINGS }));
+  const [previewMode, setPreviewMode] = useState('2d'); // '2d' | '3d'
+  const [canvasVersion, setCanvasVersion] = useState(0);
 
   const handleGenerateFromIdea = (overrideText) => {
     const text = (typeof overrideText === 'string' ? overrideText : ideaText).trim();
@@ -1779,7 +1795,8 @@ const AdminPosterStudio = () => {
       loadImageSafe(encodeURI('/dinas pariwisata-COLOR WHITE.png')),
       loadImageSafe('/dinas-pariwisata-logo-clean.png'),
     ]);
-    const photo = loadedPhoto || (await loadImageSafe(DEFAULT_FALLBACK_IMG));
+    const rawPhoto = loadedPhoto || (await loadImageSafe(DEFAULT_FALLBACK_IMG));
+    const photo = processPosterPhoto(rawPhoto, graphicsSettings);
 
     const payload = {
       w,
@@ -1793,8 +1810,9 @@ const AdminPosterStudio = () => {
 
     ctx.clearRect(0, 0, w, h);
     const renderTemplate = TEMPLATE_RENDERERS[templateId] || drawEditorialPoster;
-    renderTemplate(ctx, payload);
-  }, [activeFormat, posterState, activePalette, effectiveImageUrl, templateId]);
+    await renderTemplate(ctx, payload);
+    setCanvasVersion((v) => v + 1);
+  }, [activeFormat, posterState, activePalette, effectiveImageUrl, templateId, graphicsSettings]);
 
   useEffect(() => {
     let cancelled = false;
@@ -2218,33 +2236,175 @@ const AdminPosterStudio = () => {
                 )}
               </div>
             </div>
+
+            {/* 5. Transformasi 2D & Pengolahan Citra Piksel — hanya tampil saat mode Mockup 3D aktif agar UI admin tetap bersih */}
+            {previewMode === '3d' && (
+              <div className="admin-panel glass admin-poster-card">
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
+                  <div className="admin-poster-step-head" style={{ marginBottom: 0 }}>
+                    <span className="admin-poster-step-num">5</span>
+                    <div>
+                      <div className="admin-poster-step-title" style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                        <Sliders className="ic-sm" /> Transformasi 2D & Filter Piksel
+                      </div>
+                      <div className="admin-poster-step-sub">
+                        Skala, rotasi, translasi, matriks warna & konvolusi 3×3 real-time
+                      </div>
+                    </div>
+                  </div>
+                  {hasCustomGraphics(graphicsSettings) && (
+                    <button
+                      type="button"
+                      className="admin-btn admin-btn-ghost admin-btn-sm"
+                      onClick={() => setGraphicsSettings({ ...DEFAULT_GRAPHICS_SETTINGS })}
+                    >
+                      <RotateCcw className="ic-sm" />
+                      <span>Reset</span>
+                    </button>
+                  )}
+                </div>
+
+                {/* Preset Warna */}
+                <div style={{ marginBottom: 12 }}>
+                  <div style={{ fontSize: 11.5, fontWeight: 700, color: '#475569', marginBottom: 6 }}>
+                    Color Grading Matrix
+                  </div>
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+                    {COLOR_PRESETS.map((cp) => (
+                      <button
+                        key={cp.id}
+                        type="button"
+                        onClick={() => setGraphicsSettings((s) => ({ ...s, colorPreset: cp.id }))}
+                        className={`admin-btn admin-btn-sm ${graphicsSettings.colorPreset === cp.id ? 'admin-btn-primary' : 'admin-btn-ghost'}`}
+                      >
+                        {cp.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Konvolusi 3x3 */}
+                <div style={{ marginBottom: 12 }}>
+                  <div style={{ fontSize: 11.5, fontWeight: 700, color: '#475569', marginBottom: 6 }}>
+                    Filter Konvolusi Spasial 3×3 (Pixel Kernel)
+                  </div>
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+                    {CONVOLUTION_KERNELS.map((k) => (
+                      <button
+                        key={k.id}
+                        type="button"
+                        onClick={() => setGraphicsSettings((s) => ({ ...s, kernel: k.id }))}
+                        className={`admin-btn admin-btn-sm ${graphicsSettings.kernel === k.id ? 'admin-btn-primary' : 'admin-btn-ghost'}`}
+                        title={`Kernel: ${k.matrix}`}
+                      >
+                        {k.label}
+                      </button>
+                    ))}
+                  </div>
+                  <div style={{ fontSize: 11, color: '#64748b', marginTop: 5, fontFamily: 'ui-monospace, monospace' }}>
+                    Kernel aktif:{' '}
+                    <strong>
+                      {(CONVOLUTION_KERNELS.find((k) => k.id === graphicsSettings.kernel) || CONVOLUTION_KERNELS[0]).matrix}
+                    </strong>
+                  </div>
+                </div>
+
+                {/* Sliders Transformasi 2D & Tone */}
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 10 }}>
+                  {[
+                    { key: 'zoom', label: 'Zoom (Skala)', min: 1, max: 2, step: 0.05, fmt: (v) => `${v.toFixed(2)}×` },
+                    { key: 'rotation', label: 'Rotasi 2D', min: -25, max: 25, step: 1, fmt: (v) => `${v}°` },
+                    { key: 'panX', label: 'Geser X (Tx)', min: -30, max: 30, step: 1, fmt: (v) => `${v}%` },
+                    { key: 'panY', label: 'Geser Y (Ty)', min: -30, max: 30, step: 1, fmt: (v) => `${v}%` },
+                    { key: 'brightness', label: 'Brightness', min: -40, max: 40, step: 2, fmt: (v) => `${v > 0 ? '+' : ''}${v}` },
+                    { key: 'contrast', label: 'Contrast', min: -40, max: 40, step: 2, fmt: (v) => `${v > 0 ? '+' : ''}${v}` },
+                    { key: 'saturation', label: 'Saturation', min: -80, max: 80, step: 4, fmt: (v) => `${v > 0 ? '+' : ''}${v}%` },
+                    { key: 'vignette', label: 'Vignette', min: 0, max: 100, step: 5, fmt: (v) => `${v}%` },
+                  ].map((sl) => (
+                    <div key={sl.key} style={{ background: 'rgba(248, 250, 252, 0.8)', padding: '7px 10px', borderRadius: 10, border: '1px solid #e2e8f0' }}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 11, fontWeight: 600, color: '#334155', marginBottom: 3 }}>
+                        <span>{sl.label}</span>
+                        <span style={{ fontFamily: 'ui-monospace, monospace', color: '#4f46e5' }}>{sl.fmt(graphicsSettings[sl.key])}</span>
+                      </div>
+                      <input
+                        type="range"
+                        min={sl.min}
+                        max={sl.max}
+                        step={sl.step}
+                        value={graphicsSettings[sl.key]}
+                        onChange={(e) =>
+                          setGraphicsSettings((prev) => ({ ...prev, [sl.key]: Number(e.target.value) }))
+                        }
+                        style={{ width: '100%', accentColor: '#4f46e5' }}
+                      />
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
 
           {/* Kolom Kanan: Live Preview & Caption */}
           <div className="admin-poster-preview-col">
             <div className="admin-panel glass admin-poster-stage-card">
-              <div className="admin-poster-stage-head">
+              <div className="admin-poster-stage-head" style={{ flexWrap: 'wrap', gap: 8 }}>
                 <div>
-                  <div className="admin-poster-stage-title">Live Preview Poster</div>
+                  <div className="admin-poster-stage-title">
+                    {previewMode === '3d' ? 'Live 3D Mockup Pameran (WebGL)' : 'Live Preview Poster 2D'}
+                  </div>
                   <div className="admin-poster-stage-sub">
                     {activeFormat.label} · {activeFormat.hint}
                   </div>
                 </div>
-                <span
-                  className="admin-badge blue"
-                  style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}
-                >
-                  <Sparkles className="ic-sm" /> Siap Unduh
-                </span>
+                <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setPreviewMode('2d');
+                      setGraphicsSettings({ ...DEFAULT_GRAPHICS_SETTINGS });
+                    }}
+                    className={`admin-btn admin-btn-sm ${previewMode === '2d' ? 'admin-btn-primary' : 'admin-btn-ghost'}`}
+                  >
+                    <Images className="ic-sm" />
+                    <span>Poster 2D</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setPreviewMode('3d')}
+                    className={`admin-btn admin-btn-sm ${previewMode === '3d' ? 'admin-btn-primary' : 'admin-btn-ghost'}`}
+                  >
+                    <Box className="ic-sm" />
+                    <span>Mockup 3D</span>
+                  </button>
+                </div>
               </div>
 
-              <div className={`admin-poster-stage format-${formatId}`}>
+              <div
+                className={`admin-poster-stage format-${formatId}`}
+                style={{ display: previewMode === '2d' ? undefined : 'none' }}
+              >
                 <canvas
                   ref={canvasRef}
                   className="admin-poster-canvas"
                   aria-label="Pratinjau poster Dinas Pariwisata"
                 />
               </div>
+
+              {previewMode === '3d' && (
+                <Suspense
+                  fallback={
+                    <div style={{ height: 450, display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#64748b', fontSize: 13 }}>
+                      Memuat Studio Mockup 3D WebGL...
+                    </div>
+                  }
+                >
+                  <PosterMockup3D
+                    canvasRef={canvasRef}
+                    canvasVersion={canvasVersion}
+                    format={activeFormat}
+                  />
+                </Suspense>
+              )}
 
               <div className="admin-poster-caption-box">
                 <div className="admin-poster-caption-head">

@@ -46,6 +46,7 @@ const DataHunian = lazy(() => import('./pages/InfoPariwisata/Pemasaran/DataHunia
 const StatistikKunjungan = lazy(() => import('./pages/InfoPariwisata/Pemasaran/StatistikKunjungan'));
 const EkonomiKreatif = lazy(() => import('./pages/InfoPariwisata/EkonomiKreatif'));
 const SumberDaya = lazy(() => import('./pages/InfoPariwisata/SumberDaya'));
+const RekomendasiCerdas = lazy(() => import('./pages/InfoPariwisata/RekomendasiCerdas'));
 
 // Lain
 const RencanaTerbit = lazy(() => import('./pages/RencanaTerbit'));
@@ -65,6 +66,7 @@ const AdminPosterStudio = lazy(() => import('./pages/Admin/PosterStudio'));
 const AdminInfoPariwisata = lazy(() => import('./pages/Admin/InfoPariwisata'));
 const AdminLayananMasuk = lazy(() => import('./pages/Admin/LayananMasuk'));
 const AdminUsers = lazy(() => import('./pages/Admin/Users'));
+const AdminAnalitikPrediksi = lazy(() => import('./pages/Admin/AnalitikPrediksi'));
 const AdminToastProvider = lazy(() =>
   import('./pages/Admin/components/AdminUI').then((m) => ({ default: m.AdminToastProvider }))
 );
@@ -194,6 +196,7 @@ function App() {
             <Route path="/portal-internal-dispar/poster" element={<ProtectedRoute><AdminPosterStudio /></ProtectedRoute>} />
             <Route path="/portal-internal-dispar/tema" element={<ProtectedRoute><AdminTema /></ProtectedRoute>} />
             <Route path="/portal-internal-dispar/users" element={<ProtectedRoute><AdminUsers /></ProtectedRoute>} />
+            <Route path="/portal-internal-dispar/analitik" element={<ProtectedRoute><AdminAnalitikPrediksi /></ProtectedRoute>} />
             <Route path="*" element={<Navigate to="/portal-internal-dispar/login" replace />} />
           </Routes>
           </AdminToastProvider>
@@ -267,6 +270,7 @@ function App() {
         <Route path="/info-pariwisata/pemasaran/statistik-kunjungan" element={<StatistikKunjungan language={language} />} />
         <Route path="/info-pariwisata/ekonomi-kreatif" element={<EkonomiKreatif language={language} />} />
         <Route path="/info-pariwisata/sumber-daya" element={<SumberDaya language={language} />} />
+        <Route path="/info-pariwisata/rekomendasi-cerdas" element={<RekomendasiCerdas language={language} />} />
 
         {/* Lain */}
         <Route path="/rencana-terbit" element={<RencanaTerbit language={language} />} />

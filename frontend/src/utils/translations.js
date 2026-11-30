@@ -700,6 +700,10 @@ export const getNavMenus = (language = 'ID', isSidebar = false, icons = {}) => {
                 path: `/info-pariwisata/destinasi/desa-wisata/${k.slug}`,
               })),
             },
+            {
+              label: isEn ? 'Destination Finder' : 'Rekomendasi Wisata',
+              path: '/info-pariwisata/rekomendasi-cerdas',
+            },
           ],
         },
         {

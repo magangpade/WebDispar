@@ -196,6 +196,8 @@ const AdminLayananMasuk = () => {
   const [submitting, setSubmitting] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [deleting, setDeleting] = useState(false);
+  const [sentimentMap, setSentimentMap] = useState({});
+  const [sentimentFilter, setSentimentFilter] = useState('');
 
   const currentTab = TABS.find((t) => t.id === activeTab) || TABS[0];
 
@@ -205,6 +207,36 @@ const AdminLayananMasuk = () => {
       const res = await api.get(currentTab.endpoint);
       const list = Array.isArray(res.data) ? res.data : [];
       setRows(list);
+
+      // Klasifikasi Sentimen & Prioritas Otomatis (AI Naive Bayes)
+      if (list.length > 0) {
+        try {
+          const payloadItems = list.map((item) => ({
+            id: item.id,
+            text: [
+              item.subjek,
+              item.pesan,
+              item.rincian_informasi,
+              item.tujuan_penggunaan,
+              item.alasan_keberatan,
+              item.keterangan,
+              item.saran,
+            ]
+              .filter(Boolean)
+              .join(' '),
+          }));
+          const sRes = await api.post('/ai/sentimen', { items: payloadItems });
+          const nextMap = {};
+          (sRes.data?.results || []).forEach((r) => {
+            nextMap[r.id] = r;
+          });
+          setSentimentMap(nextMap);
+        } catch {
+          setSentimentMap({});
+        }
+      } else {
+        setSentimentMap({});
+      }
     } catch {
       showToast(`Gagal memuat ${currentTab.label}`, 'error');
       setRows([]);
@@ -244,11 +276,14 @@ const AdminLayananMasuk = () => {
         !currentTab.hasStatus ||
         !statusFilter ||
         (r.status || 'Baru') === statusFilter;
+      const matchSent =
+        !sentimentFilter ||
+        sentimentMap[r.id]?.label === sentimentFilter;
       const matchQ =
         !q || Object.values(r).some((v) => String(v ?? '').toLowerCase().includes(q));
-      return matchStatus && matchQ;
+      return matchStatus && matchSent && matchQ;
     });
-  }, [rows, search, statusFilter, currentTab.hasStatus]);
+  }, [rows, search, statusFilter, sentimentFilter, sentimentMap, currentTab.hasStatus]);
 
   const surveyStats = useMemo(() => {
     if (activeTab !== 'survey') return null;
@@ -471,6 +506,18 @@ const AdminLayananMasuk = () => {
               </select>
             )}
 
+            <select
+              className="admin-select-inline"
+              aria-label="Filter kategori pesan"
+              value={sentimentFilter}
+              onChange={(e) => setSentimentFilter(e.target.value)}
+            >
+              <option value="">Semua Kategori Pesan</option>
+              <option value="Keluhan Prioritas">Keluhan Prioritas</option>
+              <option value="Netral">Pertanyaan / Umum</option>
+              <option value="Positif">Apresiasi / Positif</option>
+            </select>
+
             <span className="admin-count-note">{filtered.length} kiriman</span>
           </div>
 
@@ -514,6 +561,40 @@ const AdminLayananMasuk = () => {
                         }}
                       >
                         <div>{renderSummaryCell(item)}</div>
+                        {sentimentMap[item.id] && (
+                          <div style={{ marginTop: 4 }}>
+                            <span
+                              style={{
+                                display: 'inline-flex',
+                                alignItems: 'center',
+                                gap: 4,
+                                fontSize: 11,
+                                fontWeight: 700,
+                                padding: '2px 8px',
+                                borderRadius: 999,
+                                background:
+                                  sentimentMap[item.id].label === 'Keluhan Prioritas'
+                                    ? 'rgba(220, 38, 38, 0.12)'
+                                    : sentimentMap[item.id].label === 'Positif'
+                                      ? 'rgba(5, 150, 105, 0.13)'
+                                      : 'rgba(37, 99, 235, 0.12)',
+                                color:
+                                  sentimentMap[item.id].label === 'Keluhan Prioritas'
+                                    ? '#b91c1c'
+                                    : sentimentMap[item.id].label === 'Positif'
+                                      ? '#047857'
+                                      : '#1d4ed8',
+                              }}
+                              title={`Deteksi otomatis (${sentimentMap[item.id].confidence}%)`}
+                            >
+                              {sentimentMap[item.id].label === 'Keluhan Prioritas'
+                                ? 'Keluhan Prioritas'
+                                : sentimentMap[item.id].label === 'Positif'
+                                  ? 'Apresiasi'
+                                  : 'Pertanyaan / Umum'}
+                            </span>
+                          </div>
+                        )}
                         {item.catatan_admin && (
                           <div style={{ fontSize: 11.5, color: 'var(--ink-soft)', marginTop: 2 }}>
                             Catatan: {item.catatan_admin}

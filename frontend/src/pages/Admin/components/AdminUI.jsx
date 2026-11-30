@@ -63,6 +63,7 @@ export const ADMIN_SECTIONS = [
     icon: LayoutDashboard,
     subItems: [
       { label: 'Ringkasan & Pengunjung', path: '/portal-internal-dispar/dashboard' },
+      { label: 'Analitik & Proyeksi', path: '/portal-internal-dispar/analitik' },
       { label: 'Slider Hero Beranda', path: '/portal-internal-dispar/slider' },
       { label: 'Nilai IKM Beranda', path: '/portal-internal-dispar/info-pariwisata?tab=ikm' },
       { label: 'Video Beranda', path: '/portal-internal-dispar/profil?sub=video_beranda' },
@@ -732,22 +733,31 @@ export const AdminDrawer = ({
   const reduce = useReducedMotion();
   const isMobile = useIsMobile(720);
   const bodyRef = useRef(null);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
 
+  // Listener tombol Escape hanya bergantung pada [open] agar tidak re-run tiap user mengetik
   useEffect(() => {
     if (!open) return;
     const onKey = (e) => {
-      if (e.key === 'Escape') onClose();
+      if (e.key === 'Escape') onCloseRef.current?.();
     };
     document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [open]);
+
+  // Auto-fokus input pertama HANYA SEKALI saat drawer pertama kali dibuka (open: false -> true)
+  useEffect(() => {
+    if (!open) return;
     const raf = requestAnimationFrame(() => {
-      const firstInput = bodyRef.current?.querySelector('input, select, textarea');
+      const container = bodyRef.current;
+      if (!container) return;
+      if (container.contains(document.activeElement)) return;
+      const firstInput = container.querySelector('input:not([type="hidden"]):not([disabled]), select:not([disabled]), textarea:not([disabled])');
       if (firstInput) firstInput.focus();
     });
-    return () => {
-      document.removeEventListener('keydown', onKey);
-      cancelAnimationFrame(raf);
-    };
-  }, [open, onClose]);
+    return () => cancelAnimationFrame(raf);
+  }, [open]);
 
   const initialPos = reduce ? { opacity: 0 } : isMobile ? { y: '100%' } : { x: '103%' };
   const activePos = reduce ? { opacity: 1 } : isMobile ? { y: 0 } : { x: 0 };
@@ -946,15 +956,17 @@ export const AdminConfirmModal = ({
   onCancel,
 }) => {
   const reduce = useReducedMotion();
+  const onCancelRef = useRef(onCancel);
+  onCancelRef.current = onCancel;
 
   useEffect(() => {
     if (!open) return;
     const onKey = (e) => {
-      if (e.key === 'Escape') onCancel();
+      if (e.key === 'Escape') onCancelRef.current?.();
     };
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
-  }, [open, onCancel]);
+  }, [open]);
 
   const modalContent = (
     <div className="admin-scope">
@@ -1084,15 +1096,17 @@ export const AdminMediaCell = ({ file, title = 'Media', label, onPreview }) => {
 export const AdminMediaPreviewModal = ({ media, onClose }) => {
   const reduce = useReducedMotion();
   const open = Boolean(media?.url);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
 
   useEffect(() => {
     if (!open) return;
     const onKey = (e) => {
-      if (e.key === 'Escape') onClose();
+      if (e.key === 'Escape') onCloseRef.current?.();
     };
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
-  }, [open, onClose]);
+  }, [open]);
 
   const driveEmbedUrl = getGoogleDriveEmbedUrl(media?.url);
   const detectedType =
