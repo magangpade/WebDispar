@@ -9,10 +9,12 @@ exports.getAll = async (req, res) => {
   }
 };
 
+const normalizeStatus = (s) => (s === 'Rilis' || s === 'Terbit' ? 'Rilis' : 'Belum Rilis');
+
 exports.create = async (req, res) => {
   const { judul, jadwal_rilis, status } = req.body;
   try {
-    await db.query('INSERT INTO rencana_terbit (judul, jadwal_rilis, status) VALUES (?, ?, ?)', [judul, jadwal_rilis, status || 'Belum Rilis']);
+    await db.query('INSERT INTO rencana_terbit (judul, jadwal_rilis, status) VALUES (?, ?, ?)', [judul, jadwal_rilis, normalizeStatus(status)]);
     res.status(201).json({ message: 'Rencana Terbit berhasil dibuat' });
   } catch (err) {
     res.status(500).json({ message: err.message });
@@ -22,7 +24,7 @@ exports.create = async (req, res) => {
 exports.update = async (req, res) => {
   const { judul, jadwal_rilis, status } = req.body;
   try {
-    await db.query('UPDATE rencana_terbit SET judul=?, jadwal_rilis=?, status=? WHERE id=?', [judul, jadwal_rilis, status, req.params.id]);
+    await db.query('UPDATE rencana_terbit SET judul=?, jadwal_rilis=?, status=? WHERE id=?', [judul, jadwal_rilis, normalizeStatus(status), req.params.id]);
     res.json({ message: 'Rencana Terbit berhasil diupdate' });
   } catch (err) {
     res.status(500).json({ message: err.message });

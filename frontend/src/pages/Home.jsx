@@ -8,13 +8,14 @@ import {
 import Hero from '../components/Hero';
 import IKMChart from '../components/IKMChart';
 import api from '../services/api';
+import { getImageSrc } from '../utils/imageHelper';
 import { useLanguage } from '../context/LanguageContext';
 import { UI_STRINGS } from '../utils/translations';
 
 const IMAGES = {
-  news1: 'https://images.unsplash.com/photo-1577495508048-b635879837f1?auto=format&fit=crop&w=800&q=80',
-  news2: 'https://images.unsplash.com/photo-1532375810709-75b1da00537c?auto=format&fit=crop&w=800&q=80',
-  news3: 'https://images.unsplash.com/photo-1506929562872-bb421503ef21?auto=format&fit=crop&w=800&q=80',
+  news1: '/images/slider/slider-1-kantor-dispar.jpg',
+  news2: '/images/slider/slider3.jpg',
+  news3: '/images/slider/slider4.jpg',
   calendarBanner: '/images/banner-event-wisata-sulteng.jpg', // Gambar wisata Sulawesi Tengah (Jembatan & Laut Pesisir)
   videoPariwisata: 'https://i.ytimg.com/vi/voGg26hCInU/hqdefault.jpg',
   videoDesaWisata: 'https://i.ytimg.com/vi/42oGdqocrlw/hqdefault.jpg',
@@ -126,7 +127,7 @@ const LatestNewsSection = ({ berita, loading, strings, isEn }) => {
     : fallbackNews;
 
   return (
-    <section className="flex flex-col gap-5 w-full">
+    <section data-tour="home-news" className="flex flex-col gap-5 w-full">
       {/* Header Bar */}
       <div className="flex items-center justify-between border-b border-slate-200/80 pb-3">
         <div className="flex flex-col gap-0.5">
@@ -218,7 +219,7 @@ const LatestNewsSection = ({ berita, loading, strings, isEn }) => {
 // ==========================================
 const AgendaAndIKMSection = ({ strings, isEn }) => {
   return (
-    <section className="flex flex-col gap-5 w-full">
+    <section data-tour="home-agenda" className="flex flex-col gap-5 w-full">
       <div className="flex flex-col gap-0.5">
         <span className="text-[#D97706] font-bold text-xs tracking-wider uppercase">
           {strings?.servicesTag || 'PELAYANAN & KEGIATAN'}
@@ -300,15 +301,68 @@ const AgendaAndIKMSection = ({ strings, isEn }) => {
 // ==========================================
 // SECTION 3: STATISTIK WISATAWAN & VIDEO TOURISM
 // ==========================================
-const StatisticsAndVideosSection = ({ stats, strings, isEn }) => {
+const extractYoutubeId = (url = '') => {
+  const m = String(url).match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/))([A-Za-z0-9_-]{6,})/);
+  return m ? m[1] : '';
+};
+
+const StatisticsAndVideosSection = ({ stats, videos = [], strings, isEn }) => {
   const domestic = stats?.domestic ?? 11668933;
   const international = stats?.international ?? 28165;
   const tahun = stats?.tahun || '2025';
   const growth = stats?.growth ?? 26.6;
   const total = domestic + international;
 
+  const defaultVideos = [
+    {
+      title: strings?.video1Title || 'Video Pariwisata Sulawesi Tengah',
+      desc: strings?.video1Desc || 'Tonton dokumentasi pariwisata langsung di YouTube.',
+      url: 'https://www.youtube.com/watch?v=voGg26hCInU',
+      thumbnail: IMAGES.videoPariwisata,
+      badge: 'PARIWISATA SULTENG',
+      badgeClass: 'bg-slate-900/80 text-[#FCD34D]',
+      footerLabel: strings?.regionalProfile || 'Profil Daerah',
+      footerColor: 'text-[#D97706]',
+    },
+    {
+      title: strings?.video2Title || 'Video Desa Wisata Sulawesi Tengah',
+      desc: strings?.video2Desc || 'Tonton dokumentasi desa wisata langsung di YouTube.',
+      url: 'https://www.youtube.com/watch?v=42oGdqocrlw',
+      thumbnail: IMAGES.videoDesaWisata,
+      badge: 'DESA WISATA',
+      badgeClass: 'bg-emerald-900/90 text-[#A7F3D0]',
+      footerLabel: strings?.exploreVillage || 'Jelajah Desa',
+      footerColor: 'text-[#059669]',
+    },
+  ];
+
+  const videoCards = videos.length > 0
+    ? videos.slice(0, 4).map((v, i) => {
+        const cleanText = String(v.konten || '').replace(/<[^>]+>/g, '').trim();
+        const urlFromKonten = cleanText.match(/https?:\/\/\S+/)?.[0] || '';
+        const videoUrl = (v.file_pdf && /^https?:\/\//i.test(v.file_pdf) ? v.file_pdf : urlFromKonten) || defaultVideos[i % 2].url;
+        const ytId = extractYoutubeId(videoUrl);
+        const thumb = v.gambar
+          ? getImageSrc(v.gambar, defaultVideos[i % 2].thumbnail)
+          : ytId
+            ? `https://i.ytimg.com/vi/${ytId}/hqdefault.jpg`
+            : defaultVideos[i % 2].thumbnail;
+        const descText = cleanText.replace(/https?:\/\/\S+/g, '').trim() || defaultVideos[i % 2].desc;
+        return {
+          title: v.judul || defaultVideos[i % 2].title,
+          desc: descText,
+          url: videoUrl,
+          thumbnail: thumb,
+          badge: i % 2 === 0 ? 'PARIWISATA SULTENG' : 'DESA WISATA',
+          badgeClass: i % 2 === 0 ? 'bg-slate-900/80 text-[#FCD34D]' : 'bg-emerald-900/90 text-[#A7F3D0]',
+          footerLabel: i % 2 === 0 ? (strings?.regionalProfile || 'Profil Daerah') : (strings?.exploreVillage || 'Jelajah Desa'),
+          footerColor: i % 2 === 0 ? 'text-[#D97706]' : 'text-[#059669]',
+        };
+      })
+    : defaultVideos;
+
   return (
-    <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch w-full">
+    <section data-tour="home-stats-video" className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch w-full">
       {/* Kolom Kiri: Statistik Wisatawan Card */}
       <div className="lg:col-span-5 bg-white rounded-2xl border border-[#E2E8F0] shadow-xs p-6 flex flex-col justify-between gap-5 group hover:border-primary-400 transition-all duration-300">
         <div className="flex flex-col gap-1">
@@ -415,97 +469,51 @@ const StatisticsAndVideosSection = ({ stats, strings, isEn }) => {
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          {/* Video 1 */}
-          <article className="flex flex-col rounded-xl overflow-hidden border border-[#F1F5F9] bg-white group">
-            <div className="relative h-44 bg-slate-900 overflow-hidden">
-              <img
-                src={IMAGES.videoPariwisata}
-                alt="Thumbnail video pariwisata Sulawesi Tengah"
-                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 opacity-90"
-              />
-              <div className="absolute inset-0 bg-black/25" />
-              {/* Tag Pariwisata Sulteng */}
-              <span className="absolute top-2.5 left-2.5 px-2 py-0.5 rounded bg-slate-900/80 backdrop-blur-xs text-[#FCD34D] text-[10px] font-bold flex items-center gap-1">
-                <Sparkles className="w-3 h-3 text-amber-400" />
-                PARIWISATA SULTENG
-              </span>
-              {/* Play Button */}
-              <a
-                href="https://www.youtube.com/watch?v=voGg26hCInU"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Putar video pariwisata di YouTube"
-                className="absolute inset-0 flex items-center justify-center"
-              >
-                <div className="w-12 h-10 rounded-xl bg-[#DC2626] hover:scale-110 transition-transform shadow-lg flex items-center justify-center text-white">
-                  <Play className="w-4 h-4 fill-white ml-0.5" />
-                </div>
-              </a>
-            </div>
-            <div className="p-3.5 flex flex-col justify-between flex-1 gap-2">
-              <h4 className="font-bold text-[#1E293B] text-sm leading-snug line-clamp-1">
-                {strings?.video1Title || 'Video Pariwisata Sulawesi Tengah'}
-              </h4>
-              <p className="text-[#64748B] text-xs line-clamp-2">
-                {strings?.video1Desc || 'Tonton dokumentasi pariwisata langsung di YouTube.'}
-              </p>
-              <div className="flex items-center justify-between pt-2 border-t border-slate-100 text-xs">
-                <span className="font-bold text-[#D97706] flex items-center gap-1">
-                  <MapPin className="w-3.5 h-3.5" />
-                  {strings?.regionalProfile || 'Profil Daerah'}
+          {videoCards.map((vid, idx) => (
+            <article key={idx} className="flex flex-col rounded-xl overflow-hidden border border-[#F1F5F9] bg-white group">
+              <div className="relative h-44 bg-slate-900 overflow-hidden">
+                <img
+                  src={vid.thumbnail}
+                  alt={vid.title}
+                  loading="lazy"
+                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 opacity-90"
+                />
+                <div className="absolute inset-0 bg-black/25" />
+                <span className={`absolute top-2.5 left-2.5 px-2 py-0.5 rounded backdrop-blur-xs text-[10px] font-bold flex items-center gap-1 ${vid.badgeClass}`}>
+                  <Sparkles className="w-3 h-3" />
+                  {vid.badge}
                 </span>
-                <span className="px-1.5 py-0.5 rounded bg-[#EF4444] text-white font-bold text-[10px]">
-                  YouTube
-                </span>
+                <a
+                  href={vid.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`Putar ${vid.title}`}
+                  className="absolute inset-0 flex items-center justify-center"
+                >
+                  <div className="w-12 h-10 rounded-xl bg-[#DC2626] hover:scale-110 transition-transform shadow-lg flex items-center justify-center text-white">
+                    <Play className="w-4 h-4 fill-white ml-0.5" />
+                  </div>
+                </a>
               </div>
-            </div>
-          </article>
-
-          {/* Video 2 */}
-          <article className="flex flex-col rounded-xl overflow-hidden border border-[#F1F5F9] bg-white group">
-            <div className="relative h-44 bg-slate-900 overflow-hidden">
-              <img
-                src={IMAGES.videoDesaWisata}
-                alt="Thumbnail video desa wisata Sulawesi Tengah"
-                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 opacity-90"
-              />
-              <div className="absolute inset-0 bg-black/25" />
-              {/* Tag Desa Wisata */}
-              <span className="absolute top-2.5 left-2.5 px-2 py-0.5 rounded bg-emerald-900/90 backdrop-blur-xs text-[#A7F3D0] text-[10px] font-bold flex items-center gap-1">
-                <Sparkles className="w-3 h-3 text-emerald-400" />
-                DESA WISATA
-              </span>
-              {/* Play Button */}
-              <a
-                href="https://www.youtube.com/watch?v=42oGdqocrlw"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Putar video desa wisata di YouTube"
-                className="absolute inset-0 flex items-center justify-center"
-              >
-                <div className="w-12 h-10 rounded-xl bg-[#DC2626] hover:scale-110 transition-transform shadow-lg flex items-center justify-center text-white">
-                  <Play className="w-4 h-4 fill-white ml-0.5" />
+              <div className="p-3.5 flex flex-col justify-between flex-1 gap-2">
+                <h4 className="font-bold text-[#1E293B] text-sm leading-snug line-clamp-1">
+                  {vid.title}
+                </h4>
+                <p className="text-[#64748B] text-xs line-clamp-2">
+                  {vid.desc}
+                </p>
+                <div className="flex items-center justify-between pt-2 border-t border-slate-100 text-xs">
+                  <span className={`font-bold flex items-center gap-1 ${vid.footerColor}`}>
+                    <MapPin className="w-3.5 h-3.5" />
+                    {vid.footerLabel}
+                  </span>
+                  <span className="px-1.5 py-0.5 rounded bg-[#EF4444] text-white font-bold text-[10px]">
+                    YouTube
+                  </span>
                 </div>
-              </a>
-            </div>
-            <div className="p-3.5 flex flex-col justify-between flex-1 gap-2">
-              <h4 className="font-bold text-[#1E293B] text-sm leading-snug line-clamp-1">
-                {strings?.video2Title || 'Video Desa Wisata Sulawesi Tengah'}
-              </h4>
-              <p className="text-[#64748B] text-xs line-clamp-2">
-                {strings?.video2Desc || 'Tonton dokumentasi desa wisata langsung di YouTube.'}
-              </p>
-              <div className="flex items-center justify-between pt-2 border-t border-slate-100 text-xs">
-                <span className="font-bold text-[#059669] flex items-center gap-1">
-                  <MapPin className="w-3.5 h-3.5" />
-                  {strings?.exploreVillage || 'Jelajah Desa'}
-                </span>
-                <span className="px-1.5 py-0.5 rounded bg-[#EF4444] text-white font-bold text-[10px]">
-                  YouTube
-                </span>
               </div>
-            </div>
-          </article>
+            </article>
+          ))}
         </div>
       </div>
     </section>
@@ -522,16 +530,19 @@ const Home = () => {
 
   const [berita, setBerita] = useState([]);
   const [stats, setStats] = useState(null);
+  const [videos, setVideos] = useState([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     Promise.all([
       api.get('/berita?limit=6').catch(() => ({ data: { data: [] } })),
       api.get('/statistik/wisatawan').catch(() => ({ data: null })),
+      api.get('/profil/video_beranda').catch(() => ({ data: [] })),
     ])
-      .then(([beritaRes, statsRes]) => {
+      .then(([beritaRes, statsRes, videoRes]) => {
         setBerita(beritaRes.data?.data || []);
         setStats(statsRes.data);
+        setVideos(Array.isArray(videoRes.data) ? videoRes.data : []);
       })
       .catch(() => {})
       .finally(() => setLoading(false));
@@ -562,7 +573,7 @@ const Home = () => {
       <div className="max-w-7xl mx-auto px-4 md:px-8 py-8 md:py-10 flex flex-col gap-10">
         <LatestNewsSection berita={berita} loading={loading} strings={strings} isEn={isEn} />
         <AgendaAndIKMSection strings={strings} isEn={isEn} />
-        <StatisticsAndVideosSection stats={stats} strings={strings} isEn={isEn} />
+        <StatisticsAndVideosSection stats={stats} videos={videos} strings={strings} isEn={isEn} />
       </div>
     </>
   );

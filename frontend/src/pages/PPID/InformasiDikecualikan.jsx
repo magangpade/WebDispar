@@ -1,17 +1,45 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
-import { ShieldAlert, FileText, Download, ExternalLink, Lock, CheckCircle2, ChevronDown, ChevronRight, Eye } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { ShieldAlert, Download, Lock, Eye } from 'lucide-react';
 import PageHeader from '../../components/PageHeader';
+import api from '../../services/api';
+import { getImageSrc } from '../../utils/imageHelper';
+import { sanitizeHtml } from '../../utils/sanitize';
+
+const FALLBACK_DOCS = [
+  {
+    id: 'default-dikecualikan',
+    judul: 'SK Penetapan Klasifikasi Informasi Publik Yang Dikecualikan',
+    konten:
+      'Surat Keputusan Resmi Kepala Dinas Pariwisata Daerah Provinsi Sulawesi Tengah tentang Penetapan Klasifikasi Daftar Informasi Publik yang Dikecualikan berdasarkan hasil Uji Konsekuensi (Consequential Harm Test).',
+    file_pdf: '/images/PPID/SK_Data_Informasi_Publik_Yang_Dikecualikan.pdf',
+  },
+];
+
+const resolveDocUrl = (val) => {
+  if (!val) return '';
+  const str = String(val).trim();
+  if (!str) return '';
+  if (str.startsWith('http://') || str.startsWith('https://') || str.startsWith('/')) return str;
+  return `/uploads/${str}`;
+};
 
 const InformasiDikecualikan = () => {
-  const [activeTab, setActiveTab] = useState('ringkasan');
+  const [docs, setDocs] = useState(FALLBACK_DOCS);
+  const [loaded, setLoaded] = useState(false);
 
-  const skDocument = {
-    title: 'SK Penetapan Klasifikasi Informasi Publik Yang Dikecualikan',
-    instansi: 'Dinas Pariwisata Provinsi Sulawesi Tengah',
-    file: '/images/PPID/SK_Data_Informasi_Publik_Yang_Dikecualikan.pdf',
-    keterangan: 'Surat Keputusan Resmi Kepala Dinas Pariwisata Daerah Provinsi Sulawesi Tengah tentang Penetapan Klasifikasi Daftar Informasi Publik yang Dikecualikan berdasarkan hasil Uji Konsekuensi (Consequential Harm Test).',
-  };
+  useEffect(() => {
+    api
+      .get('/profil/ppid_dikecualikan')
+      .then((res) => {
+        if (Array.isArray(res.data)) {
+          setDocs(res.data);
+        }
+      })
+      .catch(() => {})
+      .finally(() => setLoaded(true));
+  }, []);
 
   const klasifikasiList = [
     {
@@ -73,56 +101,96 @@ const InformasiDikecualikan = () => {
       />
 
       <div className="bg-gray-50/60 py-12 lg:py-16">
-        <div className="container-custom max-w-5xl space-y-10">
+        <div className="container-custom max-w-5xl space-y-8">
+          {/* Kartu Dokumen SK Resmi (Live dari Database / Admin) */}
+          {docs.length > 0 ? (
+            <div className="space-y-5">
+              {docs.map((doc) => {
+                const isImgPdf = /\.pdf(\?.*)?$/i.test(doc.gambar || '');
+                const imgUrl = doc.gambar && !isImgPdf ? getImageSrc(doc.gambar, '') : '';
+                const fileHref = resolveDocUrl(doc.file_pdf || (isImgPdf ? doc.gambar : ''));
+                const hasHtml = typeof doc.konten === 'string' && /<[a-z][\s\S]*>/i.test(doc.konten);
 
-          {/* Kartu Dokumen SK Resmi (Data Asli Web Dispar) */}
-          <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 lg:p-8">
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 pb-6 border-b border-gray-100">
-              <div className="flex items-start gap-4">
-                <div className="w-12 h-12 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0 border border-amber-100">
-                  <ShieldAlert size={26} />
-                </div>
-                <div>
-                  <div className="flex items-center gap-2 mb-1">
-                    <span className="px-2.5 py-0.5 rounded text-xs font-semibold bg-amber-100 text-amber-800">
-                      Surat Keputusan Resmi
-                    </span>
-                    <span className="text-xs text-gray-400">PDF • 1.3 MB • 4 Halaman</span>
+                return (
+                  <div
+                    key={doc.id}
+                    className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 lg:p-8"
+                  >
+                    <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 pb-5 border-b border-gray-100">
+                      <div className="flex items-start gap-4">
+                        <div className="w-12 h-12 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0 border border-amber-100">
+                          <ShieldAlert size={26} />
+                        </div>
+                        <div>
+                          <div className="flex items-center gap-2 mb-1">
+                            <span className="px-2.5 py-0.5 rounded text-xs font-semibold bg-amber-100 text-amber-800">
+                              Surat Keputusan Resmi
+                            </span>
+                          </div>
+                          <h2 className="text-xl font-bold text-navy-900">
+                            {doc.judul}
+                          </h2>
+                          <p className="text-sm text-gray-500 mt-1">
+                            Dinas Pariwisata Provinsi Sulawesi Tengah
+                          </p>
+                        </div>
+                      </div>
+
+                      {fileHref && (
+                        <div className="flex flex-wrap items-center gap-3 shrink-0">
+                          <a
+                            href={fileHref}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg border border-gray-200 text-navy-800 hover:bg-gray-50 text-sm font-medium transition-colors"
+                          >
+                            <Eye size={16} />
+                            <span>Lihat Dokumen</span>
+                          </a>
+                          <a
+                            href={fileHref}
+                            download
+                            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-primary-600 hover:bg-primary-700 text-white text-sm font-medium shadow-sm transition-colors"
+                          >
+                            <Download size={16} />
+                            <span>Unduh Dokumen</span>
+                          </a>
+                        </div>
+                      )}
+                    </div>
+
+                    {imgUrl && (
+                      <div className="mt-5 rounded-xl overflow-hidden bg-slate-50 border border-gray-100">
+                        <img
+                          src={imgUrl}
+                          alt={doc.judul}
+                          loading="lazy"
+                          className="w-full max-h-[420px] object-contain mx-auto"
+                        />
+                      </div>
+                    )}
+
+                    {doc.konten && (
+                      hasHtml ? (
+                        <div
+                          className="prose prose-sm max-w-none text-gray-600 mt-4 leading-relaxed"
+                          dangerouslySetInnerHTML={{ __html: sanitizeHtml(doc.konten) }}
+                        />
+                      ) : (
+                        <p className="text-sm text-gray-600 mt-4 leading-relaxed whitespace-pre-line">
+                          {doc.konten}
+                        </p>
+                      )
+                    )}
                   </div>
-                  <h2 className="text-xl font-bold text-navy-900">
-                    {skDocument.title}
-                  </h2>
-                  <p className="text-sm text-gray-500 mt-1">
-                    {skDocument.instansi}
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex flex-wrap items-center gap-3">
-                <a
-                  href={skDocument.file}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg border border-gray-200 text-navy-800 hover:bg-gray-50 text-sm font-medium transition-colors"
-                >
-                  <Eye size={16} />
-                  <span>Lihat SK Asli</span>
-                </a>
-                <a
-                  href={skDocument.file}
-                  download="SK_Data_Informasi_Publik_Yang_Dikecualikan.pdf"
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-primary-600 hover:bg-primary-700 text-white text-sm font-medium shadow-sm transition-colors"
-                >
-                  <Download size={16} />
-                  <span>Unduh Dokumen SK</span>
-                </a>
-              </div>
+                );
+              })}
             </div>
-
-            <p className="text-sm text-gray-600 mt-4 leading-relaxed">
-              {skDocument.keterangan}
-            </p>
-          </div>
+          ) : loaded ? (
+            <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-8 text-center text-gray-500 text-sm">
+              Belum ada dokumen Informasi Dikecualikan yang dipublikasikan.
+            </div>
+          ) : null}
 
           {/* Ringkasan Klasifikasi Informasi Dikecualikan */}
           <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 lg:p-8">
@@ -170,15 +238,14 @@ const InformasiDikecualikan = () => {
               <div className="text-xs text-gray-500">
                 Masyarakat berhak mengajukan keberatan apabila permohonan informasi ditolak atas dasar informasi dikecualikan.
               </div>
-              <a
-                href="/ppid/layanan-publik/form-keberatan"
+              <Link
+                to="/ppid/layanan-publik/form-keberatan"
                 className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-navy-900 text-white text-xs font-semibold hover:bg-navy-800 transition-colors"
               >
                 Form Pengajuan Keberatan
-              </a>
+              </Link>
             </div>
           </div>
-
         </div>
       </div>
     </>

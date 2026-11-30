@@ -42,6 +42,33 @@ export const ThemeProvider = ({ children }) => {
     root.style.setProperty('--color-accent', a);
     root.style.setProperty('--color-highlight', h);
 
+    // Sync Tailwind v4 semantic palette tokens so ALL pages, table headers, badges, & buttons follow Admin theme
+    root.style.setProperty('--color-primary-50', `color-mix(in srgb, ${p} 8%, white)`);
+    root.style.setProperty('--color-primary-100', `color-mix(in srgb, ${p} 16%, white)`);
+    root.style.setProperty('--color-primary-200', `color-mix(in srgb, ${p} 30%, white)`);
+    root.style.setProperty('--color-primary-300', `color-mix(in srgb, ${p} 50%, white)`);
+    root.style.setProperty('--color-primary-400', `color-mix(in srgb, ${p} 72%, white)`);
+    root.style.setProperty('--color-primary-500', `color-mix(in srgb, ${p} 88%, white)`);
+    root.style.setProperty('--color-primary-600', p);
+    root.style.setProperty('--color-primary-700', s);
+    root.style.setProperty('--color-primary-800', a);
+    root.style.setProperty('--color-primary-900', `color-mix(in srgb, ${a} 78%, #070d19)`);
+    root.style.setProperty('--color-primary-950', `color-mix(in srgb, ${a} 60%, #050914)`);
+
+    root.style.setProperty('--color-navy-700', `color-mix(in srgb, ${p} 65%, #1e293b)`);
+    root.style.setProperty('--color-navy-800', `color-mix(in srgb, ${s} 70%, #0f172a)`);
+    root.style.setProperty('--color-navy-900', `color-mix(in srgb, ${s} 60%, #081121)`);
+    root.style.setProperty('--color-navy-950', `color-mix(in srgb, ${a} 50%, #050a14)`);
+
+    root.style.setProperty('--color-gold-400', h);
+    root.style.setProperty('--color-gold-500', `color-mix(in srgb, ${h} 86%, #000)`);
+
+    // Sync Admin Ruang CSS variables
+    root.style.setProperty('--blue', p);
+    root.style.setProperty('--purple', a);
+    root.style.setProperty('--amber', h);
+    root.style.setProperty('--grad', `linear-gradient(120deg, ${p} 0%, ${s} 55%, ${a} 100%)`);
+
     // Gradient Variasi
     root.style.setProperty('--theme-gradient', `linear-gradient(to right, ${p}, ${s}, ${a})`);
     root.style.setProperty('--theme-gradient-vertical', `linear-gradient(to bottom, ${a}, ${s}, ${p})`);

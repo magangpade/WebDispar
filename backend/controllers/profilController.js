@@ -28,10 +28,14 @@ exports.getPejabat = async (req, res) => {
 };
 
 exports.createProfil = async (req, res) => {
-  const { kategori, judul, konten } = req.body;
-  const gambar = req.file ? req.file.filename : null;
+  const { kategori, judul, konten, file_pdf } = req.body;
+  const gambar = req.files?.gambar?.[0]?.filename || req.file?.filename || null;
+  const pdfFile = req.files?.file_pdf?.[0]?.filename || (file_pdf ? String(file_pdf).trim() : null);
   try {
-    await db.query('INSERT INTO profil (kategori, judul, konten, gambar) VALUES (?, ?, ?, ?)', [kategori, judul, konten, gambar]);
+    await db.query(
+      'INSERT INTO profil (kategori, judul, konten, gambar, file_pdf) VALUES (?, ?, ?, ?, ?)',
+      [kategori, judul, konten, gambar, pdfFile]
+    );
     res.status(201).json({ message: 'Profil berhasil dibuat' });
   } catch (err) {
     res.status(500).json({ message: err.message });
@@ -39,10 +43,14 @@ exports.createProfil = async (req, res) => {
 };
 
 exports.updateProfil = async (req, res) => {
-  const { judul, konten } = req.body;
-  const gambar = req.file ? req.file.filename : req.body.gambar_lama;
+  const { judul, konten, file_pdf, file_pdf_lama, gambar_lama } = req.body;
+  const gambar = req.files?.gambar?.[0]?.filename || req.file?.filename || (gambar_lama ?? null);
+  const pdfFile = req.files?.file_pdf?.[0]?.filename || (file_pdf !== undefined ? (String(file_pdf).trim() || null) : (file_pdf_lama ?? null));
   try {
-    await db.query('UPDATE profil SET judul=?, konten=?, gambar=? WHERE id=?', [judul, konten, gambar, req.params.id]);
+    await db.query(
+      'UPDATE profil SET judul=?, konten=?, gambar=?, file_pdf=? WHERE id=?',
+      [judul, konten, gambar, pdfFile, req.params.id]
+    );
     res.json({ message: 'Profil berhasil diupdate' });
   } catch (err) {
     res.status(500).json({ message: err.message });
@@ -89,25 +97,42 @@ exports.deletePejabat = async (req, res) => {
   }
 };
 
+let pesanColsEnsured = false;
+async function ensurePesanKontakTable() {
+  if (pesanColsEnsured) return;
+  await db.query(`
+    CREATE TABLE IF NOT EXISTS pesan_kontak (
+      id INT AUTO_INCREMENT PRIMARY KEY,
+      nama VARCHAR(150) NOT NULL,
+      email VARCHAR(150) NOT NULL,
+      subjek VARCHAR(255) NOT NULL,
+      pesan TEXT NOT NULL,
+      status VARCHAR(30) DEFAULT 'Baru',
+      catatan_admin TEXT NULL,
+      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+  `);
+  const [cols] = await db.query('SHOW COLUMNS FROM pesan_kontak');
+  const names = new Set(cols.map((c) => c.Field));
+  if (!names.has('status')) {
+    await db.query("ALTER TABLE pesan_kontak ADD COLUMN status VARCHAR(30) DEFAULT 'Baru'");
+  }
+  if (!names.has('catatan_admin')) {
+    await db.query('ALTER TABLE pesan_kontak ADD COLUMN catatan_admin TEXT NULL');
+  }
+  pesanColsEnsured = true;
+}
+
 exports.createPesanKontak = async (req, res) => {
-  const { nama, email, subjek, pesan } = req.body;
+  const { nama, email, subjek, pesan, status, catatan_admin } = req.body;
   if (!nama || !email || !subjek || !pesan) {
     return res.status(400).json({ message: 'Semua kolom wajib diisi' });
   }
   try {
-    await db.query(`
-      CREATE TABLE IF NOT EXISTS pesan_kontak (
-        id INT AUTO_INCREMENT PRIMARY KEY,
-        nama VARCHAR(150) NOT NULL,
-        email VARCHAR(150) NOT NULL,
-        subjek VARCHAR(255) NOT NULL,
-        pesan TEXT NOT NULL,
-        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-      ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
-    `);
+    await ensurePesanKontakTable();
     await db.query(
-      'INSERT INTO pesan_kontak (nama, email, subjek, pesan) VALUES (?, ?, ?, ?)',
-      [nama.trim(), email.trim(), subjek.trim(), pesan.trim()]
+      'INSERT INTO pesan_kontak (nama, email, subjek, pesan, status, catatan_admin) VALUES (?, ?, ?, ?, ?, ?)',
+      [nama.trim(), email.trim(), subjek.trim(), pesan.trim(), status || 'Baru', catatan_admin || null]
     );
     res.status(201).json({ message: 'Pesan berhasil dikirim' });
   } catch (err) {
@@ -117,18 +142,43 @@ exports.createPesanKontak = async (req, res) => {
 
 exports.getPesanKontak = async (req, res) => {
   try {
-    await db.query(`
-      CREATE TABLE IF NOT EXISTS pesan_kontak (
-        id INT AUTO_INCREMENT PRIMARY KEY,
-        nama VARCHAR(150) NOT NULL,
-        email VARCHAR(150) NOT NULL,
-        subjek VARCHAR(255) NOT NULL,
-        pesan TEXT NOT NULL,
-        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-      ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
-    `);
+    await ensurePesanKontakTable();
     const [rows] = await db.query('SELECT * FROM pesan_kontak ORDER BY created_at DESC');
     res.json(rows);
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+};
+
+exports.updatePesanKontak = async (req, res) => {
+  const { nama, email, subjek, pesan, status, catatan_admin } = req.body || {};
+  try {
+    await ensurePesanKontakTable();
+    const [rows] = await db.query('SELECT * FROM pesan_kontak WHERE id = ?', [req.params.id]);
+    if (rows.length === 0) return res.status(404).json({ message: 'Pesan kontak tidak ditemukan' });
+    const cur = rows[0];
+    await db.query(
+      'UPDATE pesan_kontak SET nama=?, email=?, subjek=?, pesan=?, status=?, catatan_admin=? WHERE id=?',
+      [
+        nama ?? cur.nama,
+        email ?? cur.email,
+        subjek ?? cur.subjek,
+        pesan ?? cur.pesan,
+        status ?? cur.status ?? 'Baru',
+        catatan_admin !== undefined ? catatan_admin : cur.catatan_admin,
+        req.params.id,
+      ]
+    );
+    res.json({ message: 'Pesan kontak berhasil diperbarui' });
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+};
+
+exports.deletePesanKontak = async (req, res) => {
+  try {
+    await db.query('DELETE FROM pesan_kontak WHERE id = ?', [req.params.id]);
+    res.json({ message: 'Pesan kontak berhasil dihapus' });
   } catch (err) {
     res.status(500).json({ message: err.message });
   }

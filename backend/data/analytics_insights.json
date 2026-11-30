@@ -1,0 +1,521 @@
+{
+  "generated_at": "2026-11-30T00:35:27.123384",
+  "dataset_summary": {
+    "statistik_kunjungan_bulan": 48,
+    "statistik_hunian_bulan": 12,
+    "total_dtw": 44,
+    "total_desa_wisata": 5,
+    "total_paket_wisata": 19,
+    "total_event": 6,
+    "total_berita": 240,
+    "total_kabupaten_kota": 13
+  },
+  "clustering": {
+    "algorithm": "K-Means Clustering (StandardScaler + PCA 2D)",
+    "n_clusters": 3,
+    "silhouette_score_k3": 0.3327,
+    "pca_explained_variance_pct": [
+      42.6,
+      24.0
+    ],
+    "elbow_curve": [
+      {
+        "k": 2,
+        "inertia": 52.865,
+        "silhouette": 0.2337
+      },
+      {
+        "k": 3,
+        "inertia": 34.864,
+        "silhouette": 0.3327
+      },
+      {
+        "k": 4,
+        "inertia": 23.491,
+        "silhouette": 0.383
+      },
+      {
+        "k": 5,
+        "inertia": 15.932,
+        "silhouette": 0.4087
+      },
+      {
+        "k": 6,
+        "inertia": 12.17,
+        "silhouette": 0.3502
+      }
+    ],
+    "kabupaten": [
+      {
+        "kabupaten": "Kota Palu",
+        "jumlah_dtw": 7,
+        "jumlah_desa_wisata": 0,
+        "jumlah_paket": 2,
+        "jumlah_event": 1,
+        "eksposur_berita": 127,
+        "keragaman_atraksi": 4,
+        "kelengkapan_konten": 3180.1,
+        "skor_komposit": 68.75,
+        "klaster_label": "Klaster 1: Destinasi Unggulan (Maju)",
+        "klaster_tier": "unggulan",
+        "pca_x": 2.6801,
+        "pca_y": -0.9086
+      },
+      {
+        "kabupaten": "Kabupaten Donggala",
+        "jumlah_dtw": 3,
+        "jumlah_desa_wisata": 1,
+        "jumlah_paket": 2,
+        "jumlah_event": 1,
+        "eksposur_berita": 10,
+        "keragaman_atraksi": 5,
+        "kelengkapan_konten": 1613.2,
+        "skor_komposit": 33.5,
+        "klaster_label": "Klaster 2: Destinasi Berkembang",
+        "klaster_tier": "berkembang",
+        "pca_x": 1.0182,
+        "pca_y": 0.9048
+      },
+      {
+        "kabupaten": "Kabupaten Sigi",
+        "jumlah_dtw": 3,
+        "jumlah_desa_wisata": 0,
+        "jumlah_paket": 1,
+        "jumlah_event": 1,
+        "eksposur_berita": 15,
+        "keragaman_atraksi": 4,
+        "kelengkapan_konten": 2580.0,
+        "skor_komposit": 26.25,
+        "klaster_label": "Klaster 1: Destinasi Unggulan (Maju)",
+        "klaster_tier": "unggulan",
+        "pca_x": 0.7264,
+        "pca_y": -0.9213
+      },
+      {
+        "kabupaten": "Kabupaten Parigi Moutong",
+        "jumlah_dtw": 0,
+        "jumlah_desa_wisata": 0,
+        "jumlah_paket": 0,
+        "jumlah_event": 0,
+        "eksposur_berita": 2,
+        "keragaman_atraksi": 0,
+        "kelengkapan_konten": 0.0,
+        "skor_komposit": 0.5,
+        "klaster_label": "Klaster 3: Potensial Prioritas Promosi",
+        "klaster_tier": "prioritas",
+        "pca_x": -2.7455,
+        "pca_y": -1.4214
+      },
+      {
+        "kabupaten": "Kabupaten Poso",
+        "jumlah_dtw": 4,
+        "jumlah_desa_wisata": 0,
+        "jumlah_paket": 2,
+        "jumlah_event": 1,
+        "eksposur_berita": 35,
+        "keragaman_atraksi": 5,
+        "kelengkapan_konten": 2207.5,
+        "skor_komposit": 38.75,
+        "klaster_label": "Klaster 1: Destinasi Unggulan (Maju)",
+        "klaster_tier": "unggulan",
+        "pca_x": 1.8908,
+        "pca_y": -0.7106
+      },
+      {
+        "kabupaten": "Kabupaten Tojo Una-Una",
+        "jumlah_dtw": 8,
+        "jumlah_desa_wisata": 1,
+        "jumlah_paket": 0,
+        "jumlah_event": 0,
+        "eksposur_berita": 10,
+        "keragaman_atraksi": 5,
+        "kelengkapan_konten": 378.2,
+        "skor_komposit": 40.5,
+        "klaster_label": "Klaster 2: Destinasi Berkembang",
+        "klaster_tier": "berkembang",
+        "pca_x": 0.3496,
+        "pca_y": 2.0436
+      },
+      {
+        "kabupaten": "Kabupaten Banggai",
+        "jumlah_dtw": 4,
+        "jumlah_desa_wisata": 0,
+        "jumlah_paket": 2,
+        "jumlah_event": 2,
+        "eksposur_berita": 11,
+        "keragaman_atraksi": 4,
+        "kelengkapan_konten": 1851.5,
+        "skor_komposit": 33.75,
+        "klaster_label": "Klaster 1: Destinasi Unggulan (Maju)",
+        "klaster_tier": "unggulan",
+        "pca_x": 1.8222,
+        "pca_y": -1.3269
+      },
+      {
+        "kabupaten": "Kabupaten Banggai Kepulauan",
+        "jumlah_dtw": 5,
+        "jumlah_desa_wisata": 1,
+        "jumlah_paket": 0,
+        "jumlah_event": 0,
+        "eksposur_berita": 2,
+        "keragaman_atraksi": 5,
+        "kelengkapan_konten": 370.2,
+        "skor_komposit": 29.5,
+        "klaster_label": "Klaster 2: Destinasi Berkembang",
+        "klaster_tier": "berkembang",
+        "pca_x": -0.7348,
+        "pca_y": 1.9764
+      },
+      {
+        "kabupaten": "Kabupaten Banggai Laut",
+        "jumlah_dtw": 1,
+        "jumlah_desa_wisata": 1,
+        "jumlah_paket": 2,
+        "jumlah_event": 0,
+        "eksposur_berita": 3,
+        "keragaman_atraksi": 2,
+        "kelengkapan_konten": 1466.0,
+        "skor_komposit": 16.75,
+        "klaster_label": "Klaster 2: Destinasi Berkembang",
+        "klaster_tier": "berkembang",
+        "pca_x": -1.3614,
+        "pca_y": 0.6458
+      },
+      {
+        "kabupaten": "Kabupaten Morowali",
+        "jumlah_dtw": 7,
+        "jumlah_desa_wisata": 0,
+        "jumlah_paket": 2,
+        "jumlah_event": 0,
+        "eksposur_berita": 2,
+        "keragaman_atraksi": 4,
+        "kelengkapan_konten": 410.3,
+        "skor_komposit": 34.5,
+        "klaster_label": "Klaster 2: Destinasi Berkembang",
+        "klaster_tier": "berkembang",
+        "pca_x": 0.1111,
+        "pca_y": 0.4333
+      },
+      {
+        "kabupaten": "Kabupaten Morowali Utara",
+        "jumlah_dtw": 2,
+        "jumlah_desa_wisata": 0,
+        "jumlah_paket": 1,
+        "jumlah_event": 0,
+        "eksposur_berita": 4,
+        "keragaman_atraksi": 4,
+        "kelengkapan_konten": 511.5,
+        "skor_komposit": 17.5,
+        "klaster_label": "Klaster 2: Destinasi Berkembang",
+        "klaster_tier": "berkembang",
+        "pca_x": -0.7352,
+        "pca_y": -0.2231
+      },
+      {
+        "kabupaten": "Kabupaten Tolitoli",
+        "jumlah_dtw": 0,
+        "jumlah_desa_wisata": 1,
+        "jumlah_paket": 3,
+        "jumlah_event": 0,
+        "eksposur_berita": 5,
+        "keragaman_atraksi": 4,
+        "kelengkapan_konten": 1259.0,
+        "skor_komposit": 20.75,
+        "klaster_label": "Klaster 2: Destinasi Berkembang",
+        "klaster_tier": "berkembang",
+        "pca_x": -0.4158,
+        "pca_y": 0.9885
+      },
+      {
+        "kabupaten": "Kabupaten Buol",
+        "jumlah_dtw": 0,
+        "jumlah_desa_wisata": 0,
+        "jumlah_paket": 0,
+        "jumlah_event": 0,
+        "eksposur_berita": 3,
+        "keragaman_atraksi": 0,
+        "kelengkapan_konten": 0.0,
+        "skor_komposit": 0.75,
+        "klaster_label": "Klaster 3: Potensial Prioritas Promosi",
+        "klaster_tier": "prioritas",
+        "pca_x": -2.6057,
+        "pca_y": -1.4805
+      }
+    ]
+  },
+  "forecasting": {
+    "validation_scheme": "Time-Series Holdout (Train: 2022–2024, Validation: 2025)",
+    "best_model_domestik": "Ridge Regression (Lag + Seasonal)",
+    "best_model_mancanegara": "Random Forest Regressor",
+    "model_evaluation_domestik": [
+      {
+        "model": "Ridge Regression (Lag + Seasonal)",
+        "mae": 122190.7,
+        "rmse": 134148.61,
+        "mape_pct": 12.65,
+        "r2": -1.1807
+      },
+      {
+        "model": "Random Forest Regressor",
+        "mae": 192929.08,
+        "rmse": 205420.23,
+        "mape_pct": 19.49,
+        "r2": -4.1135
+      },
+      {
+        "model": "Gradient Boosting Regressor",
+        "mae": 140595.39,
+        "rmse": 160172.03,
+        "mape_pct": 14.3,
+        "r2": -2.1089
+      }
+    ],
+    "model_evaluation_mancanegara": [
+      {
+        "model": "Ridge Regression (Lag + Seasonal)",
+        "mae": 773.06,
+        "rmse": 990.91,
+        "mape_pct": 39.15,
+        "r2": -0.1276
+      },
+      {
+        "model": "Random Forest Regressor",
+        "mae": 827.94,
+        "rmse": 1093.67,
+        "mape_pct": 34.81,
+        "r2": -0.3735
+      },
+      {
+        "model": "Gradient Boosting Regressor",
+        "mae": 930.68,
+        "rmse": 1164.57,
+        "mape_pct": 40.4,
+        "r2": -0.5574
+      }
+    ],
+    "peak_season_months": [
+      "April",
+      "Mei",
+      "Januari"
+    ],
+    "low_season_months": [
+      "November",
+      "Agustus",
+      "September"
+    ],
+    "yearly_summary": [
+      {
+        "tahun": 2022,
+        "total_domestik": 1317958,
+        "total_mancanegara": 3280
+      },
+      {
+        "tahun": 2023,
+        "total_domestik": 5139979,
+        "total_mancanegara": 8382
+      },
+      {
+        "tahun": 2024,
+        "total_domestik": 9216969,
+        "total_mancanegara": 23973
+      },
+      {
+        "tahun": 2025,
+        "total_domestik": 11668933,
+        "total_mancanegara": 28165
+      },
+      {
+        "tahun": 2026,
+        "total_domestik": 12508906,
+        "total_mancanegara": 29209,
+        "is_forecast": true
+      }
+    ],
+    "historical_2025": [
+      {
+        "bulan": "Januari",
+        "domestik": 1004763,
+        "mancanegara": 989
+      },
+      {
+        "bulan": "Februari",
+        "domestik": 875103,
+        "mancanegara": 1568
+      },
+      {
+        "bulan": "Maret",
+        "domestik": 859765,
+        "mancanegara": 1729
+      },
+      {
+        "bulan": "April",
+        "domestik": 1147915,
+        "mancanegara": 1717
+      },
+      {
+        "bulan": "Mei",
+        "domestik": 914263,
+        "mancanegara": 1879
+      },
+      {
+        "bulan": "Juni",
+        "domestik": 1041761,
+        "mancanegara": 2578
+      },
+      {
+        "bulan": "Juli",
+        "domestik": 951615,
+        "mancanegara": 3302
+      },
+      {
+        "bulan": "Agustus",
+        "domestik": 926150,
+        "mancanegara": 4307
+      },
+      {
+        "bulan": "September",
+        "domestik": 895193,
+        "mancanegara": 3066
+      },
+      {
+        "bulan": "Oktober",
+        "domestik": 942049,
+        "mancanegara": 3371
+      },
+      {
+        "bulan": "November",
+        "domestik": 972499,
+        "mancanegara": 2045
+      },
+      {
+        "bulan": "Desember",
+        "domestik": 1137857,
+        "mancanegara": 1614
+      }
+    ],
+    "forecast_2026": [
+      {
+        "tahun": 2026,
+        "bulan": "Januari",
+        "bulan_num": 1,
+        "domestik_pred": 1102185,
+        "mancanegara_pred": 1598,
+        "total_pred": 1103783
+      },
+      {
+        "tahun": 2026,
+        "bulan": "Februari",
+        "bulan_num": 2,
+        "domestik_pred": 1067827,
+        "mancanegara_pred": 1707,
+        "total_pred": 1069534
+      },
+      {
+        "tahun": 2026,
+        "bulan": "Maret",
+        "bulan_num": 3,
+        "domestik_pred": 1038958,
+        "mancanegara_pred": 1794,
+        "total_pred": 1040752
+      },
+      {
+        "tahun": 2026,
+        "bulan": "April",
+        "bulan_num": 4,
+        "domestik_pred": 1146925,
+        "mancanegara_pred": 2122,
+        "total_pred": 1149047
+      },
+      {
+        "tahun": 2026,
+        "bulan": "Mei",
+        "bulan_num": 5,
+        "domestik_pred": 1017830,
+        "mancanegara_pred": 2049,
+        "total_pred": 1019879
+      },
+      {
+        "tahun": 2026,
+        "bulan": "Juni",
+        "bulan_num": 6,
+        "domestik_pred": 1068678,
+        "mancanegara_pred": 2406,
+        "total_pred": 1071084
+      },
+      {
+        "tahun": 2026,
+        "bulan": "Juli",
+        "bulan_num": 7,
+        "domestik_pred": 999301,
+        "mancanegara_pred": 2692,
+        "total_pred": 1001993
+      },
+      {
+        "tahun": 2026,
+        "bulan": "Agustus",
+        "bulan_num": 8,
+        "domestik_pred": 952200,
+        "mancanegara_pred": 3562,
+        "total_pred": 955762
+      },
+      {
+        "tahun": 2026,
+        "bulan": "September",
+        "bulan_num": 9,
+        "domestik_pred": 935088,
+        "mancanegara_pred": 3284,
+        "total_pred": 938372
+      },
+      {
+        "tahun": 2026,
+        "bulan": "Oktober",
+        "bulan_num": 10,
+        "domestik_pred": 985449,
+        "mancanegara_pred": 3406,
+        "total_pred": 988855
+      },
+      {
+        "tahun": 2026,
+        "bulan": "November",
+        "bulan_num": 11,
+        "domestik_pred": 1016929,
+        "mancanegara_pred": 2484,
+        "total_pred": 1019413
+      },
+      {
+        "tahun": 2026,
+        "bulan": "Desember",
+        "bulan_num": 12,
+        "domestik_pred": 1177536,
+        "mancanegara_pred": 2105,
+        "total_pred": 1179641
+      }
+    ]
+  },
+  "korelasi_hunian_2025": {
+    "n_bulan": 12,
+    "corr_domestik_vs_tpk_bintang": 0.6812,
+    "corr_mancanegara_vs_tpk_bintang": 0.2825,
+    "corr_tamu_vs_tpk_bintang": 0.9689,
+    "avg_tpk_bintang_2025": 46.48,
+    "avg_tpk_non_bintang_2025": 31.47,
+    "avg_lama_menginap_2025": 1.62
+  },
+  "operational_insights": [
+    {
+      "kategori": "Strategi Pemerataan Wilayah",
+      "judul": "Prioritas Promosi & Paket Wisata untuk 2 Kabupaten Klaster Potensial",
+      "deskripsi": "Wilayah Kabupaten Parigi Moutong, Kabupaten Buol masih memiliki jumlah DTW terpublikasi, paket wisata, dan eksposur berita yang rendah dibanding klaster unggulan (Kota Palu, Kabupaten Sigi, Kabupaten Poso, Kabupaten Banggai). Dispar disarankan memfokuskan pendampingan desa wisata dan publikasi digital di wilayah prioritas ini."
+    },
+    {
+      "kategori": "Optimasi Kalender Event",
+      "judul": "Pemanfaatan Peak Season (April, Mei, Januari) & Stimulasi Low Season (November, Agustus, September)",
+      "deskripsi": "Berdasarkan analisis musiman 2022–2025, puncak kunjungan terjadi pada April, Mei, Januari. Penjadwalan festival unggulan pada bulan low season (November, Agustus, September) dapat meratakan tingkat hunian kamar hotel sepanjang tahun."
+    },
+    {
+      "kategori": "Proyeksi Pertumbuhan 2026",
+      "judul": "Estimasi Kunjungan 2026: 12.508.906 Wisnus & 29.209 Wisman",
+      "deskripsi": "Dibanding realisasi 2025 (11.668.933 Wisnus & 28.165 Wisman). proyeksi 2026 menunjukkan tren pertumbuhan positif yang perlu diimbangi kesiapan akomodasi (TPK rata-rata 2025: 46.48%) dan promosi dwi-bahasa."
+    }
+  ]
+}

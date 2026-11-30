@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { FileText, Download, Clock, DollarSign, ArrowRight, Shield, AlertCircle } from 'lucide-react';
 import { motion } from 'framer-motion';
 import PageHeader from '../../components/PageHeader';
+import DynamicPageSupplement from '../../components/DynamicPageSupplement';
 
 const StandarPelayanan = () => {
   const sopList = [
@@ -41,6 +42,7 @@ const StandarPelayanan = () => {
 
       <section className="py-12 lg:py-16">
         <div className="container-custom max-w-5xl space-y-8">
+          <DynamicPageSupplement kategori="ppid_standar" badge="Pembaruan Standar Pelayanan" className="" />
           {/* Dokumen Resmi Standar Pelayanan */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}

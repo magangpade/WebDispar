@@ -1,13 +1,132 @@
 import { useEffect, useState } from 'react';
-import { useParams, Link } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
-import { Eye, Home, ChevronLeft, ChevronRight, ArrowRight } from 'lucide-react';
-import { motion } from 'framer-motion';
+import { Eye, Home, ChevronLeft, ChevronRight, MapPin, X, ExternalLink, ArrowRight } from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
 import api from '../../../services/api';
 import PageHeader from '../../../components/PageHeader';
 import { useLanguage } from '../../../context/LanguageContext';
 import { KABUPATEN_MAP, slugify } from '../../../utils/translations';
-import { sanitizeAndFormatHtml } from '../../../utils/sanitize';
+import { htmlToPlainText, plainTextToHtml } from '../../../utils/sanitize';
+
+const resolveDesaImage = (gambar) => {
+  if (!gambar) return '/slider/Slider.jpg';
+  return gambar.startsWith('http') || gambar.startsWith('/') ? gambar : `/uploads/${gambar}`;
+};
+
+const DesaDetailModal = ({ item, isEn, onClose }) => {
+  useEffect(() => {
+    const onKey = (e) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKey);
+    document.body.style.overflow = 'hidden';
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      document.body.style.overflow = '';
+    };
+  }, [onClose]);
+
+  if (!item) return null;
+
+  const imgSrc = resolveDesaImage(item.gambar);
+  const kabObj = KABUPATEN_MAP.find((k) => k.id === item.kabupaten);
+  const kabDisplay = isEn && kabObj ? kabObj.en : item.kabupaten;
+  const formattedHtml = plainTextToHtml(htmlToPlainText(item.deskripsi));
+
+  return (
+    <AnimatePresence>
+      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 overflow-y-auto">
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          onClick={onClose}
+          className="fixed inset-0 bg-slate-950/75 backdrop-blur-sm"
+        />
+        <motion.div
+          initial={{ opacity: 0, scale: 0.94, y: 18 }}
+          animate={{ opacity: 1, scale: 1, y: 0 }}
+          exit={{ opacity: 0, scale: 0.94, y: 18 }}
+          transition={{ type: 'spring', damping: 26, stiffness: 320 }}
+          className="relative z-10 w-full max-w-3xl bg-white rounded-3xl shadow-2xl overflow-hidden max-h-[90vh] flex flex-col border border-slate-100"
+        >
+          <div className="relative h-64 sm:h-80 bg-slate-900 shrink-0 overflow-hidden">
+            <img
+              src={imgSrc}
+              alt={item.nama}
+              onError={(e) => { e.currentTarget.src = '/slider/Slider.jpg'; }}
+              className="w-full h-full object-cover"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/20 to-transparent pointer-events-none" />
+            <div className="absolute top-4 left-4">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-400 px-3.5 py-1 text-xs font-bold text-slate-950 shadow">
+                <MapPin size={12} />
+                {kabDisplay}
+              </span>
+            </div>
+            <div className="absolute top-4 right-4 flex items-center gap-2">
+              <a
+                href={imgSrc}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-black/45 hover:bg-black/65 text-white text-xs font-semibold backdrop-blur-sm transition-colors"
+              >
+                <ExternalLink size={13} />
+                <span className="hidden sm:inline">{isEn ? 'Full Image' : 'Gambar Penuh'}</span>
+              </a>
+              <button
+                type="button"
+                onClick={onClose}
+                aria-label={isEn ? 'Close' : 'Tutup'}
+                className="w-9 h-9 rounded-full bg-black/45 hover:bg-black/70 text-white flex items-center justify-center backdrop-blur-sm transition-colors cursor-pointer"
+              >
+                <X size={18} />
+              </button>
+            </div>
+            <div className="absolute bottom-4 left-5 right-5 text-white">
+              <h2 className="text-xl sm:text-2xl font-extrabold leading-snug drop-shadow">{item.nama}</h2>
+              <div className="mt-1.5 flex items-center gap-4 text-xs text-white/80">
+                <span className="inline-flex items-center gap-1">
+                  <Eye size={13} /> {item.dilihat || 0} {isEn ? 'views' : 'dilihat'}
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <div className="p-6 sm:p-7 overflow-y-auto flex-1">
+            {formattedHtml ? (
+              <div
+                className="prose prose-sm sm:prose-base max-w-none text-slate-700 leading-relaxed space-y-3"
+                dangerouslySetInnerHTML={{ __html: formattedHtml }}
+              />
+            ) : (
+              <p className="text-sm text-slate-500">
+                {isEn ? 'Detailed description is not available yet.' : 'Deskripsi lengkap desa wisata ini belum tersedia.'}
+              </p>
+            )}
+          </div>
+
+          <div className="px-6 py-4 bg-slate-50 border-t border-slate-100 flex items-center justify-between gap-3 shrink-0">
+            <Link
+              to={`/info-pariwisata/destinasi/desa-wisata/detail/${item.id}`}
+              className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-primary-600 hover:text-primary-700 hover:gap-2.5 transition-all"
+            >
+              {isEn ? 'Full Detail Page' : 'Lihat Halaman Detail'} <ArrowRight size={14} />
+            </Link>
+            <button
+              type="button"
+              onClick={onClose}
+              className="px-5 py-2 rounded-xl bg-primary-600 hover:bg-primary-700 text-white text-xs sm:text-sm font-bold transition-colors cursor-pointer"
+            >
+              {isEn ? 'Close' : 'Tutup'}
+            </button>
+          </div>
+        </motion.div>
+      </div>
+    </AnimatePresence>
+  );
+};
 
 const DesaWisata = () => {
   const { language } = useLanguage();
@@ -16,6 +135,7 @@ const DesaWisata = () => {
 
   const [data, setData] = useState([]);
   const [selected, setSelected] = useState('Semua');
+  const [selectedItem, setSelectedItem] = useState(null);
   const [loading, setLoading] = useState(false);
   const [page, setPage] = useState(1);
   const ITEMS_PER_PAGE = 9;
@@ -35,7 +155,10 @@ const DesaWisata = () => {
   useEffect(() => {
     setLoading(true);
     setPage(1);
-    api.get(`/info-pariwisata/desa-wisata?kabupaten=${encodeURIComponent(selected)}`)
+    const url = selected === 'Semua'
+      ? '/info-pariwisata/desa-wisata'
+      : `/info-pariwisata/desa-wisata?kabupaten=${encodeURIComponent(selected)}`;
+    api.get(url)
       .then((res) => setData(res.data || []))
       .catch(() => setData([]))
       .finally(() => setLoading(false));
@@ -66,14 +189,14 @@ const DesaWisata = () => {
       <section className="py-12 lg:py-16">
         <div className="container-custom">
           {/* Filter */}
-          <div className="flex flex-wrap gap-2 mb-10">
+          <div data-tour="desa-filter" className="flex flex-wrap gap-2 mb-10">
             <button
               onClick={() => setSelected('Semua')}
               className={`px-4 py-2 rounded-full text-sm font-medium transition-all ${
                 selected === 'Semua' ? 'bg-primary-600 text-white shadow-lg' : 'bg-white text-navy-700 border border-gray-200 hover:border-primary-400'
               }`}
             >
-              {isEn ? 'All Regencies' : 'Semua Wilayah'}
+              {isEn ? 'All Regions' : 'Semua Wilayah'}
             </button>
             {KABUPATEN_MAP.map((kab) => (
               <button
@@ -111,49 +234,51 @@ const DesaWisata = () => {
                 return (
                   <motion.div
                     key={item.id || idx}
+                    role="button"
+                    tabIndex={0}
+                    onClick={() => setSelectedItem(item)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        setSelectedItem(item);
+                      }
+                    }}
                     initial={{ opacity: 0, y: 30 }}
                     whileInView={{ opacity: 1, y: 0 }}
                     viewport={{ once: true }}
-                    transition={{ delay: idx * 0.1 }}
-                    className="h-full"
+                    transition={{ delay: idx * 0.06 }}
+                    className="card group flex flex-col cursor-pointer hover:shadow-xl hover:-translate-y-1 transition-all duration-300"
                   >
-                    <Link
-                      to={`/info-pariwisata/destinasi/desa-wisata/detail/${item.id}`}
-                      className="card group flex h-full flex-col hover:shadow-xl hover:-translate-y-1 transition-all duration-300 border border-slate-200/80 overflow-hidden cursor-pointer bg-white block text-inherit no-underline"
-                    >
-                      <div className="relative overflow-hidden h-52 shrink-0 bg-slate-100">
-                        <img
-                          src={item.gambar ? (item.gambar.startsWith('http') || item.gambar.startsWith('/') ? item.gambar : `/uploads/${item.gambar}`) : '/slider/Slider.jpg'}
-                          alt={item.nama}
-                          loading="lazy"
-                          decoding="async"
-                          onError={(e) => {
-                            e.currentTarget.src = '/slider/Slider.jpg';
-                          }}
-                          className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
-                        />
-                        <div className="absolute top-4 left-4 bg-amber-400 text-slate-900 text-xs font-bold px-3 py-1 rounded-full shadow">
-                          {kabDisplay}
-                        </div>
+                    <div className="relative overflow-hidden h-52 shrink-0">
+                      <img
+                        src={resolveDesaImage(item.gambar)}
+                        alt={item.nama}
+                        loading="lazy"
+                        decoding="async"
+                        onError={(e) => {
+                          e.currentTarget.src = '/slider/Slider.jpg';
+                        }}
+                        className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
+                      />
+                      <div className="absolute top-4 left-4 bg-amber-400 text-slate-900 text-xs font-bold px-3 py-1 rounded-full shadow">
+                        {kabDisplay}
                       </div>
-                      <div className="flex min-h-0 flex-1 flex-col p-5">
-                        <h3 className="font-bold text-navy-900 text-lg mb-2 line-clamp-2 group-hover:text-primary-600 transition-colors">
-                          {item.nama}
-                        </h3>
-                        <div
-                          className="text-sm text-gray-600 line-clamp-3 mb-4 prose prose-sm max-w-none text-justify"
-                          dangerouslySetInnerHTML={{ __html: sanitizeAndFormatHtml(item.deskripsi) }}
-                        />
-                        <div className="mt-auto pt-3 border-t border-gray-100 flex items-center justify-between text-xs text-gray-500">
-                          <span className="inline-flex items-center gap-1 text-gray-400">
-                            <Eye size={14} /> {item.dilihat || 0} {isEn ? 'views' : 'dilihat'}
-                          </span>
-                          <span className="inline-flex items-center gap-1 font-semibold text-primary-600 group-hover:translate-x-1 transition-transform">
-                            {isEn ? 'Details' : 'Lihat Detail'} <ArrowRight size={13} />
-                          </span>
-                        </div>
+                    </div>
+                    <div className="p-5 flex-1 flex flex-col">
+                      <h3 className="font-bold text-navy-900 text-lg mb-2 line-clamp-2 group-hover:text-primary-600 transition-colors">{item.nama}</h3>
+                      <p className="text-sm text-gray-600 line-clamp-3 mb-4">
+                        {htmlToPlainText(item.deskripsi).replace(/\s+/g, ' ').trim() || (isEn ? 'Description not available.' : 'Deskripsi belum tersedia.')}
+                      </p>
+                      <div className="mt-auto flex items-center justify-between pt-2 border-t border-slate-100">
+                        <span className="inline-flex items-center gap-1 text-xs text-gray-400">
+                          <Eye size={14} /> {item.dilihat || 0} {isEn ? 'views' : 'dilihat'}
+                        </span>
+                        <span className="inline-flex items-center gap-1 text-xs font-bold text-primary-600 group-hover:gap-1.5 transition-all">
+                          <span>{isEn ? 'View Details' : 'Lihat Detail'}</span>
+                          <ChevronRight size={14} />
+                        </span>
                       </div>
-                    </Link>
+                    </div>
                   </motion.div>
                 );
               })}
@@ -185,6 +310,14 @@ const DesaWisata = () => {
           )}
         </div>
       </section>
+
+      {selectedItem && (
+        <DesaDetailModal
+          item={selectedItem}
+          isEn={isEn}
+          onClose={() => setSelectedItem(null)}
+        />
+      )}
     </>
   );
 };

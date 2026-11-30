@@ -35,7 +35,7 @@ const RencanaTerbit = () => {
           ) : (
             <div className="card overflow-hidden">
               <table className="w-full">
-                <thead className="bg-navy-900 text-white">
+                <thead className="theme-header-bg text-white">
                   <tr>
                     <th className="px-6 py-4 text-left text-sm font-semibold">NO</th>
                     <th className="px-6 py-4 text-left text-sm font-semibold">{isEn ? 'TITLE' : 'JUDUL'}</th>

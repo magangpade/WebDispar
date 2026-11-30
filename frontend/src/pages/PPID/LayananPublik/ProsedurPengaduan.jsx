@@ -2,6 +2,7 @@ import { Helmet } from 'react-helmet-async';
 import { CheckCircle, ShieldAlert, Phone, Mail, MessageCircle, Share2, Globe, MessageSquare } from 'lucide-react';
 import { motion } from 'framer-motion';
 import PageHeader from '../../../components/PageHeader';
+import DynamicPageSupplement from '../../../components/DynamicPageSupplement';
 
 const FaWhatsapp = ({ size = 20 }) => <MessageCircle size={size} />;
 const FaInstagram = ({ size = 20 }) => <Share2 size={size} />;
@@ -99,6 +100,7 @@ const ProsedurPengaduan = () => {
 
       <section className="py-12 lg:py-16">
         <div className="container-custom">
+          <DynamicPageSupplement kategori="ppid_pengaduan" badge="Pembaruan Prosedur Pengaduan" />
           {/* Steps */}
           <div className="mb-12">
             <h2 className="text-2xl font-bold text-navy-900 mb-8 text-center">Alur Pengaduan</h2>

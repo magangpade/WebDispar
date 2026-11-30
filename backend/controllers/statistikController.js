@@ -1,6 +1,30 @@
 const db = require('../config/db');
 const cache = require('../utils/cache');
 
+const isLocalHostOrIp = (val = '') => {
+  const s = String(val || '').toLowerCase().trim().replace(/^\[|\]$/g, '').split(':')[0];
+  if (!s) return true;
+  if (s === 'localhost' || s === '127.0.0.1' || s === '::1' || s === '0.0.0.0' || s === '1') return true;
+  if (/^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(s)) return true;
+  return false;
+};
+
+const isLocalRequest = (req) => {
+  if (process.env.ALLOW_LOCAL_VISITOR_TRACKING === 'true') return false;
+  const forwarded = req.headers['x-forwarded-for'];
+  const rawIp = forwarded ? forwarded.split(',')[0].trim() : (req.socket?.remoteAddress || req.ip || '127.0.0.1');
+  const ip = rawIp.replace(/^.*:/, '') || '127.0.0.1';
+  const hostHeader = req.headers['x-forwarded-host'] || req.headers.host || '';
+  const originHeader = req.headers.origin || req.headers.referer || '';
+  let originHost = '';
+  try {
+    if (originHeader) originHost = new URL(originHeader).hostname;
+  } catch {
+    originHost = '';
+  }
+  return isLocalHostOrIp(ip) || isLocalHostOrIp(hostHeader) || (originHost ? isLocalHostOrIp(originHost) : false);
+};
+
 exports.getPengunjung = async (req, res) => {
   const forwarded = req.headers['x-forwarded-for'];
   const rawIp = forwarded ? forwarded.split(',')[0].trim() : (req.socket?.remoteAddress || req.ip || '127.0.0.1');
@@ -10,8 +34,8 @@ exports.getPengunjung = async (req, res) => {
   try {
     const today = new Date().toISOString().split('T')[0];
 
-    // Otomatis catat/hitung kunjungan jika tidak secara eksplisit di-skip (?peek=true)
-    if (req.query.peek !== 'true') {
+    // Otomatis catat/hitung kunjungan publik saja (skip saat peek=true atau masih localhost/belum hosting)
+    if (req.query.peek !== 'true' && !isLocalRequest(req)) {
       const [existing] = await db.query('SELECT id FROM pengunjung WHERE ip = ? AND tanggal = ? LIMIT 1', [ip, today]);
       if (existing && existing.length > 0) {
         await db.query('UPDATE pengunjung SET hits = hits + 1 WHERE id = ?', [existing[0].id]);
@@ -74,19 +98,38 @@ exports.getPengunjung = async (req, res) => {
 exports.trackVisitor = async (req, res) => {
   const forwarded = req.headers['x-forwarded-for'];
   const rawIp = forwarded ? forwarded.split(',')[0].trim() : (req.socket?.remoteAddress || req.ip || '127.0.0.1');
-  const ip = rawIp.replace(/^.*:/, '') || '127.0.0.1';
+  let ip = rawIp.replace(/^.*:/, '') || '127.0.0.1';
+  if (ip === '1') ip = '127.0.0.1';
+
+  // Jangan catat kunjungan selama masih di localhost / belum di-hosting
+  if (isLocalRequest(req)) {
+    return res.json({ message: 'Visitor tracking skipped on local environment', skipped: true, ip });
+  }
+
   const today = new Date().toISOString().split('T')[0];
 
   try {
-    const [existing] = await db.query('SELECT * FROM pengunjung WHERE ip = ? AND tanggal = ?', [ip, today]);
+    const [existing] = await db.query('SELECT id FROM pengunjung WHERE ip = ? AND tanggal = ? LIMIT 1', [ip, today]);
     if (existing && existing.length > 0) {
       await db.query('UPDATE pengunjung SET hits = hits + 1 WHERE id = ?', [existing[0].id]);
     } else {
       await db.query('INSERT INTO pengunjung (ip, tanggal, hits) VALUES (?, ?, 1)', [ip, today]);
     }
+    cache.delByPrefix('statistik:pengunjung:');
     res.json({ message: 'Visitor tracked', ip });
   } catch (err) {
     res.json({ message: 'Visitor tracked (cached)', ip });
+  }
+};
+
+exports.resetPengunjung = async (req, res) => {
+  try {
+    await db.query('TRUNCATE TABLE pengunjung');
+    cache.delByPrefix('statistik:pengunjung:');
+    res.json({ message: 'Statistik pengunjung web berhasil direset ke 0' });
+  } catch (err) {
+    console.error('Error resetPengunjung:', err);
+    res.status(500).json({ message: err.message });
   }
 };
 
@@ -133,24 +176,74 @@ exports.getWisatawan = async (req, res) => {
   }
 };
 
+const DEFAULT_IKM = {
+  nilai: 89.444,
+  predikat: 'SANGAT BAIK',
+  unsur: [
+    { kode: 'U1', nama: 'Persyaratan', nilai: 3533 },
+    { kode: 'U2', nama: 'Prosedur', nilai: 3533 },
+    { kode: 'U3', nama: 'Waktu Pelayanan', nilai: 3350 },
+    { kode: 'U4', nama: 'Biaya/Tarif', nilai: 3983 },
+    { kode: 'U5', nama: 'Produk Layanan', nilai: 3383 },
+    { kode: 'U6', nama: 'Kompetensi Pelaksana', nilai: 3600 },
+    { kode: 'U7', nama: 'Perilaku Pelaksana', nilai: 3617 },
+    { kode: 'U8', nama: 'Sarana dan Prasarana', nilai: 3350 },
+    { kode: 'U9', nama: 'Penanganan Pengaduan', nilai: 3850 }
+  ]
+};
+
+const ensureIkmTable = async () => {
+  await db.query(`
+    CREATE TABLE IF NOT EXISTS pengaturan_ikm (
+      id INT PRIMARY KEY,
+      nilai DECIMAL(6,3) NOT NULL,
+      predikat VARCHAR(50) NOT NULL,
+      unsur JSON NOT NULL,
+      updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+  `);
+};
+
 exports.getIKM = async (req, res) => {
   try {
-    // Data IKM statis atau dari database
-    res.json({
-      nilai: 89.444,
-      predikat: 'SANGAT BAIK',
-      unsur: [
-        { kode: 'U1', nama: 'Persyaratan', nilai: 3533 },
-        { kode: 'U2', nama: 'Prosedur', nilai: 3533 },
-        { kode: 'U3', nama: 'Waktu Pelayanan', nilai: 3350 },
-        { kode: 'U4', nama: 'Biaya/Tarif', nilai: 3983 },
-        { kode: 'U5', nama: 'Produk Layanan', nilai: 3383 },
-        { kode: 'U6', nama: 'Kompetensi Pelaksana', nilai: 3600 },
-        { kode: 'U7', nama: 'Perilaku Pelaksana', nilai: 3617 },
-        { kode: 'U8', nama: 'Sarana dan Prasarana', nilai: 3350 },
-        { kode: 'U9', nama: 'Penanganan Pengaduan', nilai: 3850 }
-      ]
-    });
+    const cached = cache.get('statistik:ikm');
+    if (cached) return res.json(cached);
+
+    await ensureIkmTable();
+    const [rows] = await db.query('SELECT * FROM pengaturan_ikm WHERE id = 1');
+    let payload = DEFAULT_IKM;
+    if (rows.length > 0) {
+      const row = rows[0];
+      const unsur = typeof row.unsur === 'string' ? JSON.parse(row.unsur) : row.unsur;
+      payload = {
+        nilai: Number(row.nilai),
+        predikat: row.predikat,
+        unsur: Array.isArray(unsur) ? unsur : DEFAULT_IKM.unsur
+      };
+    }
+    cache.set('statistik:ikm', payload, 300000);
+    res.json(payload);
+  } catch (err) {
+    res.json(DEFAULT_IKM);
+  }
+};
+
+exports.updateIKM = async (req, res) => {
+  const { nilai, predikat, unsur } = req.body || {};
+  try {
+    await ensureIkmTable();
+    const cleanNilai = Number(nilai) || DEFAULT_IKM.nilai;
+    const cleanPredikat = String(predikat || 'SANGAT BAIK').trim();
+    const cleanUnsur = Array.isArray(unsur) && unsur.length > 0 ? unsur : DEFAULT_IKM.unsur;
+    await db.query(
+      `INSERT INTO pengaturan_ikm (id, nilai, predikat, unsur)
+       VALUES (1, ?, ?, ?)
+       ON DUPLICATE KEY UPDATE
+       nilai = VALUES(nilai), predikat = VALUES(predikat), unsur = VALUES(unsur)`,
+      [cleanNilai, cleanPredikat, JSON.stringify(cleanUnsur)]
+    );
+    cache.delByPrefix('statistik:');
+    res.json({ message: 'Data IKM berhasil diperbarui', data: { nilai: cleanNilai, predikat: cleanPredikat, unsur: cleanUnsur } });
   } catch (err) {
     res.status(500).json({ message: err.message });
   }

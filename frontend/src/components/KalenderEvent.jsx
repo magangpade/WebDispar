@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Calendar, MapPin, Clock } from 'lucide-react';
 import { motion } from 'framer-motion';
 import api from '../services/api';
+import { getImageSrc } from '../utils/imageHelper';
 
 const KalenderEvent = ({ limit = 6, showTitle = true }) => {
   const [events, setEvents] = useState([]);
@@ -60,7 +61,7 @@ const KalenderEvent = ({ limit = 6, showTitle = true }) => {
                 {ev.gambar && (
                   <div className="relative w-full h-44 mb-4 rounded-xl overflow-hidden bg-slate-100">
                     <img
-                      src={ev.gambar.startsWith('http') ? ev.gambar : `/uploads/${ev.gambar}`}
+                      src={getImageSrc(ev.gambar, '')}
                       alt={ev.judul}
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                       onError={(e) => { e.currentTarget.style.display = 'none'; }}

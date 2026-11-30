@@ -1,9 +1,15 @@
 import { useEffect, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
+import { BarChart, Bar, XAxis, YAxis, Tooltip, Legend, ResponsiveContainer, CartesianGrid } from 'recharts';
 import { Hotel, Download, FileText, BedDouble, Building2, TrendingUp } from 'lucide-react';
 import { motion } from 'framer-motion';
 import api from '../../../services/api';
 import PageHeader from '../../../components/PageHeader';
+
+const MONTH_ORDER = [
+  'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+  'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember',
+];
 
 const HUNIAN_KABUPATEN = [
   { no: 1, kabupaten: 'Kota Palu', bintang: 18, nonBintang: 112, kamar: 3420, restoran: 276, tpk: '54,82%' },
@@ -24,13 +30,50 @@ const HUNIAN_KABUPATEN = [
 const DataHunian = () => {
   const [data, setData] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [monthlyStats, setMonthlyStats] = useState([]);
+  const [availableYears, setAvailableYears] = useState(['2025']);
+  const [tahun, setTahun] = useState('2025');
+  const [loadingStats, setLoadingStats] = useState(true);
 
   useEffect(() => {
     api.get('/info-pariwisata/data-hunian')
       .then((res) => setData(res.data || []))
       .catch(() => {})
       .finally(() => setLoading(false));
+
+    api.get('/info-pariwisata/statistik-hunian/tahun')
+      .then((res) => {
+        if (Array.isArray(res.data) && res.data.length > 0) {
+          setAvailableYears(res.data);
+          if (!res.data.includes(tahun)) setTahun(res.data[0]);
+        }
+      })
+      .catch(() => {});
   }, []);
+
+  useEffect(() => {
+    setLoadingStats(true);
+    api.get(`/info-pariwisata/statistik-hunian?tahun=${tahun}`)
+      .then((res) => {
+        const sorted = (Array.isArray(res.data) ? res.data : []).sort(
+          (a, b) => MONTH_ORDER.indexOf(a.bulan) - MONTH_ORDER.indexOf(b.bulan)
+        );
+        setMonthlyStats(sorted);
+      })
+      .catch(() => setMonthlyStats([]))
+      .finally(() => setLoadingStats(false));
+  }, [tahun]);
+
+  const avgTpkBintang = monthlyStats.length > 0
+    ? (monthlyStats.reduce((s, r) => s + (Number(r.tpk_bintang) || 0), 0) / monthlyStats.length).toFixed(2).replace('.', ',')
+    : '46,48';
+  const avgTpkNonBintang = monthlyStats.length > 0
+    ? (monthlyStats.reduce((s, r) => s + (Number(r.tpk_non_bintang) || 0), 0) / monthlyStats.length).toFixed(2).replace('.', ',')
+    : '31,48';
+  const avgRlm = monthlyStats.length > 0
+    ? (monthlyStats.reduce((s, r) => s + (Number(r.rata_lama_menginap) || 0), 0) / monthlyStats.length).toFixed(2).replace('.', ',')
+    : '1,62';
+  const totalTamu = monthlyStats.reduce((s, r) => s + (Number(r.jumlah_tamu) || 0), 0);
 
   return (
     <>
@@ -84,10 +127,113 @@ const DataHunian = () => {
                 <TrendingUp size={24} />
               </div>
               <div>
-                <p className="text-xs text-white/75">Rata-Rata TPK Provinsi</p>
-                <p className="text-2xl font-bold">46,48%</p>
+                <p className="text-xs text-white/75">Rata-Rata TPK Bintang ({tahun})</p>
+                <p className="text-2xl font-bold">{avgTpkBintang}%</p>
               </div>
             </div>
+          </div>
+
+          {/* Perkembangan TPK & Hunian Hotel per Bulan (Dinamis dari Admin) */}
+          <div className="card p-6 mb-10">
+            <div className="flex flex-wrap items-center justify-between gap-4 mb-6 pb-4 border-b border-gray-100">
+              <div>
+                <h2 className="text-lg font-bold text-navy-900">
+                  Perkembangan Tingkat Penghunian Kamar (TPK) Bulanan ({tahun})
+                </h2>
+                <p className="text-xs text-gray-500 mt-0.5">
+                  Perbandingan TPK Hotel Berbintang &amp; Non-Bintang per bulan di Provinsi Sulawesi Tengah
+                </p>
+              </div>
+              <div className="flex items-center gap-2 flex-wrap">
+                {availableYears.map((y) => (
+                  <button
+                    key={y}
+                    type="button"
+                    onClick={() => setTahun(y)}
+                    className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all ${
+                      tahun === y
+                        ? 'bg-primary-600 text-white shadow-md'
+                        : 'bg-white text-navy-700 border border-gray-200 hover:border-primary-400'
+                    }`}
+                  >
+                    Tahun {y}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {loadingStats ? (
+              <div className="skeleton h-72 w-full rounded-xl" />
+            ) : monthlyStats.length === 0 ? (
+              <div className="text-center py-12 text-sm text-gray-400">
+                Belum ada data statistik hunian bulanan untuk tahun {tahun}.
+              </div>
+            ) : (
+              <>
+                <div className="h-72 mb-6">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <BarChart data={monthlyStats} margin={{ top: 10, right: 16, left: 0, bottom: 5 }}>
+                      <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" />
+                      <XAxis dataKey="bulan" tick={{ fontSize: 11, fill: '#64748b' }} />
+                      <YAxis
+                        domain={[0, 100]}
+                        tick={{ fontSize: 11, fill: '#64748b' }}
+                        tickFormatter={(v) => `${v}%`}
+                      />
+                      <Tooltip
+                        contentStyle={{ borderRadius: 10, border: '1px solid #e2e8f0', boxShadow: '0 4px 14px rgba(0,0,0,0.08)' }}
+                        formatter={(value, name) => [`${Number(value).toFixed(2)}%`, name]}
+                      />
+                      <Legend wrapperStyle={{ paddingTop: 10 }} />
+                      <Bar dataKey="tpk_bintang" name="TPK Hotel Bintang (%)" fill="#0284c7" radius={[4, 4, 0, 0]} />
+                      <Bar dataKey="tpk_non_bintang" name="TPK Non-Bintang (%)" fill="#f59e0b" radius={[4, 4, 0, 0]} />
+                    </BarChart>
+                  </ResponsiveContainer>
+                </div>
+
+                <div className="overflow-x-auto">
+                  <table className="w-full text-xs text-left border-collapse">
+                    <thead>
+                      <tr className="bg-slate-50 border-y border-slate-200 text-slate-700 font-bold">
+                        <th className="py-3 px-4">Bulan</th>
+                        <th className="py-3 px-4 text-right">TPK Hotel Bintang (%)</th>
+                        <th className="py-3 px-4 text-right">TPK Non-Bintang (%)</th>
+                        <th className="py-3 px-4 text-right">Rata-Rata Lama Menginap (Hari)</th>
+                        <th className="py-3 px-4 text-right">Jumlah Tamu Menginap</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100">
+                      {monthlyStats.map((row) => (
+                        <tr key={row.id || row.bulan} className="hover:bg-slate-50/70 transition-colors">
+                          <td className="py-2.5 px-4 font-semibold text-navy-900">{row.bulan}</td>
+                          <td className="py-2.5 px-4 text-right font-semibold text-sky-700">
+                            {Number(row.tpk_bintang || 0).toFixed(2).replace('.', ',')}%
+                          </td>
+                          <td className="py-2.5 px-4 text-right font-semibold text-amber-700">
+                            {Number(row.tpk_non_bintang || 0).toFixed(2).replace('.', ',')}%
+                          </td>
+                          <td className="py-2.5 px-4 text-right text-slate-700">
+                            {Number(row.rata_lama_menginap || 0).toFixed(2).replace('.', ',')} Hari
+                          </td>
+                          <td className="py-2.5 px-4 text-right font-bold text-navy-900">
+                            {Number(row.jumlah_tamu || 0).toLocaleString('id-ID')}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                    <tfoot>
+                      <tr className="bg-slate-100/80 border-t-2 border-slate-300 font-bold text-navy-900">
+                        <td className="py-3 px-4">Rata-Rata / Total ({tahun})</td>
+                        <td className="py-3 px-4 text-right text-sky-800">{avgTpkBintang}%</td>
+                        <td className="py-3 px-4 text-right text-amber-800">{avgTpkNonBintang}%</td>
+                        <td className="py-3 px-4 text-right">{avgRlm} Hari</td>
+                        <td className="py-3 px-4 text-right font-extrabold">{totalTamu.toLocaleString('id-ID')}</td>
+                      </tr>
+                    </tfoot>
+                  </table>
+                </div>
+              </>
+            )}
           </div>
 
           {/* Tabel Rekapitulasi Per Kabupaten/Kota */}
@@ -201,7 +347,7 @@ const DataHunian = () => {
               <FileText size={20} className="text-primary-600 flex-shrink-0 mt-0.5" />
               <div className="text-sm text-gray-700">
                 <p className="font-semibold mb-1">Catatan:</p>
-                <p>Data hunian hotel dan statistik akomodasi bersumber dari dokumen resmi Dinas Pariwisata Provinsi Sulawesi Tengah yang telah disimpan secara lokal di server ini.</p>
+                <p>Data hunian hotel dan statistik akomodasi bersumber dari dokumen resmi Dinas Pariwisata Provinsi Sulawesi Tengah.</p>
               </div>
             </div>
           </div>

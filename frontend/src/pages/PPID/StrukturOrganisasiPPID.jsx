@@ -2,6 +2,7 @@ import { Helmet } from 'react-helmet-async';
 import { motion } from 'framer-motion';
 import { Users } from 'lucide-react';
 import PageHeader from '../../components/PageHeader';
+import DynamicPageSupplement from '../../components/DynamicPageSupplement';
 
 const StrukturOrganisasiPPID = () => {
   const boxes = [
@@ -68,6 +69,7 @@ const StrukturOrganisasiPPID = () => {
 
       <section className="py-12 lg:py-16">
         <div className="container-custom">
+          <DynamicPageSupplement kategori="ppid_struktur" badge="Pembaruan Struktur Organisasi PPID" />
           <div className="card p-8 lg:p-12 bg-gradient-to-br from-gray-50 to-white overflow-x-auto">
             {/* Header */}
             <div className="text-center mb-10">

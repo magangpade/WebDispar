@@ -1,10 +1,15 @@
-import React from 'react';
+import React, { useCallback, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { AlertTriangle, ShieldCheck, PhoneCall, Info } from 'lucide-react';
 import PageHeader from '../../components/PageHeader';
+import DynamicPageSupplement from '../../components/DynamicPageSupplement';
 
 const InformasiSertaMerta = () => {
+  const [hasLiveAlert, setHasLiveAlert] = useState(false);
+  const handleLoaded = useCallback((rows) => {
+    setHasLiveAlert(rows.length > 0);
+  }, []);
   return (
     <>
       <Helmet>
@@ -29,8 +34,16 @@ const InformasiSertaMerta = () => {
 
       <div className="bg-gray-50/60 py-12 lg:py-16">
         <div className="container-custom max-w-4xl space-y-8">
+          <DynamicPageSupplement
+            kategori="ppid_serta_merta"
+            badge="Pengumuman Informasi Serta Merta"
+            variant="alert"
+            onLoaded={handleLoaded}
+            className=""
+          />
 
-          {/* Kotak Status Informasi (Persis Data Asli Web Dispar: No Data) */}
+          {/* Kotak Status Informasi (Tampil bila belum ada pengumuman darurat dari Admin) */}
+          {!hasLiveAlert && (
           <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-8 lg:p-12 text-center">
             <div className="max-w-md mx-auto">
               <img
@@ -49,6 +62,7 @@ const InformasiSertaMerta = () => {
               </p>
             </div>
           </div>
+          )}
 
           {/* Penjelasan Edukatif Kategori Informasi Serta Merta */}
           <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 lg:p-8">

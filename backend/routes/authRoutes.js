@@ -1,7 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const rateLimit = require('express-rate-limit');
-const { login, register } = require('../controllers/authController');
+const { login, register, getUsers, updateUserPassword, deleteUser } = require('../controllers/authController');
 const { verifyToken, isAdmin } = require('../middlewares/authMiddleware');
 
 // Brute-force protection: batas 10 percobaan per 15 menit per IP
@@ -15,5 +15,8 @@ const loginLimiter = rateLimit({
 
 router.post('/login', loginLimiter, login);
 router.post('/register', verifyToken, isAdmin, register);
+router.get('/users', verifyToken, isAdmin, getUsers);
+router.put('/users/:id', verifyToken, isAdmin, updateUserPassword);
+router.delete('/users/:id', verifyToken, isAdmin, deleteUser);
 
 module.exports = router;

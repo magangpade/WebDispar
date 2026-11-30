@@ -76,22 +76,9 @@ const SuratKeputusan = () => {
 
       <section className="py-12 lg:py-16">
         <div className="container-custom">
-          {/* Info Card */}
-          <div className="card p-5 mb-8 bg-purple-50/60 border border-purple-200/80 flex items-start gap-4">
-            <div className="w-10 h-10 rounded-xl bg-purple-600 text-white flex items-center justify-center shrink-0">
-              <FileText size={20} />
-            </div>
-            <div className="text-sm text-purple-950">
-              <h4 className="font-bold text-sm mb-0.5">Dokumentasi Surat Keputusan Resmi PPID</h4>
-              <p className="text-purple-800 text-xs sm:text-sm leading-relaxed">
-                Tabel di bawah ini memuat arsip Surat Keputusan Kepala Dinas Pariwisata Provinsi Sulawesi Tengah dari tahun 2021 hingga 2026. Seluruh berkas PDF tersimpan secara lokal dan dapat langsung dibuka atau diunduh.
-              </p>
-            </div>
-          </div>
-
           <div className="card overflow-hidden overflow-x-auto shadow-sm border border-slate-200">
             <table className="w-full min-w-[900px] border-collapse">
-              <thead className="bg-navy-900 text-white">
+              <thead className="theme-header-bg text-white">
                 <tr>
                   <th className="px-5 py-4 text-left text-xs font-bold uppercase tracking-wider w-80">JENIS SK</th>
                   {TAHUN.map((thn) => (

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { BarChart, Bar, XAxis, YAxis, Tooltip, Legend, ResponsiveContainer, CartesianGrid, PieChart, Pie, Cell } from 'recharts';
-import { TrendingUp, Users, Download, Award, Calendar, MapPin, CheckCircle2 } from 'lucide-react';
+import { TrendingUp, Users, Download, Award, Calendar, MapPin, CheckCircle2, FileText } from 'lucide-react';
 import { motion } from 'framer-motion';
 import api from '../../../services/api';
 import PageHeader from '../../../components/PageHeader';
@@ -65,13 +65,14 @@ const YEAR_INSIGHTS = {
 
 const StatistikKunjungan = () => {
   const [data, setData] = useState([]);
+  const [dokumen, setDokumen] = useState([]);
   const [availableYears, setAvailableYears] = useState(['2025', '2024', '2023', '2022']);
   const [tahun, setTahun] = useState('2025'); // Tahun terbaru dengan data rilis resmi BPS & Dispar
   const [loading, setLoading] = useState(true);
   const [viewMode, setViewMode] = useState('both'); // 'both' | 'domestik' | 'mancanegara'
 
   useEffect(() => {
-    // Ambil daftar tahun resmi yang tersedia di database
+    // Ambil daftar tahun resmi & dokumen PDF laporan yang tersedia di database
     api.get('/info-pariwisata/statistik-kunjungan/tahun')
       .then((res) => {
         if (Array.isArray(res.data) && res.data.length > 0) {
@@ -80,6 +81,12 @@ const StatistikKunjungan = () => {
             setTahun(res.data[0]);
           }
         }
+      })
+      .catch(() => {});
+
+    api.get('/info-pariwisata/statistik-kunjungan/dokumen')
+      .then((res) => {
+        if (Array.isArray(res.data)) setDokumen(res.data);
       })
       .catch(() => {});
   }, []);
@@ -468,40 +475,64 @@ const StatistikKunjungan = () => {
             </div>
           )}
 
-          {/* Dokumen Laporan Kunjungan Resmi */}
+          {/* Dokumen Laporan Kunjungan Resmi (Dinamis dari Database / Admin) */}
           <div className="mt-12">
             <h3 className="font-bold text-navy-900 text-xl mb-4 flex items-center gap-2">
               <Download className="text-primary-600" size={22} />
-              Arsip &amp; Laporan Analisis Kunjungan Wisatawan (Resmi)
+              Arsip &amp; Laporan Analisis Kunjungan Wisatawan (PDF Resmi)
             </h3>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-              {[
-                { tahun: '2025', judul: 'Rekapitulasi Kunjungan Wisatawan Tahun 2025', url: '/images/Wisatawan/Rekap_Kunjungan_Wisatawan_Thn_2025_edit.pdf' },
-                { tahun: '2024', judul: 'Analisis Kunjungan Wisatawan Tahun 2024', url: '/images/Wisatawan/ANALISIS_KUNJUNGAN_WISATAWAN_2024.pdf' },
-                { tahun: '2023', judul: 'Analisis Kunjungan Wisatawan Tahun 2023', url: '/images/Wisatawan/ANALISIS_DATA_KUNJUNGAN_WISATAWAN_TAHUN_2023_1.pdf' },
-                { tahun: '2022', judul: 'Analisis Kunjungan Wisatawan Tahun 2022', url: '/images/Wisatawan/ANALISIS_KUNJUNGAN_WISATAWAN_TAHUN_2022.pdf' },
-              ].map((doc, i) => (
-                <a
-                  key={i}
-                  href={doc.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="card p-4 flex items-center justify-between hover:border-primary-500 hover:shadow-md transition-all group"
-                >
-                  <div>
-                    <span className="text-xs font-bold text-primary-600 bg-primary-50 px-2.5 py-0.5 rounded-full inline-block mb-1">
-                      Tahun {doc.tahun}
-                    </span>
-                    <h4 className="text-sm font-semibold text-navy-900 group-hover:text-primary-600 transition-colors line-clamp-1">
-                      {doc.judul}
-                    </h4>
-                  </div>
-                  <div className="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-600 group-hover:bg-primary-600 group-hover:text-white transition-all">
-                    <Download size={14} />
-                  </div>
-                </a>
-              ))}
-            </div>
+            {dokumen.length === 0 ? (
+              <div className="card p-6 text-center text-sm text-gray-400">
+                Belum ada dokumen laporan PDF statistik kunjungan.
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                {dokumen.map((doc, i) => {
+                  const docUrl = !doc.file
+                    ? '#'
+                    : doc.file.startsWith('http') || doc.file.startsWith('/')
+                      ? doc.file
+                      : `/uploads/${doc.file}`;
+                  return (
+                    <div
+                      key={doc.id || i}
+                      className="card p-4 flex flex-col justify-between gap-3 hover:border-primary-500 hover:shadow-md transition-all group"
+                    >
+                      <div>
+                        <span className="text-xs font-bold text-primary-600 bg-primary-50 px-2.5 py-0.5 rounded-full inline-block mb-1.5">
+                          Tahun {doc.tahun}
+                        </span>
+                        <h4 className="text-sm font-semibold text-navy-900 group-hover:text-primary-600 transition-colors line-clamp-2">
+                          {doc.judul}
+                        </h4>
+                        {doc.deskripsi && (
+                          <p className="text-xs text-gray-500 mt-1 line-clamp-2">{doc.deskripsi}</p>
+                        )}
+                      </div>
+                      {doc.file && (
+                        <div className="flex items-center gap-2 pt-2 border-t border-slate-100">
+                          <a
+                            href={docUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="flex-1 inline-flex items-center justify-center gap-1.5 bg-primary-600 hover:bg-primary-700 text-white text-xs font-semibold py-2 px-3 rounded-lg transition-colors"
+                          >
+                            <FileText size={13} /> Lihat
+                          </a>
+                          <a
+                            href={docUrl}
+                            download
+                            className="inline-flex items-center justify-center gap-1 border border-primary-600 text-primary-600 hover:bg-primary-50 text-xs font-semibold py-2 px-3 rounded-lg transition-colors"
+                          >
+                            <Download size={13} /> Unduh
+                          </a>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            )}
           </div>
         </div>
       </section>

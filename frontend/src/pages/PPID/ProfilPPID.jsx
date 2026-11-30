@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { FileText, Users, Target, Shield, ArrowRight, Info } from 'lucide-react';
 import { motion } from 'framer-motion';
 import PageHeader from '../../components/PageHeader';
+import DynamicPageSupplement from '../../components/DynamicPageSupplement';
 
 const ProfilPPID = () => {
   const subMenu = [
@@ -32,6 +33,7 @@ const ProfilPPID = () => {
 
       <section className="py-12 lg:py-16">
         <div className="container-custom">
+          <DynamicPageSupplement kategori="ppid_profil" badge="Info Profil PPID" />
           {/* Intro */}
           <motion.div
             initial={{ opacity: 0, y: 30 }}

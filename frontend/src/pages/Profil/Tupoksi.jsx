@@ -1,40 +1,20 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import {
   Target, Shield, Compass, CheckCircle2,
   Eye, ExternalLink, FileText,
-  MapPin, Sparkles, Users, Award, Download,
-  ChevronDown, ChevronUp
+  MapPin, Sparkles, Users, Award, Download
 } from 'lucide-react';
 import { motion } from 'framer-motion';
 import PageHeader from '../../components/PageHeader';
-import api from '../../services/api';
 
 const Tupoksi = () => {
-  const [dbData, setDbData] = useState(null);
-  const [loading, setLoading] = useState(true);
-
   // Dua berkas resmi otentik yang berbeda untuk masing-masing regulasi
   const pdfPergub57 = '/documents/regulasi/Pergub_Sulteng_No_57_Tahun_2022_Tupoksi.pdf';
   const pdfPergub6 = '/documents/regulasi/Pergub_Sulteng_No_6_Tahun_2024.pdf';
 
   const [activePreviewPdf, setActivePreviewPdf] = useState(pdfPergub6);
   const [showPreview, setShowPreview] = useState(false);
-
-  useEffect(() => {
-    api.get('/profil/tupoksi')
-      .then((res) => {
-        if (res.data && res.data.length > 0) {
-          setDbData(res.data[0]);
-        }
-      })
-      .catch((err) => {
-        console.warn('Menggunakan fallback data lokal Tupoksi:', err.message);
-      })
-      .finally(() => {
-        setLoading(false);
-      });
-  }, []);
 
   const bidangList = [
     {
@@ -102,7 +82,6 @@ const Tupoksi = () => {
 
       <section className="py-12 lg:py-16 bg-slate-50/60 min-h-screen">
         <div className="container-custom max-w-5xl space-y-8">
-          
           {/* Section 1: Landasan Hukum & Tugas Pokok Utama */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}

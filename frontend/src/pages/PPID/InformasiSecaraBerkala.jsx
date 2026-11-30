@@ -204,8 +204,8 @@ const InformasiSecaraBerkala = () => {
                   onClick={() => handleCategoryChange(cat.slug)}
                   className={`flex items-center gap-2.5 px-4 py-2.5 rounded-xl text-xs md:text-sm font-bold transition-all duration-200 ${
                     isActive
-                      ? 'bg-purple-700 text-white shadow-md shadow-purple-700/20'
-                      : 'text-slate-600 hover:text-purple-700 hover:bg-purple-50'
+                      ? 'theme-header-bg text-white shadow-md'
+                      : 'text-slate-600 hover:text-primary-700 hover:bg-primary-50'
                   }`}
                 >
                   <Icon size={16} />
@@ -360,7 +360,7 @@ const InformasiSecaraBerkala = () => {
                         download={!isExternal}
                         target={isExternal ? '_blank' : undefined}
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-purple-700 hover:bg-purple-800 text-white text-xs font-bold transition-all shadow-sm flex-1 justify-center"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-primary-600 hover:bg-primary-700 text-white text-xs font-bold transition-all shadow-sm flex-1 justify-center"
                       >
                         <Download size={13} />
                         <span>Unduh PDF</span>
@@ -398,7 +398,7 @@ const InformasiSecaraBerkala = () => {
           )}
 
           {/* Footer Information Box */}
-          <div className="bg-gradient-to-r from-purple-900 to-indigo-950 text-white rounded-2xl p-6 lg:p-8 shadow-sm">
+          <div className="theme-header-bg text-white rounded-2xl p-6 lg:p-8 shadow-sm">
             <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
               <div className="space-y-1">
                 <h4 className="text-base font-bold text-white">Butuh Informasi Publik Lainnya?</h4>
