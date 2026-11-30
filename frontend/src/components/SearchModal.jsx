@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Search, X, ChevronDown, ArrowRight, ExternalLink, FileText, MapPin, Compass, ShieldAlert, Sparkles } from 'lucide-react';
 import api from '../services/api';
+import { checkQueryRedirect } from '../utils/navHelper';
 
 const ORDER_OPTIONS_MAP = {
   ID: [
@@ -104,6 +105,13 @@ const SearchModal = ({ isOpen, onClose, language = 'ID' }) => {
     e?.preventDefault();
     const q = query.trim();
     if (!q) return;
+
+    const target = checkQueryRedirect(q);
+    if (target) {
+      onClose();
+      navigate(target, { state: { unlocked: true } });
+      return;
+    }
 
     if (isAdminTrigger) {
       onClose();
