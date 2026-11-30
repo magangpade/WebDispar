@@ -60,7 +60,7 @@ const KalenderEvent = ({ limit = 6, showTitle = true }) => {
               <div>
                 {ev.gambar && (
                   <div className="relative w-full h-44 mb-4 rounded-xl overflow-hidden bg-slate-100">
-                    <img
+                    <img loading="lazy" decoding="async"
                       src={getImageSrc(ev.gambar, '')}
                       alt={ev.judul}
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"

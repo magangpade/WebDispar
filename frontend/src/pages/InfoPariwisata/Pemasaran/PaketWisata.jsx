@@ -55,7 +55,7 @@ const PaketWisata = () => {
                   className="card group flex flex-col h-full"
                 >
                   <div className="relative overflow-hidden h-52 flex-shrink-0">
-                    <img
+                    <img loading="lazy" decoding="async"
                       src={item.gambar ? (item.gambar.startsWith('http') || item.gambar.startsWith('/') ? item.gambar : `/uploads/${item.gambar}`) : '/slider/Slider.jpg'}
                       alt={item.judul}
                       onError={(e) => { e.currentTarget.src = '/slider/Slider.jpg'; }}

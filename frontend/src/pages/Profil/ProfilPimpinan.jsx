@@ -323,7 +323,7 @@ const PejabatDetailModal = ({ pejabat, detail, onClose, language }) => {
             <div className="flex flex-col sm:flex-row items-center sm:items-start gap-5 text-center sm:text-left">
               {/* Photo with golden frame */}
               <div className="relative w-24 h-24 sm:w-28 sm:h-28 shrink-0">
-                <img
+                <img loading="lazy" decoding="async"
                   src={getPhotoUrl(pejabat.foto) || '/images/ProfilPimpinan/empty.png'}
                   alt={detail.nama}
                   onError={(e) => {
@@ -693,7 +693,7 @@ const ProfilPimpinan = ({ language: propLanguage }) => {
                   <div>
                     <div className="relative w-24 h-24 mx-auto mb-4">
                       {photoUrl ? (
-                        <img
+                        <img loading="lazy" decoding="async"
                           src={photoUrl}
                           alt={p.nama}
                           onError={(e) => {

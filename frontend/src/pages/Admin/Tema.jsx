@@ -455,7 +455,7 @@ const AdminTemaContent = () => {
                 }}
               >
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                  <img
+                  <img loading="lazy" decoding="async"
                     src="/dinas-pariwisata-logo-clean.png?v=clean"
                     alt="Logo"
                     style={{ height: 28, width: 'auto', objectFit: 'contain' }}

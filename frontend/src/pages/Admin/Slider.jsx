@@ -214,7 +214,7 @@ const SliderContent = () => {
                   }
                 >
                   {HERO_ANIMATED_SLIDE.scenes.map((sceneUrl, idx) => (
-                    <img
+                    <img loading="lazy" decoding="async"
                       key={sceneUrl}
                       src={sceneUrl}
                       alt={`Slider Utama Beranimasi Adegan ${idx + 1}`}
@@ -331,7 +331,7 @@ const SliderContent = () => {
                       }}
                     >
                       {s.gambar ? (
-                        <img
+                        <img loading="lazy" decoding="async"
                           src={imgSrc}
                           alt={s.judul || 'Slider'}
                           onError={(e) => {

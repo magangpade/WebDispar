@@ -103,7 +103,7 @@ const DynamicPageSupplement = ({
 
             {imgUrl && (
               <div className="mb-4 rounded-xl overflow-hidden bg-slate-50 border border-gray-100">
-                <img
+                <img decoding="async"
                   src={imgUrl}
                   alt={item.judul || badge}
                   loading="lazy"

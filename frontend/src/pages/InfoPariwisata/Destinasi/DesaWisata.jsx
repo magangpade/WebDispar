@@ -52,7 +52,7 @@ const DesaDetailModal = ({ item, isEn, onClose }) => {
           className="relative z-10 w-full max-w-3xl bg-white rounded-3xl shadow-2xl overflow-hidden max-h-[90vh] flex flex-col border border-slate-100"
         >
           <div className="relative h-64 sm:h-80 bg-slate-900 shrink-0 overflow-hidden">
-            <img
+            <img loading="lazy" decoding="async"
               src={imgSrc}
               alt={item.nama}
               onError={(e) => { e.currentTarget.src = '/slider/Slider.jpg'; }}

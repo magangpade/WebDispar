@@ -1,4 +1,8 @@
 const db = require('../config/db');
+const cache = require('../utils/cache');
+
+const BERITA_LIST_TTL_MS = 60 * 1000;
+const BERITA_DETAIL_TTL_MS = 60 * 1000;
 
 const isLocalHostOrIp = (val = '') => {
   const s = String(val || '').toLowerCase().trim().replace(/^\[|\]$/g, '').split(':')[0];
@@ -30,6 +34,13 @@ exports.getAll = async (req, res) => {
     const limit = Math.min(50, Math.max(1, parseInt(req.query.limit, 10) || 10));
     const offset = (page - 1) * limit;
     const q = (req.query.q || '').trim();
+    const wantFull = req.query.full === '1' || Boolean(req.headers.authorization);
+
+    const cacheKey = !wantFull ? `berita:list:${page}:${limit}:${q.toLowerCase()}` : null;
+    if (cacheKey) {
+      const cached = cache.get(cacheKey);
+      if (cached) return res.json(cached);
+    }
 
     let whereClause = '';
     const params = [];
@@ -39,12 +50,21 @@ exports.getAll = async (req, res) => {
       params.push(like, like);
     }
 
+    const selectCols = wantFull
+      ? 'id, judul, slug, konten, gambar, tanggal, penulis, kategori, dilihat'
+      : 'id, judul, slug, LEFT(konten, 450) AS konten, gambar, tanggal, penulis, kategori, dilihat';
+
     const [rows] = await db.query(
-      `SELECT * FROM berita${whereClause} ORDER BY tanggal DESC LIMIT ? OFFSET ?`,
+      `SELECT ${selectCols} FROM berita${whereClause} ORDER BY tanggal DESC LIMIT ? OFFSET ?`,
       [...params, limit, offset]
     );
     const [[{ total }]] = await db.query(`SELECT COUNT(*) as total FROM berita${whereClause}`, params);
-    res.json({ data: rows, total, page, totalPages: Math.max(1, Math.ceil(total / limit)) });
+    const payload = { data: rows, total, page, totalPages: Math.max(1, Math.ceil(total / limit)) };
+
+    if (cacheKey) {
+      cache.set(cacheKey, payload, BERITA_LIST_TTL_MS);
+    }
+    res.json(payload);
   } catch (err) {
     res.status(500).json({ message: err.message });
   }
@@ -52,12 +72,21 @@ exports.getAll = async (req, res) => {
 
 exports.getBySlug = async (req, res) => {
   try {
-    const [rows] = await db.query('SELECT * FROM berita WHERE slug = ?', [req.params.slug]);
-    if (rows.length === 0) return res.status(404).json({ message: 'Berita tidak ditemukan' });
-    if (!isLocalRequest(req)) {
-      await db.query('UPDATE berita SET dilihat = dilihat + 1 WHERE id = ?', [rows[0].id]);
+    const slug = String(req.params.slug || '').trim();
+    const cacheKey = `berita:slug:${slug}`;
+    let article = cache.get(cacheKey);
+
+    if (!article) {
+      const [rows] = await db.query('SELECT * FROM berita WHERE slug = ? LIMIT 1', [slug]);
+      if (rows.length === 0) return res.status(404).json({ message: 'Berita tidak ditemukan' });
+      article = rows[0];
+      cache.set(cacheKey, article, BERITA_DETAIL_TTL_MS);
     }
-    res.json(rows[0]);
+
+    if (!isLocalRequest(req)) {
+      db.query('UPDATE berita SET dilihat = dilihat + 1 WHERE id = ?', [article.id]).catch(() => {});
+    }
+    res.json(article);
   } catch (err) {
     res.status(500).json({ message: err.message });
   }
@@ -68,6 +97,7 @@ exports.create = async (req, res) => {
   const gambar = req.file ? req.file.filename : null;
   try {
     await db.query('INSERT INTO berita (judul, slug, konten, gambar, tanggal, penulis, kategori) VALUES (?, ?, ?, ?, ?, ?, ?)', [judul, slug, konten, gambar, tanggal, penulis || 'Admin', kategori || 'WARTA PARIWISATA']);
+    cache.delByPrefix('berita:');
     res.status(201).json({ message: 'Berita berhasil dibuat' });
   } catch (err) {
     res.status(500).json({ message: err.message });
@@ -79,6 +109,7 @@ exports.update = async (req, res) => {
   const gambar = req.file ? req.file.filename : req.body.gambar_lama;
   try {
     await db.query('UPDATE berita SET judul=?, slug=?, konten=?, gambar=?, tanggal=?, penulis=?, kategori=? WHERE id=?', [judul, slug, konten, gambar, tanggal, penulis, kategori, req.params.id]);
+    cache.delByPrefix('berita:');
     res.json({ message: 'Berita berhasil diupdate' });
   } catch (err) {
     res.status(500).json({ message: err.message });
@@ -88,6 +119,7 @@ exports.update = async (req, res) => {
 exports.delete = async (req, res) => {
   try {
     await db.query('DELETE FROM berita WHERE id = ?', [req.params.id]);
+    cache.delByPrefix('berita:');
     res.json({ message: 'Berita berhasil dihapus' });
   } catch (err) {
     res.status(500).json({ message: err.message });

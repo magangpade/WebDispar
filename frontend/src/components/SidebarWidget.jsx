@@ -33,7 +33,7 @@ const SidebarWidget = () => {
                 to={`/berita/${b.slug}`}
                 className="flex gap-3 group hover:bg-gray-50 p-2 rounded-lg transition-colors"
               >
-                <img
+                <img loading="lazy" decoding="async"
                   src={b.gambar ? (b.gambar.startsWith('http') || b.gambar.startsWith('/') ? b.gambar : `/uploads/${b.gambar}`) : '/slider/Slider.jpg'}
                   alt={b.judul}
                   onError={(e) => { e.currentTarget.src = '/slider/Slider.jpg'; }}

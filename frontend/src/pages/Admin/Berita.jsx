@@ -72,7 +72,7 @@ const AdminBerita = () => {
   const fetchBerita = async (targetPage = page, query = debouncedSearch) => {
     setLoading(true);
     try {
-      const params = new URLSearchParams({ page: String(targetPage), limit: '15' });
+      const params = new URLSearchParams({ page: String(targetPage), limit: '15', full: '1' });
       if (query.trim()) params.set('q', query.trim());
       const res = await api.get(`/berita?${params.toString()}`);
       setBeritaList(res.data?.data || []);
@@ -261,7 +261,7 @@ const AdminBerita = () => {
                       }}
                     >
                       {item.gambar ? (
-                        <img
+                        <img loading="lazy" decoding="async"
                           src={getImageSrc(item.gambar, '/images/admin/danau-lindu.jpg')}
                           alt={item.judul}
                           onError={(e) => {

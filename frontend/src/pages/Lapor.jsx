@@ -185,7 +185,7 @@ const Lapor = () => {
               </div>
 
               <div className="lg:col-span-5 bg-gradient-to-br from-slate-100 to-slate-200 p-6 sm:p-8 flex items-center justify-center border-t lg:border-t-0 lg:border-l border-slate-200">
-                <img
+                <img loading="lazy" decoding="async"
                   src="/images/SP4N-LAPOR-768x500.jpg"
                   alt="SP4N LAPOR Resmi"
                   className="rounded-2xl shadow-md max-h-72 w-auto object-cover border border-white"

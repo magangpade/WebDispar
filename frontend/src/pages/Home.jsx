@@ -232,7 +232,7 @@ const AgendaAndIKMSection = ({ strings, isEn }) => {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
         {/* Banner Kalender Event Daerah (Kiri) */}
         <div className="lg:col-span-8 relative rounded-3xl overflow-hidden border border-white/60 shadow-[0_10px_30px_rgba(0,0,0,0.06),inset_0_1px_2px_rgba(255,255,255,0.7)] min-h-[340px] flex flex-col justify-between p-8 group">
-          <img
+          <img loading="lazy" decoding="async"
             src={IMAGES.calendarBanner}
             alt="Kalender Event Wisata Sulawesi Tengah"
             className="absolute inset-0 w-full h-full object-cover filter blur-[2.5px] scale-105 group-hover:scale-110 transition-transform duration-700 select-none"
@@ -243,7 +243,7 @@ const AgendaAndIKMSection = ({ strings, isEn }) => {
 
           <div className="relative z-10 flex items-center justify-between">
             <div className="flex items-center gap-2.5 bg-white/85 backdrop-blur-md px-3.5 py-1.5 rounded-xl border border-white/80 shadow-xs">
-              <img
+              <img loading="lazy" decoding="async"
                 src="/dinas-pariwisata-logo-clean.png"
                 alt="Logo Dinas Pariwisata Sulteng"
                 className="h-7 w-auto object-contain shrink-0 drop-shadow-xs"
@@ -472,7 +472,7 @@ const StatisticsAndVideosSection = ({ stats, videos = [], strings, isEn }) => {
           {videoCards.map((vid, idx) => (
             <article key={idx} className="flex flex-col rounded-xl overflow-hidden border border-[#F1F5F9] bg-white group">
               <div className="relative h-44 bg-slate-900 overflow-hidden">
-                <img
+                <img decoding="async"
                   src={vid.thumbnail}
                   alt={vid.title}
                   loading="lazy"

@@ -56,7 +56,7 @@ const BeritaDetail = () => {
       <article className="py-12 lg:py-16">
         <div className="container-custom max-w-4xl">
           {berita.gambar && (
-            <img
+            <img decoding="async"
               src={berita.gambar.startsWith('http') || berita.gambar.startsWith('/') ? berita.gambar : `/uploads/${berita.gambar}`}
               alt={berita.judul}
               onError={(e) => {

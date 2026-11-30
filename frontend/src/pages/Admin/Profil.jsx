@@ -316,7 +316,7 @@ const AdminProfil = () => {
                               }}
                             >
                               {p.foto ? (
-                                <img
+                                <img loading="lazy" decoding="async"
                                   src={getImageSrc(p.foto, '')}
                                   alt={p.nama}
                                   onError={(e) => {
