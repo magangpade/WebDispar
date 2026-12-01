@@ -46,6 +46,7 @@ const Footer = () => {
   const strings = UI_STRINGS[language] || UI_STRINGS.ID;
   const isEn = language === 'EN';
   const [activeInfo, setActiveInfo] = useState(null);
+  const externalSiteLabel = strings.openExternalSite || (isEn ? 'Open site in new tab' : 'Buka situs di tab baru');
 
   return (
     <footer
@@ -115,6 +116,8 @@ const Footer = () => {
                   href={site.href}
                   target="_blank"
                   rel="noopener noreferrer"
+                  title={`${site.label} - ${externalSiteLabel}`}
+                  aria-label={`${site.label} (${externalSiteLabel})`}
                   className="text-slate-300 hover:text-amber-300 transition-colors inline-flex items-center gap-1.5 w-fit group"
                 >
                   <span className="text-amber-400 text-xs">›</span>
@@ -125,7 +128,7 @@ const Footer = () => {
             </div>
           </div>
 
-          {/* Kolom 3: Alamat & Kontak Resmi */}
+          {/* Kolom 4: Alamat & Kontak Resmi */}
           <div className="flex flex-col gap-3">
             <h3 className="font-bold text-[#FBBF24] text-sm flex items-center gap-2">
               <span className="w-2 h-2 rounded-full bg-[#FBBF24]" />
@@ -159,7 +162,7 @@ const Footer = () => {
             </div>
           </div>
 
-          {/* Kolom 4: Media Sosial Resmi */}
+          {/* Kolom 5: Media Sosial Resmi */}
           <div className="flex flex-col gap-3">
             <h3 className="font-bold text-[#FBBF24] text-sm flex items-center gap-2">
               <span className="w-2 h-2 rounded-full bg-[#FBBF24]" />
@@ -302,6 +305,8 @@ const Footer = () => {
                         href={site.href}
                         target="_blank"
                         rel="noopener noreferrer"
+                        title={`${site.label} - ${externalSiteLabel}`}
+                        aria-label={`${site.label} (${externalSiteLabel})`}
                         className="text-xs font-medium text-[#1F5BA6] hover:underline py-1 inline-flex items-center gap-1"
                       >
                         › {site.label}
