@@ -224,26 +224,44 @@ exports.getIKM = async (req, res) => {
     cache.set('statistik:ikm', payload, 300000);
     res.json(payload);
   } catch (err) {
-    res.json(DEFAULT_IKM);
+    console.error('Gagal membaca IKM:', err.message);
+    res.status(500).json({ message: 'Data IKM gagal dimuat' });
   }
 };
 
 exports.updateIKM = async (req, res) => {
   const { nilai, predikat, unsur } = req.body || {};
+  const parseNumber = (value) => {
+    if (!['number', 'string'].includes(typeof value) || String(value).trim() === '') return NaN;
+    return Number(String(value).trim().replace(',', '.'));
+  };
+  const cleanNilai = parseNumber(nilai);
+  const cleanPredikat = String(predikat || '').trim().toUpperCase();
+  if (!Number.isFinite(cleanNilai) || cleanNilai < 0 || cleanNilai > 100) {
+    return res.status(400).json({ message: 'Nilai IKM harus berupa angka antara 0 dan 100' });
+  }
+  if (!['SANGAT BAIK', 'BAIK', 'KURANG BAIK', 'TIDAK BAIK'].includes(cleanPredikat)) {
+    return res.status(400).json({ message: 'Pilih predikat mutu yang tersedia' });
+  }
+  if (!Array.isArray(unsur) || unsur.length !== DEFAULT_IKM.unsur.length
+    || DEFAULT_IKM.unsur.some((item) => unsur.filter((u) => u?.kode === item.kode).length !== 1)
+    || unsur.some((item) => !Number.isFinite(parseNumber(item.nilai)) || parseNumber(item.nilai) < 0)) {
+    return res.status(400).json({ message: 'Isi nilai yang valid untuk seluruh unsur U1 sampai U9' });
+  }
+  const cleanUnsur = DEFAULT_IKM.unsur.map((item) => ({
+    ...item, nilai: parseNumber(unsur.find((u) => u.kode === item.kode).nilai),
+  }));
   try {
     await ensureIkmTable();
-    const cleanNilai = Number(nilai) || DEFAULT_IKM.nilai;
-    const cleanPredikat = String(predikat || 'SANGAT BAIK').trim();
-    const cleanUnsur = Array.isArray(unsur) && unsur.length > 0 ? unsur : DEFAULT_IKM.unsur;
     await db.query(
       `INSERT INTO pengaturan_ikm (id, nilai, predikat, unsur)
        VALUES (1, ?, ?, ?)
        ON DUPLICATE KEY UPDATE
        nilai = VALUES(nilai), predikat = VALUES(predikat), unsur = VALUES(unsur)`,
-      [cleanNilai, cleanPredikat, JSON.stringify(cleanUnsur)]
+      [Number(cleanNilai.toFixed(3)), cleanPredikat, JSON.stringify(cleanUnsur)]
     );
     cache.delByPrefix('statistik:');
-    res.json({ message: 'Data IKM berhasil diperbarui', data: { nilai: cleanNilai, predikat: cleanPredikat, unsur: cleanUnsur } });
+    res.json({ message: 'Data IKM berhasil diperbarui', data: { nilai: Number(cleanNilai.toFixed(3)), predikat: cleanPredikat, unsur: cleanUnsur } });
   } catch (err) {
     res.status(500).json({ message: err.message });
   }
