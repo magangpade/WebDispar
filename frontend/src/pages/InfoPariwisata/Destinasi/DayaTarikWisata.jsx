@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
-import { MapPin, Eye, Compass, ChevronLeft, ChevronRight, X, ExternalLink } from 'lucide-react';
+import { MapPin, Eye, Compass, ChevronLeft, ChevronRight, X, ExternalLink, ArrowRight } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import api from '../../../services/api';
 import PageHeader from '../../../components/PageHeader';
@@ -127,7 +127,13 @@ const DestinationDetailModal = ({ item, isEn, onClose }) => {
             )}
           </div>
 
-          <div className="px-6 py-4 bg-slate-50 border-t border-slate-100 flex items-center justify-end shrink-0">
+          <div className="px-6 py-4 bg-slate-50 border-t border-slate-100 flex items-center justify-between gap-3 shrink-0">
+            <Link
+              to={`/info-pariwisata/destinasi/detail/${item.id}`}
+              className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-primary-600 hover:text-primary-700 hover:gap-2.5 transition-all"
+            >
+              {isEn ? 'Full Detail Page' : 'Lihat Halaman Detail'} <ArrowRight size={14} />
+            </Link>
             <button
               type="button"
               onClick={onClose}
