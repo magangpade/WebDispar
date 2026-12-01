@@ -36,6 +36,7 @@ export const UI_STRINGS = {
     complaintEmail: 'Email Pengaduan',
     tenganiService: 'Layanan Pengaduan Tengani',
     ppidTourism: 'PPID Dinas Pariwisata',
+    relatedSites: 'Situs Terkait',
     officialContact: 'Alamat & Kontak Resmi',
     fullAddress: 'Jalan Dewi Sartika No. 45 Palu, Kode Pos 94121, Palu Selatan, Sulawesi Tengah',
     officialSocial: 'Media Sosial Resmi',
