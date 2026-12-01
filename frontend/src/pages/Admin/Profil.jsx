@@ -558,28 +558,36 @@ const AdminProfil = () => {
                 </small>
               )}
             </div>
-            <div className="admin-d-field">
-              <label htmlFor="profilFilePdf">
-                {activeSub === 'video_beranda'
-                  ? 'Link YouTube Video (Wajib)'
-                  : activeSub === 'majalah'
+            {activeSub !== 'video_beranda' && activeSub !== 'sejarah' && (
+              <div className="admin-d-field">
+                <label htmlFor="profilFilePdf">
+                  {activeSub === 'majalah'
                     ? 'Tautan PDF / Google Drive (Opsional jika upload file)'
                     : 'Tautan Eksternal / Dokumen PDF (Opsional)'}
-              </label>
-              <input
-                id="profilFilePdf"
-                type="text"
-                placeholder={
-                  activeSub === 'video_beranda'
-                    ? 'https://www.youtube.com/watch?v=...'
-                    : 'https://drive.google.com/...'
-                }
-                value={formKonten.file_pdf || ''}
-                onChange={(e) => setFormKonten((f) => ({ ...f, file_pdf: e.target.value }))}
-                required={activeSub === 'video_beranda'}
-              />
-            </div>
-            {activeSub !== 'video_beranda' && (
+                </label>
+                <input
+                  id="profilFilePdf"
+                  type="text"
+                  placeholder="https://drive.google.com/..."
+                  value={formKonten.file_pdf || ''}
+                  onChange={(e) => setFormKonten((f) => ({ ...f, file_pdf: e.target.value }))}
+                />
+              </div>
+            )}
+            {activeSub === 'video_beranda' && (
+              <div className="admin-d-field">
+                <label htmlFor="profilFilePdf">Link YouTube Video (Wajib)</label>
+                <input
+                  id="profilFilePdf"
+                  type="text"
+                  placeholder="https://www.youtube.com/watch?v=..."
+                  value={formKonten.file_pdf || ''}
+                  onChange={(e) => setFormKonten((f) => ({ ...f, file_pdf: e.target.value }))}
+                  required
+                />
+              </div>
+            )}
+            {activeSub !== 'video_beranda' && activeSub !== 'sejarah' && (
               <div className="admin-d-field">
                 <label>Unggah Berkas PDF Lampiran (Opsional)</label>
                 <AdminDropzone
@@ -598,20 +606,24 @@ const AdminProfil = () => {
                   ? 'Thumbnail Kustom (Opsional — otomatis dari YouTube jika kosong)'
                   : activeSub === 'majalah'
                     ? 'Gambar Cover Majalah'
-                    : 'Gambar / Ilustrasi (Opsional)'}
+                    : activeSub === 'sejarah'
+                      ? null
+                      : 'Gambar / Ilustrasi (Opsional)'}
               </label>
-              <AdminDropzone
-                accept="image/*,.pdf"
-                previewUrl={preview}
-                fileName={file?.name || editItem?.gambar}
-                fileUrl={resolveAdminMediaUrl(editItem?.gambar)}
-                onPreviewFile={setPreviewMedia}
-                onFileSelect={(f) => {
-                  setFile(f);
-                  if (f.type.startsWith('image/')) setPreview(URL.createObjectURL(f));
-                  else setPreview(null);
-                }}
-              />
+              {activeSub !== 'sejarah' && (
+                <AdminDropzone
+                  accept="image/*,.pdf"
+                  previewUrl={preview}
+                  fileName={file?.name || editItem?.gambar}
+                  fileUrl={resolveAdminMediaUrl(editItem?.gambar)}
+                  onPreviewFile={setPreviewMedia}
+                  onFileSelect={(f) => {
+                    setFile(f);
+                    if (f.type.startsWith('image/')) setPreview(URL.createObjectURL(f));
+                    else setPreview(null);
+                  }}
+                />
+              )}
             </div>
           </>
         )}
