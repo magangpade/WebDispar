@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import useContentEffect from '../hooks/useContentEffect';
+import { useState } from 'react';
 import { Download, ExternalLink, FileText, Sparkles } from 'lucide-react';
 import api from '../services/api';
 import { getImageSrc } from '../utils/imageHelper';
@@ -20,10 +21,13 @@ const DynamicPageSupplement = ({
   variant = 'info',
   onLoaded,
   className = 'mb-8',
+  emptyMessage = '',
 }) => {
   const [items, setItems] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
 
-  useEffect(() => {
+  useContentEffect(() => {
     let active = true;
     api
       .get(`/profil/${kategori}`)
@@ -31,16 +35,24 @@ const DynamicPageSupplement = ({
         if (!active) return;
         const rows = Array.isArray(res.data) ? res.data : [];
         setItems(rows);
+        setError(false);
         if (onLoaded) onLoaded(rows);
       })
       .catch(() => {
+        if (active) setError(true);
         if (active && onLoaded) onLoaded([]);
-      });
+      })
+      .finally(() => { if (active) setLoading(false); });
     return () => {
       active = false;
     };
   }, [kategori, onLoaded]);
 
+  if (emptyMessage && (loading || error || items.length === 0)) {
+    return <p role="status" className="rounded-2xl border border-slate-200 bg-white p-6 text-slate-600">
+      {loading ? 'Memuat konten...' : error ? 'Konten belum dapat dimuat. Silakan coba kembali.' : emptyMessage}
+    </p>;
+  }
   if (items.length === 0) return null;
 
   const isAlert = variant === 'alert';
