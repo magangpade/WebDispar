@@ -102,6 +102,27 @@ const Footer = () => {
             </div>
           </div>
 
+          {/* Kolom 3: Situs Terkait */}
+          <div className="flex flex-col gap-3">
+            <h3 className="font-bold text-[#FBBF24] text-sm flex items-center gap-2">
+              <span className="w-2 h-2 rounded-full bg-[#FBBF24]" />
+              {strings.relatedSites || 'Situs Terkait'}
+            </h3>
+            <div className="flex flex-col gap-2 text-xs text-slate-300">
+              {RELATED_SITES.map((site) => (
+                <a
+                  key={site.href}
+                  href={site.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:text-amber-300 transition-colors inline-flex items-center gap-1.5 w-fit"
+                >
+                  <span>{site.label}</span>
+                </a>
+              ))}
+            </div>
+          </div>
+
           {/* Kolom 3: Alamat & Kontak Resmi */}
           <div className="flex flex-col gap-3">
             <h3 className="font-bold text-[#FBBF24] text-sm flex items-center gap-2">
