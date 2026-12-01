@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
-import { Search, ChevronLeft, ChevronRight, Newspaper } from 'lucide-react';
+import { Search, ChevronLeft, ChevronRight, Newspaper, X } from 'lucide-react';
 import BeritaCard from '../components/BeritaCard';
 import PageHeader from '../components/PageHeader';
 import api from '../services/api';
@@ -65,16 +65,42 @@ const Berita = () => {
 
       <section className="py-12 lg:py-16">
         <div className="container-custom">
-          <div data-tour="berita-search" className="max-w-md mx-auto mb-10">
-            <div className="relative">
-              <Search size={20} className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" />
-              <input
-                type="text"
-                placeholder={isEn ? 'Search news...' : 'Cari berita...'}
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                className="w-full pl-12 pr-4 py-3 rounded-full border border-gray-200 focus:border-primary-500 focus:ring-2 focus:ring-primary-100 outline-none transition-all"
-              />
+          <div data-tour="berita-search" className="max-w-xl mx-auto mb-10">
+            <div
+              className="p-[2px] rounded-full shadow-md hover:shadow-lg focus-within:shadow-xl focus-within:ring-4 focus-within:ring-primary-100 transition-all duration-300"
+              style={{ background: 'var(--theme-gradient, linear-gradient(to right, #1F5BA6, #383087, #5C2180))' }}
+            >
+              <div className="relative flex items-center bg-white rounded-full px-2 py-1.5">
+                <div
+                  className="w-9 h-9 rounded-full flex items-center justify-center text-white shrink-0 shadow-sm"
+                  style={{ background: 'var(--theme-gradient, linear-gradient(135deg, #1F5BA6, #5C2180))' }}
+                >
+                  <Search size={17} />
+                </div>
+                <input
+                  type="text"
+                  placeholder={isEn ? 'Search news, events, or destinations...' : 'Cari berita, agenda, atau destinasi...'}
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  className="w-full px-3.5 py-2 bg-transparent text-sm font-medium text-navy-900 placeholder-slate-400 outline-none"
+                />
+                {search && (
+                  <button
+                    type="button"
+                    onClick={() => setSearch('')}
+                    aria-label={isEn ? 'Clear search' : 'Hapus pencarian'}
+                    className="w-8 h-8 rounded-full text-slate-400 hover:text-slate-700 hover:bg-slate-100 flex items-center justify-center transition-colors cursor-pointer shrink-0 mr-1"
+                  >
+                    <X size={16} />
+                  </button>
+                )}
+                <span
+                  className="hidden sm:inline-flex items-center px-4 py-2 rounded-full text-xs font-bold text-white shrink-0 shadow-sm select-none"
+                  style={{ background: 'var(--theme-gradient, linear-gradient(to right, #1F5BA6, #5C2180))' }}
+                >
+                  {isEn ? 'Search' : 'Cari'}
+                </span>
+              </div>
             </div>
           </div>
 
