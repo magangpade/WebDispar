@@ -20,7 +20,7 @@ import {
   MapPin,
   Menu,
   Newspaper,
-  Palette,
+  Settings,
   Sparkles,
   Upload,
   User,
@@ -156,7 +156,7 @@ export const ADMIN_SECTIONS = [
     shortLabel: 'Pengaturan',
     desc: 'Warna Tema Web & Kelola Akun Admin',
     path: '/portal-internal-dispar/tema',
-    icon: Palette,
+    icon: Settings,
     subItems: [
       { label: 'Warna & Tema Web', path: '/portal-internal-dispar/tema' },
       { label: 'Kelola Akun Admin', path: '/portal-internal-dispar/users' },
@@ -445,7 +445,11 @@ export const AdminLayout = ({ children, drawerOpen = false }) => {
             <header className="admin-topbar">
               <Link to="/portal-internal-dispar/dashboard" className="admin-chip glass-dark admin-chip-brand">
                 <div className="admin-chip-logo">
-                  <MapPin className="ic" />
+                  <img
+                    src="/dinas-pariwisata-logo-clean.png?v=clean"
+                    alt="Logo Sulawesi Tengah"
+                    className="w-7 h-7 object-contain drop-shadow-sm"
+                  />
                 </div>
                 <div>
                   <div className="admin-chip-title">
@@ -511,15 +515,6 @@ export const AdminLayout = ({ children, drawerOpen = false }) => {
                         </Link>
                       );
                     })}
-                    <button
-                      type="button"
-                      onClick={handleLogout}
-                      title="Logout"
-                      className="admin-menu-item logout-item"
-                    >
-                      <LogOut className="ic-sm" />
-                      <span>Keluar</span>
-                    </button>
                   </nav>
                 </div>
               </div>
