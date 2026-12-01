@@ -30,6 +30,13 @@ const FaTiktok = ({ className }) => (
   </svg>
 );
 
+const RELATED_SITES = [
+  {
+    label: 'Berani Kamaimo',
+    href: 'https://beranikamaimo.sultengprov.go.id/',
+  },
+];
+
 const Footer = () => {
   const { language } = useLanguage();
   const strings = UI_STRINGS[language] || UI_STRINGS.ID;
