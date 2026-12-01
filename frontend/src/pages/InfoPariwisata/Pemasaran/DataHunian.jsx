@@ -44,9 +44,9 @@ const DataHunian = () => {
 
     api.get('/info-pariwisata/statistik-hunian/tahun')
       .then((res) => {
-        if (Array.isArray(res.data)) {
+        if (Array.isArray(res.data) && res.data.length > 0) {
           setAvailableYears(res.data);
-          setTahun((current) => res.data.includes(current) ? current : (res.data[0] || ''));
+          setTahun((current) => res.data.includes(current) ? current : res.data[0]);
         }
       })
       .catch(() => {});

@@ -76,9 +76,9 @@ const StatistikKunjungan = () => {
     // Ambil daftar tahun resmi & dokumen PDF laporan yang tersedia di database
     api.get('/info-pariwisata/statistik-kunjungan/tahun')
       .then((res) => {
-        if (Array.isArray(res.data)) {
+        if (Array.isArray(res.data) && res.data.length > 0) {
           setAvailableYears(res.data);
-          setTahun((current) => res.data.includes(current) ? current : (res.data[0] || ''));
+          setTahun((current) => res.data.includes(current) ? current : res.data[0]);
         }
       })
       .catch(() => {});

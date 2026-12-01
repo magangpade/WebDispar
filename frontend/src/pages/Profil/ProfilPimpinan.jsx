@@ -1,4 +1,3 @@
-import DynamicPageSupplement from '../../components/DynamicPageSupplement';
 import useContentEffect from '../../hooks/useContentEffect';
 import { useEffect, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
@@ -567,7 +566,7 @@ const ProfilPimpinan = ({ language: propLanguage }) => {
     setLoading(true);
     api.get('/profil/pejabat')
       .then((res) => {
-        if (Array.isArray(res.data)) {
+        if (Array.isArray(res.data) && res.data.length > 0) {
           setPejabat(res.data);
           setIsLiveFromDb(true);
         }
@@ -575,7 +574,7 @@ const ProfilPimpinan = ({ language: propLanguage }) => {
       .catch((err) => {
         console.warn('Gagal memuat dari API /profil/pejabat, mencoba /profil/pejabat/all...', err);
         return api.get('/profil/pejabat/all').then((res) => {
-          if (Array.isArray(res.data)) {
+          if (Array.isArray(res.data) && res.data.length > 0) {
             setPejabat(res.data);
             setIsLiveFromDb(true);
           }
@@ -620,7 +619,6 @@ const ProfilPimpinan = ({ language: propLanguage }) => {
       />
 
       <section className="py-12 lg:py-16">
-        <div className="container-custom"><DynamicPageSupplement kategori="profil_pimpinan" badge="Profil Pimpinan" /></div>
         <div className="container-custom">
           {/* Header Actions */}
           <div className="mb-8 flex flex-wrap items-center justify-between gap-4">

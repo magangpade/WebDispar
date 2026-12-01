@@ -89,7 +89,7 @@ const Logo = () => {
       .get('/profil/logo')
       .then((res) => {
         const rows = Array.isArray(res.data) ? res.data : [];
-        if (Array.isArray(res.data)) {
+        if (rows.length > 0) {
           const mapped = rows.map((r) => {
             const previewUrl = r.gambar ? getImageSrc(r.gambar, '') : '/images/dinas_pariwisata-COLOR_BLACK.png';
             const cleanText = String(r.konten || '').replace(/<[^>]+>/g, '').trim();

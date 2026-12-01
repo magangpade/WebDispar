@@ -25,7 +25,7 @@ const LaporanTahunan = () => {
 
   useContentEffect(() => {
     api.get('/ppid/laporan-tahunan')
-      .then((res) => { if (Array.isArray(res.data)) setLaporan(res.data); })
+      .then((res) => { if (Array.isArray(res.data) && res.data.length > 0) setLaporan(res.data); })
       .catch(() => {});
   }, []);
 

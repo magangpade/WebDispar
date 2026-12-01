@@ -54,7 +54,7 @@ const Majalah = () => {
     api.get('/profil/majalah')
       .then((res) => {
         const rows = Array.isArray(res.data) ? res.data : [];
-        if (Array.isArray(res.data)) {
+        if (rows.length > 0) {
           const mapped = rows.map((r) => {
             const isGambarPdf = /\.pdf(\?.*)?$/i.test(r.gambar || '');
             const pdfHref = resolveMedia(r.file_pdf) || (isGambarPdf ? resolveMedia(r.gambar) : '') || '#';

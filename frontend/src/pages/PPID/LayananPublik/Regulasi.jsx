@@ -111,7 +111,7 @@ const Regulasi = () => {
     api
       .get('/ppid/regulasi')
       .then((res) => {
-        if (Array.isArray(res.data)) {
+        if (Array.isArray(res.data) && res.data.length > 0) {
           setData(res.data);
         }
       })

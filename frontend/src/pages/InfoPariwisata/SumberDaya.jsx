@@ -30,7 +30,7 @@ const SumberDaya = () => {
   useContentEffect(() => {
     api.get('/info-pariwisata/sumber-daya')
       .then((res) => {
-        if (Array.isArray(res.data)) {
+        if (Array.isArray(res.data) && res.data.length > 0) {
           setItems(
             res.data.map((item, idx) => ({
               judul: item.judul,
