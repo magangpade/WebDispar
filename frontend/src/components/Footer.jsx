@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { MapPin, Mail, Phone, X } from 'lucide-react';
+import { MapPin, Mail, Phone, X, ExternalLink } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { UI_STRINGS } from '../utils/translations';
 
@@ -115,9 +115,11 @@ const Footer = () => {
                   href={site.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="hover:text-amber-300 transition-colors inline-flex items-center gap-1.5 w-fit"
+                  className="text-slate-300 hover:text-amber-300 transition-colors inline-flex items-center gap-1.5 w-fit group"
                 >
+                  <span className="text-amber-400 text-xs">›</span>
                   <span>{site.label}</span>
+                  <ExternalLink className="w-3 h-3 opacity-60 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all" />
                 </a>
               ))}
             </div>
