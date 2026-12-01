@@ -299,7 +299,8 @@ const AdminInfoPariwisata = () => {
     e.preventDefault();
     setSavingIkm(true);
     try {
-      await api.put('/statistik/ikm', ikm);
+      const res = await api.put('/statistik/ikm', ikm);
+      setIkm(res.data.data);
       showToast('Nilai IKM berhasil diperbarui');
     } catch (err) {
       showToast(err.response?.data?.message || 'Gagal memperbarui nilai IKM', 'error');
@@ -365,20 +366,25 @@ const AdminInfoPariwisata = () => {
                     id="ikmNilai"
                     type="number"
                     step="0.001"
+                    min="0"
+                    max="100"
                     value={ikm.nilai}
-                    onChange={(e) => setIkm((prev) => ({ ...prev, nilai: Number(e.target.value) }))}
+                    onChange={(e) => setIkm((prev) => ({ ...prev, nilai: e.target.value }))}
                     required
                   />
                 </div>
                 <div className="admin-d-field" style={{ margin: 0 }}>
                   <label htmlFor="ikmPredikat">Predikat Mutu</label>
-                  <input
+                  <select
                     id="ikmPredikat"
-                    type="text"
                     value={ikm.predikat}
                     onChange={(e) => setIkm((prev) => ({ ...prev, predikat: e.target.value }))}
                     required
-                  />
+                  >
+                    {['SANGAT BAIK', 'BAIK', 'KURANG BAIK', 'TIDAK BAIK'].map((predikat) => (
+                      <option key={predikat} value={predikat}>{predikat}</option>
+                    ))}
+                  </select>
                 </div>
               </div>
 
@@ -388,6 +394,9 @@ const AdminInfoPariwisata = () => {
                     <label>{u.kode} — {u.nama}</label>
                     <input
                       type="number"
+                      min="0"
+                      step="any"
+                      required
                       value={u.nilai}
                       onChange={(e) => {
                         const val = Number(e.target.value) || 0;
@@ -402,7 +411,7 @@ const AdminInfoPariwisata = () => {
                 ))}
               </div>
 
-              <button type="submit" disabled={savingIkm} className="admin-btn admin-btn-amber">
+              <button type="submit" disabled={savingIkm || loading} className="admin-btn admin-btn-amber">
                 <Save className="ic-sm" />
                 <span>{savingIkm ? 'Menyimpan...' : 'Simpan Perubahan IKM'}</span>
               </button>

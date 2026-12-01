@@ -1,3 +1,4 @@
+import useContentEffect from '../hooks/useContentEffect';
 import { useState, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
@@ -297,7 +298,7 @@ const Hero = () => {
   const next = useCallback(() => setCurrent((prev) => (prev + 1) % slides.length), [slides.length]);
   const prev = useCallback(() => setCurrent((prev) => (prev - 1 + slides.length) % slides.length), [slides.length]);
 
-  useEffect(() => {
+  useContentEffect(() => {
     let mounted = true;
     api.get('/slider')
       .then(({ data }) => {
@@ -314,10 +315,9 @@ const Hero = () => {
             isExternal,
           };
         });
-        if (active.length) {
-          setCurrent(0);
-          setSlides([SLIDES[0], ...active]);
-        }
+        setCurrent(0);
+        // Keep the introductory scene; never resurrect deleted/inactive CMS banners.
+        setSlides([SLIDES[0], ...active]);
       })
       .catch(() => {});
     return () => { mounted = false; };

@@ -1,3 +1,4 @@
+import useContentEffect from '../../../hooks/useContentEffect';
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
@@ -152,7 +153,7 @@ const DesaWisata = () => {
     }
   }, [paramKabupaten]);
 
-  useEffect(() => {
+  useContentEffect(() => {
     setLoading(true);
     setPage(1);
     const url = selected === 'Semua'

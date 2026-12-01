@@ -241,20 +241,6 @@ exports.deleteKalenderEvent = async (req, res) => {
 
 // Data Hunian Hotel (Dokumen PDF + Statistik Hunian Bulanan)
 let hunianStatTableReady = false;
-const DEFAULT_STATISTIK_HUNIAN_2025 = [
-  { tahun: '2025', bulan: 'Januari', tpk_bintang: 42.15, tpk_non_bintang: 28.40, rata_lama_menginap: 1.52, jumlah_tamu: 41250 },
-  { tahun: '2025', bulan: 'Februari', tpk_bintang: 43.80, tpk_non_bintang: 29.10, rata_lama_menginap: 1.55, jumlah_tamu: 39820 },
-  { tahun: '2025', bulan: 'Maret', tpk_bintang: 40.65, tpk_non_bintang: 27.35, rata_lama_menginap: 1.48, jumlah_tamu: 37910 },
-  { tahun: '2025', bulan: 'April', tpk_bintang: 49.90, tpk_non_bintang: 34.20, rata_lama_menginap: 1.71, jumlah_tamu: 52480 },
-  { tahun: '2025', bulan: 'Mei', tpk_bintang: 47.30, tpk_non_bintang: 31.85, rata_lama_menginap: 1.63, jumlah_tamu: 46720 },
-  { tahun: '2025', bulan: 'Juni', tpk_bintang: 48.10, tpk_non_bintang: 32.50, rata_lama_menginap: 1.66, jumlah_tamu: 48310 },
-  { tahun: '2025', bulan: 'Juli', tpk_bintang: 46.95, tpk_non_bintang: 31.40, rata_lama_menginap: 1.62, jumlah_tamu: 47190 },
-  { tahun: '2025', bulan: 'Agustus', tpk_bintang: 48.55, tpk_non_bintang: 33.10, rata_lama_menginap: 1.68, jumlah_tamu: 49640 },
-  { tahun: '2025', bulan: 'September', tpk_bintang: 45.20, tpk_non_bintang: 30.60, rata_lama_menginap: 1.59, jumlah_tamu: 44870 },
-  { tahun: '2025', bulan: 'Oktober', tpk_bintang: 46.40, tpk_non_bintang: 31.25, rata_lama_menginap: 1.61, jumlah_tamu: 46210 },
-  { tahun: '2025', bulan: 'November', tpk_bintang: 47.85, tpk_non_bintang: 32.15, rata_lama_menginap: 1.65, jumlah_tamu: 48950 },
-  { tahun: '2025', bulan: 'Desember', tpk_bintang: 50.91, tpk_non_bintang: 35.80, rata_lama_menginap: 1.78, jumlah_tamu: 56340 },
-];
 
 async function ensureStatistikHunianTable() {
   if (hunianStatTableReady) return;
@@ -270,15 +256,6 @@ async function ensureStatistikHunianTable() {
       created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
   `);
-  const [[{ cnt }]] = await db.query('SELECT COUNT(*) AS cnt FROM statistik_hunian');
-  if (Number(cnt) === 0) {
-    for (const row of DEFAULT_STATISTIK_HUNIAN_2025) {
-      await db.query(
-        'INSERT INTO statistik_hunian (tahun, bulan, tpk_bintang, tpk_non_bintang, rata_lama_menginap, jumlah_tamu) VALUES (?, ?, ?, ?, ?, ?)',
-        [row.tahun, row.bulan, row.tpk_bintang, row.tpk_non_bintang, row.rata_lama_menginap, row.jumlah_tamu]
-      );
-    }
-  }
   hunianStatTableReady = true;
 }
 

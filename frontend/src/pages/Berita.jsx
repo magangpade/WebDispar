@@ -1,3 +1,4 @@
+import useContentEffect from '../hooks/useContentEffect';
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
@@ -36,7 +37,7 @@ const Berita = () => {
     return () => clearTimeout(timer);
   }, [search]);
 
-  useEffect(() => {
+  useContentEffect(() => {
     setLoading(true);
     const params = new URLSearchParams({ page: String(page), limit: '9' });
     if (debouncedSearch.trim()) params.set('q', debouncedSearch.trim());

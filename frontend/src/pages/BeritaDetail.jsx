@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import useContentEffect from '../hooks/useContentEffect';
+import { useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { Calendar, User, Eye, ArrowLeft, Share2 } from 'lucide-react';
@@ -10,7 +11,7 @@ const BeritaDetail = () => {
   const [berita, setBerita] = useState(null);
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
+  useContentEffect(() => {
     api.get(`/berita/${slug}`)
       .then((res) => setBerita(res.data))
       .catch(() => {})

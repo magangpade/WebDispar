@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import useContentEffect from '../../hooks/useContentEffect';
+import { useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { Download, Image as ImageIcon, FileText, ExternalLink } from 'lucide-react';
 import { motion } from 'framer-motion';
@@ -83,12 +84,12 @@ const Logo = () => {
   const [activeTab, setActiveTab] = useState('logo');
   const [logos, setLogos] = useState(OFFICIAL_LOGOS);
 
-  useEffect(() => {
+  useContentEffect(() => {
     api
       .get('/profil/logo')
       .then((res) => {
         const rows = Array.isArray(res.data) ? res.data : [];
-        if (rows.length > 0) {
+        if (Array.isArray(res.data)) {
           const mapped = rows.map((r) => {
             const previewUrl = r.gambar ? getImageSrc(r.gambar, '') : '/images/dinas_pariwisata-COLOR_BLACK.png';
             const cleanText = String(r.konten || '').replace(/<[^>]+>/g, '').trim();

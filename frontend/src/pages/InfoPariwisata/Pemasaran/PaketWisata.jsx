@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import useContentEffect from '../../../hooks/useContentEffect';
+import { useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { Download, Eye, Package } from 'lucide-react';
 import { motion } from 'framer-motion';
@@ -9,7 +10,7 @@ const PaketWisata = () => {
   const [data, setData] = useState([]);
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
+  useContentEffect(() => {
     api.get('/info-pariwisata/paket-wisata')
       .then((res) => setData(res.data || []))
       .catch(() => {})

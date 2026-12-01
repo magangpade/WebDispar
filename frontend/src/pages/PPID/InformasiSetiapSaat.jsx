@@ -1,4 +1,5 @@
-import React, { useEffect, useState } from 'react';
+import useContentEffect from '../../hooks/useContentEffect';
+import React, { useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { Link } from 'react-router-dom';
 import { FileText, Download, ExternalLink, ShieldCheck, Clock, CheckCircle } from 'lucide-react';
@@ -29,7 +30,7 @@ const InformasiSetiapSaat = () => {
   const [docs, setDocs] = useState(FALLBACK_DOCS);
   const [loaded, setLoaded] = useState(false);
 
-  useEffect(() => {
+  useContentEffect(() => {
     api
       .get('/profil/ppid_setiap_saat')
       .then((res) => {
