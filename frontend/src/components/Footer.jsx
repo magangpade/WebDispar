@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { MapPin, Mail, Phone, X } from 'lucide-react';
+import { X, ExternalLink } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { UI_STRINGS } from '../utils/translations';
 
@@ -30,27 +30,39 @@ const FaTiktok = ({ className }) => (
   </svg>
 );
 
+const RELATED_SITES = [
+  {
+    label: 'Berani Kamaimo',
+    href: 'https://beranikamaimo.sultengprov.go.id/',
+  },
+  {
+    label: 'Cekidot',
+    href: 'https://cekidot.dispar.my.id/',
+  },
+];
+
 const Footer = () => {
   const { language } = useLanguage();
   const strings = UI_STRINGS[language] || UI_STRINGS.ID;
   const isEn = language === 'EN';
   const [activeInfo, setActiveInfo] = useState(null);
+  const externalSiteLabel = strings.openExternalSite || (isEn ? 'Open site in new tab' : 'Buka situs di tab baru');
 
   return (
     <footer
-      className="w-full text-slate-200 border-t border-white/10 pt-12 pb-8 px-4 lg:px-8 transition-colors duration-300"
+      className="w-full text-slate-200 border-t border-white/10 pt-11 pb-20 lg:pb-16 px-4 sm:px-6 lg:px-8 transition-colors duration-300"
       style={{ background: 'var(--theme-gradient-vertical, linear-gradient(to bottom, #5C2180, #143D8F))' }}
     >
-      <div className="max-w-7xl mx-auto flex flex-col gap-10">
-        {/* 4 Kolom Utama */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 pb-10 border-b border-white/10">
+      <div className="max-w-7xl mx-auto flex flex-col gap-8">
+        {/* 4 Kolom Utama — Jarak Simetris */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:flex lg:items-start lg:justify-between gap-8 lg:gap-10 pb-9 border-b border-white/10">
           {/* Kolom 1: Quick Links */}
-          <div className="flex flex-col gap-3">
+          <div className="flex flex-col gap-3.5">
             <h3 className="font-bold text-[#FBBF24] text-sm flex items-center gap-2">
               <span className="w-2 h-2 rounded-full bg-[#FBBF24]" />
               {strings.quickLinks || 'Quick Links'}
             </h3>
-            <div className="flex flex-col gap-2 text-xs">
+            <div className="flex flex-col gap-2.5 text-xs">
               {[
                 { label: isEn ? 'Home' : 'Home', path: '/' },
                 { label: isEn ? 'Profile' : 'Profil', path: '/profil/sejarah' },
@@ -61,72 +73,67 @@ const Footer = () => {
                 <Link
                   key={link.label}
                   to={link.path}
-                  className="text-slate-300 hover:text-amber-300 flex items-center gap-1.5 transition-colors"
+                  className="text-slate-300 hover:text-amber-300 flex items-center gap-1.5 transition-colors w-fit"
                 >
-                  <span className="text-amber-400 text-xs">›</span> {link.label}
+                  <span className="text-amber-400 text-xs">›</span>
+                  <span>{link.label}</span>
                 </Link>
               ))}
             </div>
           </div>
 
-          {/* Kolom 2: Kontak */}
-          <div className="flex flex-col gap-3">
-            <h3 className="font-bold text-[#FBBF24] text-sm flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-[#FBBF24]" />
-              {strings.contact || 'Kontak'}
-            </h3>
-            <div className="flex flex-col gap-2 text-xs text-slate-300">
-              <Link to="/profil/hubungi-kami" className="hover:text-amber-300 transition-colors">
-                {strings.officeAddress || 'Alamat Kantor'}
-              </Link>
-              <Link to="/profil/hubungi-kami" className="hover:text-amber-300 transition-colors">
-                {strings.complaintEmail || 'Email Pengaduan'}
-              </Link>
-              <Link to="/profil/hubungi-kami" className="hover:text-amber-300 transition-colors">
-                {strings.tenganiService || 'Layanan Pengaduan Tengani'}
-              </Link>
-              <Link to="/ppid/profil" className="hover:text-amber-300 transition-colors">
-                {strings.ppidTourism || 'PPID Dinas Pariwisata'}
-              </Link>
-            </div>
-          </div>
-
-          {/* Kolom 3: Alamat & Kontak Resmi */}
-          <div className="flex flex-col gap-3">
+          {/* Kolom 2: Alamat & Kontak Resmi */}
+          <div className="flex flex-col gap-3.5">
             <h3 className="font-bold text-[#FBBF24] text-sm flex items-center gap-2">
               <span className="w-2 h-2 rounded-full bg-[#FBBF24]" />
               {strings.officialContact || 'Alamat & Kontak Resmi'}
             </h3>
             <div className="flex flex-col gap-2.5 text-xs text-slate-300">
-              <a
-                href="https://maps.app.goo.gl/KET7RCLtQzEHyH7E7"
-                target="_blank"
-                rel="noopener noreferrer"
-                title={isEn ? 'Open tourism office location on Google Maps' : 'Buka lokasi Kantor Dinas Pariwisata di Google Maps'}
-                className="flex items-start gap-2.5 group hover:text-amber-300 transition-colors cursor-pointer"
-              >
-                <MapPin className="w-4 h-4 text-[#FBBF24] shrink-0 mt-0.5 group-hover:scale-110 transition-transform" />
-                <span className="leading-relaxed group-hover:underline">
-                  {strings.fullAddress || 'Jalan Dewi Sartika Nomor 45 Palu, Kode Pos 94121, Palu Selatan, Sulawesi Tengah'}
-                </span>
-              </a>
-              <div className="flex items-center gap-2.5">
-                <Mail className="w-4 h-4 text-[#FBBF24] shrink-0" />
-                <a href="mailto:dispar@sultengprov.go.id" className="hover:text-amber-300 transition-colors">
-                  dispar@sultengprov.go.id
+              {[
+                { label: strings.officeAddress || 'Alamat Kantor', path: '/profil/hubungi-kami' },
+                { label: strings.complaintEmail || 'Email Pengaduan', path: '/profil/hubungi-kami' },
+                { label: strings.tenganiService || 'Layanan Pengaduan Tengani', path: '/profil/hubungi-kami' },
+                { label: strings.ppidTourism || 'PPID Dinas Pariwisata', path: '/ppid/profil' },
+              ].map((item) => (
+                <Link
+                  key={item.label}
+                  to={item.path}
+                  className="text-slate-300 hover:text-amber-300 flex items-center gap-1.5 transition-colors w-fit"
+                >
+                  <span className="text-amber-400 text-xs">›</span>
+                  <span>{item.label}</span>
+                </Link>
+              ))}
+            </div>
+          </div>
+
+          {/* Kolom 3: Situs Terkait */}
+          <div className="flex flex-col gap-3.5">
+            <h3 className="font-bold text-[#FBBF24] text-sm flex items-center gap-2">
+              <span className="w-2 h-2 rounded-full bg-[#FBBF24]" />
+              {strings.relatedSites || 'Situs Terkait'}
+            </h3>
+            <div className="flex flex-col gap-2.5 text-xs text-slate-300">
+              {RELATED_SITES.map((site) => (
+                <a
+                  key={site.href}
+                  href={site.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  title={`${site.label} - ${externalSiteLabel}`}
+                  aria-label={`${site.label} (${externalSiteLabel})`}
+                  className="text-slate-300 hover:text-amber-300 transition-colors inline-flex items-center gap-1.5 w-fit group"
+                >
+                  <span className="text-amber-400 text-xs">›</span>
+                  <span>{site.label}</span>
+                  <ExternalLink className="w-3 h-3 opacity-60 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all" />
                 </a>
-              </div>
-              <div className="flex items-center gap-2.5">
-                <Phone className="w-4 h-4 text-[#FBBF24] shrink-0" />
-                <a href="tel:0451483942" className="hover:text-amber-300 transition-colors">
-                  (0451) 483942
-                </a>
-              </div>
+              ))}
             </div>
           </div>
 
           {/* Kolom 4: Media Sosial Resmi */}
-          <div className="flex flex-col gap-3">
+          <div className="flex flex-col gap-3.5 lg:max-w-[270px]">
             <h3 className="font-bold text-[#FBBF24] text-sm flex items-center gap-2">
               <span className="w-2 h-2 rounded-full bg-[#FBBF24]" />
               {strings.officialSocial || 'Media Sosial Resmi'}
@@ -256,6 +263,27 @@ const Footer = () => {
                       › {item.label}
                     </Link>
                   ))}
+                </div>
+                <div className="pt-3 border-t border-slate-100">
+                  <p className="text-xs font-bold text-slate-800 mb-2">
+                    {strings.relatedSites || 'Situs Terkait'}
+                  </p>
+                  <div className="grid grid-cols-2 gap-2">
+                    {RELATED_SITES.map((site) => (
+                      <a
+                        key={site.href}
+                        href={site.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        title={`${site.label} - ${externalSiteLabel}`}
+                        aria-label={`${site.label} (${externalSiteLabel})`}
+                        className="text-xs font-medium text-[#1F5BA6] hover:underline py-1 inline-flex items-center gap-1"
+                      >
+                        › {site.label}
+                        <ExternalLink className="w-3 h-3" />
+                      </a>
+                    ))}
+                  </div>
                 </div>
               </div>
             )}

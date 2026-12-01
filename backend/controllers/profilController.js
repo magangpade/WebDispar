@@ -95,12 +95,23 @@ exports.deleteProfil = async (req, res) => {
 };
 
 exports.updatePejabat = async (req, res) => {
-  const { nama, nip, jabatan, urutan } = req.body;
-  const foto = req.files?.foto?.[0]?.filename || req.body.foto_lama || null;
-  const filePdf = req.files?.file_pdf?.[0]?.filename || req.body.file_pdf_lama || null;
+  const { nama, nip, jabatan, urutan, foto_lama, file_pdf_lama } = req.body;
   try {
     await ensurePejabatPdfColumn();
-    await db.query('UPDATE pejabat SET nama=?, nip=?, jabatan=?, foto=?, file_pdf=COALESCE(?, file_pdf), urutan=? WHERE id=?', [nama, nip, jabatan, foto, filePdf, urutan || 0, req.params.id]);
+    const [rows] = await db.query('SELECT * FROM pejabat WHERE id = ?', [req.params.id]);
+    if (rows.length === 0) return res.status(404).json({ message: 'Pejabat tidak ditemukan' });
+    const current = rows[0];
+    const foto = req.files?.foto?.[0]?.filename || req.file?.filename || (foto_lama !== undefined ? (foto_lama || null) : current.foto);
+    const filePdf = req.files?.file_pdf?.[0]?.filename || (file_pdf_lama !== undefined ? (file_pdf_lama || null) : current.file_pdf);
+    await db.query('UPDATE pejabat SET nama=?, nip=?, jabatan=?, foto=?, file_pdf=?, urutan=? WHERE id=?', [
+      nama ?? current.nama,
+      nip ?? current.nip,
+      jabatan ?? current.jabatan,
+      foto,
+      filePdf,
+      urutan !== undefined ? (Number(urutan) || 0) : current.urutan,
+      req.params.id,
+    ]);
     cache.delByPrefix('profil:');
     res.json({ message: 'Pejabat berhasil diupdate' });
   } catch (err) {

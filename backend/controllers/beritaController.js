@@ -105,10 +105,25 @@ exports.create = async (req, res) => {
 };
 
 exports.update = async (req, res) => {
-  const { judul, slug, konten, tanggal, penulis, kategori } = req.body;
-  const gambar = req.file ? req.file.filename : req.body.gambar_lama;
+  const { judul, slug, konten, tanggal, penulis, kategori, gambar_lama } = req.body;
   try {
-    await db.query('UPDATE berita SET judul=?, slug=?, konten=?, gambar=?, tanggal=?, penulis=?, kategori=? WHERE id=?', [judul, slug, konten, gambar, tanggal, penulis, kategori, req.params.id]);
+    const [rows] = await db.query('SELECT * FROM berita WHERE id = ?', [req.params.id]);
+    if (rows.length === 0) return res.status(404).json({ message: 'Berita tidak ditemukan' });
+    const current = rows[0];
+    const gambar = req.file ? req.file.filename : (gambar_lama !== undefined ? (gambar_lama || null) : current.gambar);
+    await db.query(
+      'UPDATE berita SET judul=?, slug=?, konten=?, gambar=?, tanggal=?, penulis=?, kategori=? WHERE id=?',
+      [
+        judul ?? current.judul,
+        slug ?? current.slug,
+        konten ?? current.konten,
+        gambar,
+        tanggal ?? current.tanggal,
+        penulis ?? current.penulis,
+        kategori ?? current.kategori,
+        req.params.id,
+      ]
+    );
     cache.delByPrefix('berita:');
     res.json({ message: 'Berita berhasil diupdate' });
   } catch (err) {

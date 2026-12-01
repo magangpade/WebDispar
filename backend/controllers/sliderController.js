@@ -1,8 +1,23 @@
 const db = require('../config/db');
 const cache = require('../utils/cache');
 
+let sliderLinkEnsured = false;
+async function ensureSliderLinkColumn() {
+  if (sliderLinkEnsured) return;
+  try {
+    const [cols] = await db.query("SHOW COLUMNS FROM slider LIKE 'link_url'");
+    if (cols.length === 0) {
+      await db.query('ALTER TABLE slider ADD COLUMN link_url VARCHAR(500) NULL DEFAULT NULL AFTER gambar');
+    }
+    sliderLinkEnsured = true;
+  } catch (err) {
+    console.warn('[WARN] ensureSliderLinkColumn:', err.message);
+  }
+}
+
 exports.getAll = async (req, res) => {
   try {
+    await ensureSliderLinkColumn();
     const cached = cache.get('slider:all');
     if (cached) return res.json(cached);
     const [rows] = await db.query('SELECT * FROM slider ORDER BY urutan ASC, created_at DESC');
@@ -33,6 +48,7 @@ exports.create = async (req, res) => {
   }
   const cleanLink = typeof link_url === 'string' && link_url.trim() ? link_url.trim() : null;
   try {
+    await ensureSliderLinkColumn();
     await db.query('INSERT INTO slider (judul, gambar, link_url, urutan, aktif) VALUES (?, ?, ?, ?, 1)', [
       judul || '',
       gambar,
@@ -60,6 +76,7 @@ exports.toggle = async (req, res) => {
 exports.update = async (req, res) => {
   const { judul, urutan, aktif, gambar_lama, link_url } = req.body;
   try {
+    await ensureSliderLinkColumn();
     const [rows] = await db.query('SELECT * FROM slider WHERE id = ?', [req.params.id]);
     if (rows.length === 0) {
       return res.status(404).json({ message: 'Slider tidak ditemukan' });

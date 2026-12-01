@@ -6,12 +6,11 @@ import {
   FileText,
   Images,
   LayoutDashboard,
-  LogOut,
   MapPin,
   Newspaper,
-  Palette,
   RotateCcw,
   Save,
+  Settings,
   User,
 } from 'lucide-react';
 import api from '../../services/api';
@@ -20,86 +19,321 @@ import { SeasonalIcon } from '../../components/SeasonalIcon';
 import { AdminLayout, AdminPageShell, useAdminToast } from './components/AdminUI';
 import { SCALE, SPRING } from './adminMotion';
 
-const PRESET_TEMAS = [
+const PRESET_CATEGORIES = [
   {
-    nama: 'Sulteng Biru Ungu (Default)',
-    desc: 'Gradasi biru–ungu khas Dinas Pariwisata.',
-    primary: '#1F5BA6',
-    secondary: '#383087',
-    accent: '#5C2180',
-    highlight: '#F59E0B',
-    badge_icon: 'none',
-    seasonal_badge: '',
+    id: 'default',
+    label: 'Bawaan Portal',
+    title: 'Tema Bawaan Portal',
+    presets: [
+      {
+        nama: 'Sulteng Biru Ungu (Default)',
+        desc: 'Gradasi biru–ungu khas Dinas Pariwisata.',
+        primary: '#1F5BA6',
+        secondary: '#383087',
+        accent: '#5C2180',
+        highlight: '#F59E0B',
+        badge_icon: 'none',
+        seasonal_badge: '',
+      },
+      {
+        nama: 'Royal Deep Ocean',
+        desc: 'Biru samudra dalam dan tenang.',
+        primary: '#0369A1',
+        secondary: '#1E40AF',
+        accent: '#312E81',
+        highlight: '#38BDF8',
+        badge_icon: 'none',
+        seasonal_badge: '',
+      },
+    ],
   },
   {
-    nama: 'Ramadhan & Idul Fitri',
-    desc: 'Hijau zamrud dan emas yang hangat.',
-    primary: '#059669',
-    secondary: '#047857',
-    accent: '#064E3B',
-    highlight: '#FBBF24',
-    badge_icon: 'ketupat',
-    seasonal_badge: 'Ramadhan & Idul Fitri',
+    id: 'keagamaan',
+    label: 'Keagamaan',
+    title: '1. Preset Tema Keagamaan',
+    presets: [
+      {
+        nama: 'Ramadhan & Idulfitri',
+        desc: 'Hijau zamrud, emas, putih krem — Hangat, islami, elegan.',
+        primary: '#059669',
+        secondary: '#047857',
+        accent: '#064E3B',
+        highlight: '#FBBF24',
+        badge_icon: 'ketupat',
+        seasonal_badge: 'Ramadhan & Idulfitri',
+      },
+      {
+        nama: 'Iduladha',
+        desc: 'Hijau olive, krem, emas — Tenang dan religius.',
+        primary: '#4D7C0F',
+        secondary: '#3F6212',
+        accent: '#365314',
+        highlight: '#FDE68A',
+        badge_icon: 'ketupat',
+        seasonal_badge: 'Selamat Hari Raya Iduladha',
+      },
+      {
+        nama: 'Natal & Tahun Baru',
+        desc: 'Merah marun, hijau pinus, emas — Meriah dan hangat.',
+        primary: '#7F1D1D',
+        secondary: '#14532D',
+        accent: '#064E3B',
+        highlight: '#FACC15',
+        badge_icon: 'natal',
+        seasonal_badge: 'Natal & Tahun Baru',
+      },
+      {
+        nama: 'Tahun Baru Imlek',
+        desc: 'Merah, emas, kuning — Keberuntungan dan kemakmuran.',
+        primary: '#B91C1C',
+        secondary: '#991B1B',
+        accent: '#7F1D1D',
+        highlight: '#FDE047',
+        badge_icon: 'imlek',
+        seasonal_badge: 'Gong Xi Fa Cai',
+      },
+      {
+        nama: 'Hari Raya Nyepi',
+        desc: 'Ungu tua, emas, putih — Sakral dan menenangkan.',
+        primary: '#4C1D95',
+        secondary: '#5B21B6',
+        accent: '#2E1065',
+        highlight: '#FBBF24',
+        badge_icon: 'none',
+        seasonal_badge: '',
+      },
+      {
+        nama: 'Hari Raya Waisak',
+        desc: 'Oranye saffron, emas, putih — Damai dan spiritual.',
+        primary: '#C2410C',
+        secondary: '#D97706',
+        accent: '#9A3412',
+        highlight: '#FDE047',
+        badge_icon: 'none',
+        seasonal_badge: '',
+      },
+    ],
   },
   {
-    nama: 'HUT Kemerdekaan RI',
-    desc: 'Merah putih semangat kemerdekaan.',
-    primary: '#B91C1C',
-    secondary: '#DC2626',
-    accent: '#991B1B',
-    highlight: '#F59E0B',
-    badge_icon: 'kemerdekaan',
-    seasonal_badge: 'Dirgahayu Republik Indonesia',
+    id: 'nasional',
+    label: 'Nasional',
+    title: '2. Preset Tema Nasional',
+    presets: [
+      {
+        nama: 'HUT Kemerdekaan RI',
+        desc: 'Merah, putih, merah marun — Patriotik dan berani.',
+        primary: '#B91C1C',
+        secondary: '#DC2626',
+        accent: '#7F1D1D',
+        highlight: '#FFFFFF',
+        badge_icon: 'kemerdekaan',
+        seasonal_badge: 'Dirgahayu Republik Indonesia',
+      },
+      {
+        nama: 'Hari Kartini',
+        desc: 'Pink pastel, peach, krem — Anggun dan inspiratif.',
+        primary: '#BE185D',
+        secondary: '#DB2777',
+        accent: '#9D174D',
+        highlight: '#FED7AA',
+        badge_icon: 'none',
+        seasonal_badge: '',
+      },
+      {
+        nama: 'Hari Pendidikan Nasional',
+        desc: 'Biru navy, kuning, putih — Cerdas dan edukatif.',
+        primary: '#1E3A8A',
+        secondary: '#1D4ED8',
+        accent: '#172554',
+        highlight: '#FACC15',
+        badge_icon: 'none',
+        seasonal_badge: '',
+      },
+      {
+        nama: 'Hari Kebangkitan Nasional',
+        desc: 'Merah marun, emas, putih — Semangat dan optimistis.',
+        primary: '#881337',
+        secondary: '#9F1239',
+        accent: '#4C0519',
+        highlight: '#FBBF24',
+        badge_icon: 'kemerdekaan',
+        seasonal_badge: 'Hari Kebangkitan Nasional',
+      },
+      {
+        nama: 'Hari Sumpah Pemuda',
+        desc: 'Merah, putih, biru navy — Persatuan dan semangat muda.',
+        primary: '#B91C1C',
+        secondary: '#1E40AF',
+        accent: '#172554',
+        highlight: '#F8FAFC',
+        badge_icon: 'kemerdekaan',
+        seasonal_badge: 'Hari Sumpah Pemuda',
+      },
+      {
+        nama: 'Hari Pahlawan',
+        desc: 'Hitam, merah marun, emas — Tegas dan berwibawa.',
+        primary: '#111827',
+        secondary: '#7F1D1D',
+        accent: '#450A0A',
+        highlight: '#F59E0B',
+        badge_icon: 'none',
+        seasonal_badge: '',
+      },
+      {
+        nama: 'Hari Kesaktian Pancasila',
+        desc: 'Merah, putih, abu-abu — Nasionalis dan formal.',
+        primary: '#991B1B',
+        secondary: '#475569',
+        accent: '#1E293B',
+        highlight: '#E2E8F0',
+        badge_icon: 'kemerdekaan',
+        seasonal_badge: 'Hari Kesaktian Pancasila',
+      },
+      {
+        nama: 'Hari Batik Nasional',
+        desc: 'Cokelat batik, emas, krem — Tradisional dan elegan.',
+        primary: '#78350F',
+        secondary: '#92400E',
+        accent: '#451A03',
+        highlight: '#FDE68A',
+        badge_icon: 'none',
+        seasonal_badge: '',
+      },
+    ],
   },
   {
-    nama: 'Natal & Tahun Baru',
-    desc: 'Merah, hijau, dan emas perayaan.',
-    primary: '#14532D',
-    secondary: '#991B1B',
-    accent: '#1E3A8A',
-    highlight: '#FACC15',
-    badge_icon: 'natal',
-    seasonal_badge: 'Merry Christmas & Happy New Year',
+    id: 'pariwisata',
+    label: 'Pariwisata Sulteng',
+    title: '3. Preset Tema Pariwisata Sulawesi Tengah',
+    presets: [
+      {
+        nama: 'Bumi Seribu Megalit',
+        desc: 'Ungu, biru, emas — Warisan megalitikum Sulteng.',
+        primary: '#7C3AED',
+        secondary: '#383087',
+        accent: '#1F5BA6',
+        highlight: '#F59E0B',
+        badge_icon: 'megalit',
+        seasonal_badge: 'Bumi Seribu Megalit Sulteng',
+      },
+      {
+        nama: 'Emerald Bahari Togean',
+        desc: 'Tosca, hijau zamrud, biru laut — Kepulauan Togean.',
+        primary: '#0D9488',
+        secondary: '#059669',
+        accent: '#0369A1',
+        highlight: '#FBBF24',
+        badge_icon: 'none',
+        seasonal_badge: '',
+      },
+      {
+        nama: 'Pesona Danau Poso',
+        desc: 'Biru danau, hijau alam, putih — Danau Poso.',
+        primary: '#0284C7',
+        secondary: '#0EA5E9',
+        accent: '#15803D',
+        highlight: '#F8FAFC',
+        badge_icon: 'none',
+        seasonal_badge: '',
+      },
+      {
+        nama: 'Senja Teluk Palu',
+        desc: 'Jingga, coral, biru navy — Panorama Teluk Palu.',
+        primary: '#EA580C',
+        secondary: '#E11D48',
+        accent: '#1E293B',
+        highlight: '#FDBA74',
+        badge_icon: 'none',
+        seasonal_badge: '',
+      },
+      {
+        nama: 'Lore Lindu Heritage',
+        desc: 'Cokelat tanah, krem batu, hijau hutan — Situs megalitikum & alam Lore Lindu.',
+        primary: '#78350F',
+        secondary: '#57534E',
+        accent: '#166534',
+        highlight: '#FEF3C7',
+        badge_icon: 'megalit',
+        seasonal_badge: 'Lore Lindu Heritage',
+      },
+      {
+        nama: 'Emerald Banggai Islands',
+        desc: 'Tosca, biru samudra, hijau — Kepulauan Banggai.',
+        primary: '#0F766E',
+        secondary: '#0369A1',
+        accent: '#047857',
+        highlight: '#5EEAD4',
+        badge_icon: 'none',
+        seasonal_badge: '',
+      },
+      {
+        nama: 'Tropical Paradise Sulteng',
+        desc: 'Hijau tropis, kuning matahari, biru — Wisata alam & pantai Sulteng.',
+        primary: '#16A34A',
+        secondary: '#0D9488',
+        accent: '#0284C7',
+        highlight: '#FACC15',
+        badge_icon: 'none',
+        seasonal_badge: '',
+      },
+    ],
   },
   {
-    nama: 'Tahun Baru Imlek',
-    desc: 'Merah dan emas penuh keberuntungan.',
-    primary: '#991B1B',
-    secondary: '#B91C1C',
-    accent: '#7F1D1D',
-    highlight: '#FDE047',
-    badge_icon: 'imlek',
-    seasonal_badge: 'Gong Xi Fa Cai',
-  },
-  {
-    nama: 'Festival Budaya Bumi Megalit',
-    desc: 'Ungu dan biru megalit Sulawesi Tengah.',
-    primary: '#7C3AED',
-    secondary: '#383087',
-    accent: '#1F5BA6',
-    highlight: '#F59E0B',
-    badge_icon: 'megalit',
-    seasonal_badge: 'Bumi Seribu Megalit Sulteng',
-  },
-  {
-    nama: 'Royal Deep Ocean',
-    desc: 'Biru samudra dalam dan tenang.',
-    primary: '#0369A1',
-    secondary: '#1E40AF',
-    accent: '#312E81',
-    highlight: '#38BDF8',
-    badge_icon: 'none',
-    seasonal_badge: '',
-  },
-  {
-    nama: 'Emerald Bahari Togean',
-    desc: 'Tosca laut dan biru Kepulauan Togean.',
-    primary: '#047857',
-    secondary: '#0F766E',
-    accent: '#1E3A8A',
-    highlight: '#FBBF24',
-    badge_icon: 'none',
-    seasonal_badge: '',
+    id: 'musiman',
+    label: 'Musiman & Perayaan',
+    title: '4. Preset Tema Musiman dan Perayaan',
+    presets: [
+      {
+        nama: 'Spring Blossom',
+        desc: 'Pink pastel, lavender, putih — Segar dan ceria.',
+        primary: '#EC4899',
+        secondary: '#A855F7',
+        accent: '#7E22CE',
+        highlight: '#FBCFE8',
+        badge_icon: 'none',
+        seasonal_badge: '',
+      },
+      {
+        nama: 'Summer Holiday',
+        desc: 'Biru laut, kuning cerah, putih — Cerah dan energik.',
+        primary: '#0284C7',
+        secondary: '#0EA5E9',
+        accent: '#0369A1',
+        highlight: '#FDE047',
+        badge_icon: 'none',
+        seasonal_badge: '',
+      },
+      {
+        nama: 'Autumn Warmth',
+        desc: 'Oranye, cokelat, krem — Hangat dan natural.',
+        primary: '#C2410C',
+        secondary: '#9A3412',
+        accent: '#78350F',
+        highlight: '#FEF3C7',
+        badge_icon: 'none',
+        seasonal_badge: '',
+      },
+      {
+        nama: 'Midnight Celebration',
+        desc: 'Navy, ungu, emas — Mewah dan modern.',
+        primary: '#0F172A',
+        secondary: '#312E81',
+        accent: '#581C87',
+        highlight: '#FBBF24',
+        badge_icon: 'none',
+        seasonal_badge: '',
+      },
+      {
+        nama: 'Festival Budaya',
+        desc: 'Magenta, emas, ungu — Meriah dan artistik.',
+        primary: '#BE185D',
+        secondary: '#9333EA',
+        accent: '#581C87',
+        highlight: '#FACC15',
+        badge_icon: 'megalit',
+        seasonal_badge: 'Festival Budaya Sulteng',
+      },
+    ],
   },
 ];
 
@@ -119,6 +353,7 @@ const AdminTemaContent = () => {
   });
   const [saving, setSaving] = useState(false);
   const [previewTarget, setPreviewTarget] = useState('user');
+  const [activeCategory, setActiveCategory] = useState('all');
 
   useEffect(() => {
     if (theme) {
@@ -225,65 +460,89 @@ const AdminTemaContent = () => {
           </div>
         </div>
 
-        <h2 className="admin-section-title" style={{ marginTop: 18 }}>
-          Preset Tema
-        </h2>
-        <div className="admin-tema-grid">
-          {PRESET_TEMAS.map((preset) => {
-            const active =
-              form.primary_color.toLowerCase() === preset.primary.toLowerCase() &&
-              form.accent_color.toLowerCase() === preset.accent.toLowerCase();
-            return (
-              <motion.button
-                key={preset.nama}
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', marginTop: 18 }}>
+          <h2 className="admin-section-title" style={{ margin: 0 }}>
+            Preset Tema
+          </h2>
+          <div className="admin-tabs glass" style={{ margin: 0, flexWrap: 'wrap' }} role="tablist" aria-label="Kategori preset tema">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeCategory === 'all'}
+              onClick={() => setActiveCategory('all')}
+              className={`admin-tab ${activeCategory === 'all' ? 'active' : ''}`}
+            >
+              Semua ({PRESET_CATEGORIES.reduce((sum, c) => sum + c.presets.length, 0)})
+            </button>
+            {PRESET_CATEGORIES.map((cat) => (
+              <button
+                key={cat.id}
                 type="button"
-                onClick={() => applyPreset(preset)}
-                className={`admin-tema-card ${active ? 'active' : ''}`}
-                whileTap={reduce ? undefined : { scale: SCALE.choice }}
-                transition={SPRING.press}
+                role="tab"
+                aria-selected={activeCategory === cat.id}
+                onClick={() => setActiveCategory(cat.id)}
+                className={`admin-tab ${activeCategory === cat.id ? 'active' : ''}`}
               >
-                <div
-                  className="admin-tema-preview"
-                  style={{
-                    background: `linear-gradient(135deg, ${preset.primary}, ${preset.secondary} 55%, ${preset.accent})`,
-                  }}
-                >
-                  {preset.badge_icon && preset.badge_icon !== 'none' ? (
-                    <span
+                {cat.label} ({cat.presets.length})
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {(activeCategory === 'all'
+          ? PRESET_CATEGORIES
+          : PRESET_CATEGORIES.filter((cat) => cat.id === activeCategory)
+        ).map((cat) => (
+          <div key={cat.id} style={{ marginTop: 18 }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 }}>
+              <h3 style={{ fontSize: 13, fontWeight: 700, color: '#334155', margin: 0 }}>
+                {cat.title}
+              </h3>
+              <span style={{ fontSize: 11, fontWeight: 600, color: '#64748b' }}>
+                {cat.presets.length} preset
+              </span>
+            </div>
+            <div className="admin-tema-grid">
+              {cat.presets.map((preset) => {
+                const active =
+                  form.nama_tema === preset.nama ||
+                  (form.primary_color.toLowerCase() === preset.primary.toLowerCase() &&
+                    form.secondary_color.toLowerCase() === preset.secondary.toLowerCase() &&
+                    form.accent_color.toLowerCase() === preset.accent.toLowerCase());
+                return (
+                  <motion.button
+                    key={preset.nama}
+                    type="button"
+                    onClick={() => applyPreset(preset)}
+                    className={`admin-tema-card ${active ? 'active' : ''}`}
+                    whileTap={reduce ? undefined : { scale: SCALE.choice }}
+                    transition={SPRING.press}
+                  >
+                    <div
+                      className="admin-tema-preview"
                       style={{
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        gap: 4,
-                        padding: '2px 7px',
-                        borderRadius: 999,
-                        background: 'rgba(255,255,255,0.22)',
-                        color: '#fff',
-                        fontSize: 10,
-                        fontWeight: 700,
+                        background: `linear-gradient(135deg, ${preset.primary}, ${preset.secondary} 55%, ${preset.accent})`,
                       }}
                     >
-                      <SeasonalIcon type={preset.badge_icon} className="w-3 h-3" />
-                      <span>{preset.seasonal_badge}</span>
-                    </span>
-                  ) : (
-                    <span />
-                  )}
-                  <span
-                    style={{
-                      width: 14,
-                      height: 14,
-                      borderRadius: '50%',
-                      background: preset.highlight,
-                      border: '1.5px solid rgba(255,255,255,0.7)',
-                    }}
-                  />
-                </div>
-                <div className="admin-tema-name">{preset.nama}</div>
-                <div className="admin-tema-desc">{preset.desc}</div>
-              </motion.button>
-            );
-          })}
-        </div>
+                      <span />
+                      <span
+                        style={{
+                          width: 14,
+                          height: 14,
+                          borderRadius: '50%',
+                          background: preset.highlight,
+                          border: '1.5px solid rgba(255,255,255,0.7)',
+                        }}
+                      />
+                    </div>
+                    <div className="admin-tema-name">{preset.nama}</div>
+                    <div className="admin-tema-desc">{preset.desc}</div>
+                  </motion.button>
+                );
+              })}
+            </div>
+          </div>
+        ))}
 
         <h2 className="admin-section-title" style={{ marginTop: 22 }}>
           Warna Kustom
@@ -424,29 +683,6 @@ const AdminTemaContent = () => {
         <div className="pv-wrap" style={previewVars} aria-hidden="true">
           {previewTarget === 'user' ? (
             <div className="pv-pub-shell">
-              {/* Topbar Publik */}
-              <div
-                className="pv-pub-topbar"
-                style={{
-                  background: `linear-gradient(to right, ${form.primary_color}, ${form.secondary_color}, ${form.accent_color})`,
-                }}
-              >
-                <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                  {form.badge_icon && form.badge_icon !== 'none' ? (
-                    <span className="pv-pub-badge">
-                      <SeasonalIcon type={form.badge_icon} className="w-3 h-3" />
-                      <span>{form.seasonal_badge || 'Edisi Khusus'}</span>
-                    </span>
-                  ) : (
-                    <span className="pv-pub-badge" style={{ background: 'rgba(16,185,129,0.2)', borderColor: 'rgba(16,185,129,0.4)', color: '#6ee7b7' }}>
-                      ● Portal Resmi
-                    </span>
-                  )}
-                  <span style={{ opacity: 0.85 }}>Pemerintah Provinsi Sulawesi Tengah</span>
-                </div>
-                <span style={{ opacity: 0.85 }}>dispar@sultengprov.go.id</span>
-              </div>
-
               {/* Navbar Publik */}
               <div
                 className="pv-pub-navbar"
@@ -611,7 +847,11 @@ const AdminTemaContent = () => {
               <div className="pv-topbar">
                 <div className="pv-chip">
                   <div className="pv-chip-logo">
-                    <MapPin style={{ width: 11, height: 11 }} />
+                    <img
+                      src="/dinas-pariwisata-logo-clean.png?v=clean"
+                      alt="Logo Sulawesi Tengah"
+                      style={{ width: 14, height: 14, objectFit: 'contain' }}
+                    />
                   </div>
                   <div>
                     <div className="pv-chip-title">Admin Panel</div>
@@ -626,8 +866,7 @@ const AdminTemaContent = () => {
                   <span className="pv-mini-item"><MapPin style={{ width: 9, height: 9 }} />Desa</span>
                   <span className="pv-mini-item"><FileText style={{ width: 9, height: 9 }} />PPID</span>
                   <span className="pv-mini-item"><Building2 style={{ width: 9, height: 9 }} />Profil</span>
-                  <span className="pv-mini-item active"><Palette style={{ width: 9, height: 9 }} />Warna Tema</span>
-                  <span className="pv-mini-item logout"><LogOut style={{ width: 9, height: 9 }} />Logout</span>
+                  <span className="pv-mini-item active"><Settings style={{ width: 9, height: 9 }} />Pengaturan</span>
                 </div>
                 <div className="pv-chip">
                   <div className="pv-avatar">

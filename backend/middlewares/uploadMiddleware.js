@@ -24,7 +24,11 @@ const fileFilter = (req, file, cb) => {
   const ext = allowedExt.test(path.extname(file.originalname).toLowerCase());
   const mime = allowedMime.test(file.mimetype);
   if (ext && mime) cb(null, true);
-  else cb(new Error('Format file tidak didukung (gunakan JPG, PNG, GIF, WEBP, PDF, DOC, atau DOCX)'));
+  else {
+    const err = new Error('Format file tidak didukung (gunakan JPG, PNG, GIF, WEBP, PDF, DOC, atau DOCX)');
+    err.status = 400;
+    cb(err);
+  }
 };
 
 const upload = multer({ storage, fileFilter, limits: { fileSize: 5 * 1024 * 1024 } });

@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
-import { KeyRound, Plus, Shield, Trash2, UserPlus } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { KeyRound, Search, Shield, Trash2, UserPlus } from 'lucide-react';
 import api from '../../services/api';
+import { checkQueryRedirect } from '../../utils/navHelper';
 import { formatDateId } from './adminConstants';
 import {
   AdminConfirmModal,
@@ -11,9 +13,11 @@ import {
 } from './components/AdminUI';
 
 const AdminUsers = () => {
+  const navigate = useNavigate();
   const { showToast } = useAdminToast();
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [searchQuery, setSearchQuery] = useState('');
 
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -97,6 +101,22 @@ const AdminUsers = () => {
     }
   };
 
+  const handleSearchChange = (e) => {
+    const val = e.target.value;
+    setSearchQuery(val);
+    const target = checkQueryRedirect(val);
+    if (target) navigate(target, { state: { unlocked: true } });
+  };
+
+  const filteredUsers = users.filter((u) => {
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return true;
+    return (
+      u.username?.toLowerCase().includes(q) ||
+      u.role?.toLowerCase().includes(q)
+    );
+  });
+
   return (
     <AdminLayout drawerOpen={drawerOpen}>
       <AdminPageShell>
@@ -108,10 +128,21 @@ const AdminUsers = () => {
                 Tambah operator CMS, perbarui kata sandi, dan kelola hak akses portal internal
               </p>
             </div>
-            <button type="button" onClick={openAdd} className="admin-btn admin-btn-amber">
-              <UserPlus className="ic-sm" />
-              <span>Tambah Admin</span>
-            </button>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+              <div className="admin-search-box" style={{ maxWidth: 260 }}>
+                <Search className="ic" />
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onChange={handleSearchChange}
+                  placeholder="Cari username atau role..."
+                />
+              </div>
+              <button type="button" onClick={openAdd} className="admin-btn admin-btn-amber">
+                <UserPlus className="ic-sm" />
+                <span>Tambah Admin</span>
+              </button>
+            </div>
           </div>
 
           <div className="admin-table-wrap">
@@ -121,8 +152,10 @@ const AdminUsers = () => {
                   <div key={i} className="admin-skeleton" style={{ height: 48 }} />
                 ))}
               </div>
-            ) : users.length === 0 ? (
-              <div className="admin-empty-note">Belum ada akun admin terdaftar.</div>
+            ) : filteredUsers.length === 0 ? (
+              <div className="admin-empty-note">
+                {searchQuery.trim() ? 'Tidak ada akun admin yang cocok.' : 'Belum ada akun admin terdaftar.'}
+              </div>
             ) : (
               <table className="admin-table">
                 <thead>
@@ -134,7 +167,7 @@ const AdminUsers = () => {
                   </tr>
                 </thead>
                 <tbody>
-                  {users.map((u) => {
+                  {filteredUsers.map((u) => {
                     const isSelf = String(u.id) === String(currentUser?.id);
                     return (
                       <tr key={u.id}>

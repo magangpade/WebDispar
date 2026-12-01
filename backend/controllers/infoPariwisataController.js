@@ -7,13 +7,27 @@ exports.getDTW = async (req, res) => {
     const { kabupaten } = req.query;
     let query = 'SELECT * FROM dtw';
     let params = [];
-    if (kabupaten) {
-      query += ' WHERE kabupaten = ?';
+    if (kabupaten && kabupaten !== 'Semua' && kabupaten !== 'All') {
+      query += ' WHERE LOWER(kabupaten) = LOWER(?)';
       params.push(kabupaten);
     }
     query += ' ORDER BY created_at DESC';
     const [rows] = await db.query(query, params);
     res.json(rows);
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+};
+
+exports.getDTWById = async (req, res) => {
+  try {
+    const { id } = req.params;
+    await db.query('UPDATE dtw SET dilihat = COALESCE(dilihat, 0) + 1 WHERE id = ?', [id]);
+    const [rows] = await db.query('SELECT * FROM dtw WHERE id = ?', [id]);
+    if (rows.length === 0) {
+      return res.status(404).json({ message: 'Destinasi wisata tidak ditemukan' });
+    }
+    res.json(rows[0]);
   } catch (err) {
     res.status(500).json({ message: err.message });
   }
@@ -31,10 +45,19 @@ exports.createDTW = async (req, res) => {
 };
 
 exports.updateDTW = async (req, res) => {
-  const { kabupaten, judul, deskripsi } = req.body;
-  const gambar = req.file ? req.file.filename : req.body.gambar_lama;
+  const { kabupaten, judul, deskripsi, gambar_lama } = req.body;
   try {
-    await db.query('UPDATE dtw SET kabupaten=?, judul=?, deskripsi=?, gambar=? WHERE id=?', [kabupaten, judul, deskripsi, gambar, req.params.id]);
+    const [rows] = await db.query('SELECT * FROM dtw WHERE id = ?', [req.params.id]);
+    if (rows.length === 0) return res.status(404).json({ message: 'DTW tidak ditemukan' });
+    const current = rows[0];
+    const gambar = req.file ? req.file.filename : (gambar_lama !== undefined ? (gambar_lama || null) : current.gambar);
+    await db.query('UPDATE dtw SET kabupaten=?, judul=?, deskripsi=?, gambar=? WHERE id=?', [
+      kabupaten ?? current.kabupaten,
+      judul ?? current.judul,
+      deskripsi ?? current.deskripsi,
+      gambar,
+      req.params.id,
+    ]);
     res.json({ message: 'DTW berhasil diupdate' });
   } catch (err) {
     res.status(500).json({ message: err.message });
@@ -56,13 +79,27 @@ exports.getDesaWisata = async (req, res) => {
     const { kabupaten } = req.query;
     let query = 'SELECT * FROM desa_wisata';
     let params = [];
-    if (kabupaten) {
-      query += ' WHERE kabupaten = ?';
+    if (kabupaten && kabupaten !== 'Semua' && kabupaten !== 'All') {
+      query += ' WHERE LOWER(kabupaten) = LOWER(?)';
       params.push(kabupaten);
     }
     query += ' ORDER BY created_at DESC';
     const [rows] = await db.query(query, params);
     res.json(rows);
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+};
+
+exports.getDesaWisataById = async (req, res) => {
+  try {
+    const { id } = req.params;
+    await db.query('UPDATE desa_wisata SET dilihat = COALESCE(dilihat, 0) + 1 WHERE id = ?', [id]);
+    const [rows] = await db.query('SELECT * FROM desa_wisata WHERE id = ?', [id]);
+    if (rows.length === 0) {
+      return res.status(404).json({ message: 'Desa wisata tidak ditemukan' });
+    }
+    res.json(rows[0]);
   } catch (err) {
     res.status(500).json({ message: err.message });
   }
@@ -80,10 +117,19 @@ exports.createDesaWisata = async (req, res) => {
 };
 
 exports.updateDesaWisata = async (req, res) => {
-  const { kabupaten, nama, deskripsi } = req.body;
-  const gambar = req.file ? req.file.filename : req.body.gambar_lama;
+  const { kabupaten, nama, deskripsi, gambar_lama } = req.body;
   try {
-    await db.query('UPDATE desa_wisata SET kabupaten=?, nama=?, deskripsi=?, gambar=? WHERE id=?', [kabupaten, nama, deskripsi, gambar, req.params.id]);
+    const [rows] = await db.query('SELECT * FROM desa_wisata WHERE id = ?', [req.params.id]);
+    if (rows.length === 0) return res.status(404).json({ message: 'Desa Wisata tidak ditemukan' });
+    const current = rows[0];
+    const gambar = req.file ? req.file.filename : (gambar_lama !== undefined ? (gambar_lama || null) : current.gambar);
+    await db.query('UPDATE desa_wisata SET kabupaten=?, nama=?, deskripsi=?, gambar=? WHERE id=?', [
+      kabupaten ?? current.kabupaten,
+      nama ?? current.nama,
+      deskripsi ?? current.deskripsi,
+      gambar,
+      req.params.id,
+    ]);
     res.json({ message: 'Desa Wisata berhasil diupdate' });
   } catch (err) {
     res.status(500).json({ message: err.message });
@@ -163,29 +209,6 @@ exports.createKalenderEvent = async (req, res) => {
   try {
     await db.query('INSERT INTO kalender_event (judul, tanggal, lokasi, deskripsi, gambar) VALUES (?, ?, ?, ?, ?)', [judul, tanggal, lokasi, deskripsi, gambar]);
     res.status(201).json({ message: 'Event berhasil dibuat' });
-  } catch (err) {
-    res.status(500).json({ message: err.message });
-  }
-};
-
-exports.updateKalenderEvent = async (req, res) => {
-  const { judul, tanggal, lokasi, deskripsi, gambar_lama } = req.body;
-  try {
-    const [rows] = await db.query('SELECT * FROM kalender_event WHERE id = ?', [req.params.id]);
-    if (rows.length === 0) return res.status(404).json({ message: 'Event tidak ditemukan' });
-    const current = rows[0];
-    const gambar = req.file ? req.file.filename : (gambar_lama || current.gambar);
-    await db.query('UPDATE kalender_event SET judul=?, tanggal=?, lokasi=?, deskripsi=?, gambar=? WHERE id=?', [judul ?? current.judul, tanggal ?? current.tanggal, lokasi ?? current.lokasi, deskripsi ?? current.deskripsi, gambar, req.params.id]);
-    res.json({ message: 'Event berhasil diupdate' });
-  } catch (err) {
-    res.status(500).json({ message: err.message });
-  }
-};
-
-exports.deleteKalenderEvent = async (req, res) => {
-  try {
-    await db.query('DELETE FROM kalender_event WHERE id = ?', [req.params.id]);
-    res.json({ message: 'Event berhasil dihapus' });
   } catch (err) {
     res.status(500).json({ message: err.message });
   }
