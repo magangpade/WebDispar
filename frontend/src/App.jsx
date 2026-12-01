@@ -70,6 +70,7 @@ const AdminAnalitikPrediksi = lazy(() => import('./pages/Admin/AnalitikPrediksi'
 const AdminToastProvider = lazy(() =>
   import('./pages/Admin/components/AdminUI').then((m) => ({ default: m.AdminToastProvider }))
 );
+const CreditsPage = lazy(() => import('./pages/Credits'));
 
 import api from './services/api';
 import { useLanguage } from './context/LanguageContext';
@@ -175,6 +176,16 @@ function App() {
       api.post('/statistik/track').catch(() => {});
     }
   }, [location.pathname, isAdmin]);
+
+  if (location.pathname === '/x' && location.state?.unlocked === true) {
+    return (
+      <AppErrorBoundary>
+        <Suspense fallback={<div className="min-h-screen bg-slate-950" />}>
+          <CreditsPage />
+        </Suspense>
+      </AppErrorBoundary>
+    );
+  }
 
   if (isAdmin) {
     return (

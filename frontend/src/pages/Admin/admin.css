@@ -26,7 +26,7 @@ body.admin-active {
   font-family: 'Inter', system-ui, sans-serif;
   color: var(--ink);
   min-height: 100vh;
-  overflow-x: clip;
+  overflow-x: hidden;
   background:
     radial-gradient(900px 480px at 12% -6%, color-mix(in srgb, var(--blue) 12%, transparent), transparent 60%),
     radial-gradient(820px 460px at 88% 0%, color-mix(in srgb, var(--purple) 10%, transparent), transparent 60%),
@@ -1272,7 +1272,7 @@ body.drawer-open .admin-app {
   height: 250px;
   margin-top: 18px;
   padding: 0 6px;
-  overflow-x: clip;
+  overflow-x: hidden;
   border-bottom: 2px solid var(--divider);
   background-image: linear-gradient(to top, var(--divider) 1px, transparent 1px);
   background-size: 100% 25%;
