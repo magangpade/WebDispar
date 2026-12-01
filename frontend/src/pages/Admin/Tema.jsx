@@ -464,7 +464,7 @@ const AdminTemaContent = () => {
           <h2 className="admin-section-title" style={{ margin: 0 }}>
             Preset Tema
           </h2>
-          <div className="admin-tabs glass" style={{ margin: 0, flexWrap: 'wrap' }} role="tablist" aria-label="Kategori preset tema">
+          <div className="admin-tabs glass" style={{ margin: 0 }} role="tablist" aria-label="Kategori preset tema">
             <button
               type="button"
               role="tab"

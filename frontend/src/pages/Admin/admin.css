@@ -1845,10 +1845,16 @@ body.drawer-open .admin-app {
   padding: 5px;
   border-radius: 999px;
   margin: 18px 0 18px;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  max-width: 100%;
+  scrollbar-width: none;
 }
+.admin-tabs::-webkit-scrollbar { display: none; }
 
 .admin-tab {
+  white-space: nowrap;
+  flex-shrink: 0;
   border: none;
   background: transparent;
   color: var(--ink-soft);
