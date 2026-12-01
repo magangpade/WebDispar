@@ -53,8 +53,8 @@ const Footer = () => {
       style={{ background: 'var(--theme-gradient-vertical, linear-gradient(to bottom, #5C2180, #143D8F))' }}
     >
       <div className="max-w-7xl mx-auto flex flex-col gap-10">
-        {/* 4 Kolom Utama */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 pb-10 border-b border-white/10">
+        {/* 5 Kolom Utama */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-8 pb-10 border-b border-white/10">
           {/* Kolom 1: Quick Links */}
           <div className="flex flex-col gap-3">
             <h3 className="font-bold text-[#FBBF24] text-sm flex items-center gap-2">
