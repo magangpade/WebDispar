@@ -1,3 +1,4 @@
+import useContentEffect from '../../../hooks/useContentEffect';
 import { useEffect, useState, useMemo } from 'react';
 import { Helmet } from 'react-helmet-async';
 import {
@@ -106,11 +107,11 @@ const Regulasi = () => {
   const [pageSize, setPageSize] = useState(10); // default persis web asli: 10 per halaman
   const [currentPage, setCurrentPage] = useState(1);
 
-  useEffect(() => {
+  useContentEffect(() => {
     api
       .get('/ppid/regulasi')
       .then((res) => {
-        if (res.data?.length) {
+        if (Array.isArray(res.data)) {
           setData(res.data);
         }
       })

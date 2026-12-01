@@ -1,4 +1,5 @@
-import React, { useEffect, useState } from 'react';
+import useContentEffect from '../../hooks/useContentEffect';
+import React, { useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { Link } from 'react-router-dom';
 import { ShieldAlert, Download, Lock, Eye } from 'lucide-react';
@@ -29,7 +30,7 @@ const InformasiDikecualikan = () => {
   const [docs, setDocs] = useState(FALLBACK_DOCS);
   const [loaded, setLoaded] = useState(false);
 
-  useEffect(() => {
+  useContentEffect(() => {
     api
       .get('/profil/ppid_dikecualikan')
       .then((res) => {
