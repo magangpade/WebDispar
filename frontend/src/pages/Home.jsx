@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import useContentEffect from '../hooks/useContentEffect';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import {
@@ -336,8 +337,7 @@ const StatisticsAndVideosSection = ({ stats, videos = [], strings, isEn }) => {
     },
   ];
 
-  const videoCards = videos.length > 0
-    ? videos.slice(0, 4).map((v, i) => {
+  const videoCards = videos.slice(0, 4).map((v, i) => {
         const cleanText = String(v.konten || '').replace(/<[^>]+>/g, '').trim();
         const urlFromKonten = cleanText.match(/https?:\/\/\S+/)?.[0] || '';
         const videoUrl = (v.file_pdf && /^https?:\/\//i.test(v.file_pdf) ? v.file_pdf : urlFromKonten) || defaultVideos[i % 2].url;
@@ -358,8 +358,7 @@ const StatisticsAndVideosSection = ({ stats, videos = [], strings, isEn }) => {
           footerLabel: i % 2 === 0 ? (strings?.regionalProfile || 'Profil Daerah') : (strings?.exploreVillage || 'Jelajah Desa'),
           footerColor: i % 2 === 0 ? 'text-[#D97706]' : 'text-[#059669]',
         };
-      })
-    : defaultVideos;
+      });
 
   return (
     <section data-tour="home-stats-video" className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch w-full">
@@ -533,7 +532,7 @@ const Home = () => {
   const [videos, setVideos] = useState([]);
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
+  useContentEffect(() => {
     Promise.all([
       api.get('/berita?limit=6').catch(() => ({ data: { data: [] } })),
       api.get('/statistik/wisatawan').catch(() => ({ data: null })),

@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import useContentEffect from '../../hooks/useContentEffect';
+import { useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { Palette, Download, Sparkles } from 'lucide-react';
 import { motion } from 'framer-motion';
@@ -16,7 +17,7 @@ const EkonomiKreatif = () => {
   const [data, setData] = useState([]);
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
+  useContentEffect(() => {
     api.get('/info-pariwisata/ekonomi-kreatif')
       .then((res) => setData(res.data || []))
       .catch(() => {})

@@ -1,3 +1,4 @@
+import useContentEffect from '../../../hooks/useContentEffect';
 import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
@@ -229,7 +230,7 @@ const DayaTarikWisata = () => {
     }
   }, [paramKabupaten]);
 
-  useEffect(() => {
+  useContentEffect(() => {
     setLoading(true);
     setPage(1);
     api.get(`/info-pariwisata/dtw?kabupaten=${encodeURIComponent(selected)}`)

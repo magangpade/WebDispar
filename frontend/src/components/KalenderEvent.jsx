@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import useContentEffect from '../hooks/useContentEffect';
+import { useState } from 'react';
 import { Calendar, MapPin, Clock } from 'lucide-react';
 import { motion } from 'framer-motion';
 import api from '../services/api';
@@ -8,7 +9,7 @@ const KalenderEvent = ({ limit = 6, showTitle = true }) => {
   const [events, setEvents] = useState([]);
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
+  useContentEffect(() => {
     api.get('/info-pariwisata/kalender-event')
       .then((res) => setEvents((res.data || []).slice(0, limit)))
       .catch(() => {})
