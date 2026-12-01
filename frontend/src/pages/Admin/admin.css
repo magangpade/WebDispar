@@ -3136,10 +3136,15 @@ body.drawer-open .admin-app {
   min-width: 0;
 }
 
+.admin-theme-editor-col {
+  max-height: calc(100vh - 210px);
+  overflow-y: auto;
+  padding-right: 6px;
+  scrollbar-width: thin;
+}
+
 .admin-theme-preview-col {
-  position: sticky;
-  top: 86px;
-  max-height: calc(100vh - 106px);
+  max-height: calc(100vh - 210px);
   overflow-y: auto;
   padding-right: 4px;
   scrollbar-width: thin;
@@ -3150,8 +3155,8 @@ body.drawer-open .admin-app {
     grid-template-columns: 1fr;
     gap: 22px;
   }
+  .admin-theme-editor-col,
   .admin-theme-preview-col {
-    position: static;
     max-height: none;
     overflow-y: visible;
     padding-right: 0;
