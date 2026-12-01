@@ -35,6 +35,10 @@ const RELATED_SITES = [
     label: 'Berani Kamaimo',
     href: 'https://beranikamaimo.sultengprov.go.id/',
   },
+  {
+    label: 'Cekidot',
+    href: 'https://cekidot.dispar.my.id/',
+  },
 ];
 
 const Footer = () => {
