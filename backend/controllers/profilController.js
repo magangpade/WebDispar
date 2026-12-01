@@ -86,10 +86,20 @@ exports.deleteProfil = async (req, res) => {
 };
 
 exports.updatePejabat = async (req, res) => {
-  const { nama, nip, jabatan, urutan } = req.body;
-  const foto = req.file ? req.file.filename : req.body.foto_lama;
+  const { nama, nip, jabatan, urutan, foto_lama } = req.body;
   try {
-    await db.query('UPDATE pejabat SET nama=?, nip=?, jabatan=?, foto=?, urutan=? WHERE id=?', [nama, nip, jabatan, foto, urutan || 0, req.params.id]);
+    const [rows] = await db.query('SELECT * FROM pejabat WHERE id = ?', [req.params.id]);
+    if (rows.length === 0) return res.status(404).json({ message: 'Pejabat tidak ditemukan' });
+    const current = rows[0];
+    const foto = req.file ? req.file.filename : (foto_lama !== undefined ? (foto_lama || null) : current.foto);
+    await db.query('UPDATE pejabat SET nama=?, nip=?, jabatan=?, foto=?, urutan=? WHERE id=?', [
+      nama ?? current.nama,
+      nip ?? current.nip,
+      jabatan ?? current.jabatan,
+      foto,
+      urutan !== undefined ? (Number(urutan) || 0) : current.urutan,
+      req.params.id,
+    ]);
     cache.delByPrefix('profil:');
     res.json({ message: 'Pejabat berhasil diupdate' });
   } catch (err) {

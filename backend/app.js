@@ -117,9 +117,19 @@ app.use('/api/slider', require('./routes/sliderRoutes'));
 app.use('/api/tema', require('./routes/temaRoutes'));
 app.use('/api/ai', require('./routes/aiAnalyticsRoutes'));
 
-// Error handler
+// Error handler (tangani error upload Multer / validasi 4xx agar pesan jelas ke admin)
 app.use((err, req, res, next) => {
-  console.error(err.stack);
+  if (err && err.name === 'MulterError') {
+    const msg =
+      err.code === 'LIMIT_FILE_SIZE'
+        ? 'Ukuran file melebihi batas maksimal 5MB'
+        : `Gagal mengunggah file: ${err.message}`;
+    return res.status(400).json({ message: msg });
+  }
+  if (err && err.status && err.status >= 400 && err.status < 500) {
+    return res.status(err.status).json({ message: err.message });
+  }
+  console.error(err.stack || err);
   res.status(500).json({ message: 'Terjadi kesalahan server' });
 });
 
