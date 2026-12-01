@@ -1,14 +1,15 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import PageHeader from '../../components/PageHeader';
 import { Landmark, Calendar } from 'lucide-react';
 import api from '../../services/api';
 import { sanitizeHtml } from '../../utils/sanitize';
+import useContentEffect from '../../hooks/useContentEffect';
 
 const Sejarah = () => {
   const [data, setData] = useState(null);
 
-  useEffect(() => {
+  useContentEffect(() => {
     api.get('/profil/sejarah').then((res) => setData(res.data[0])).catch(() => {});
   }, []);
 

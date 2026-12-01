@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import useContentEffect from '../../hooks/useContentEffect';
+import { useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { BookOpen, Download, Eye } from 'lucide-react';
 import { motion } from 'framer-motion';
@@ -49,11 +50,11 @@ const toDrivePreviewUrl = (url = '') => {
 const Majalah = () => {
   const [majalah, setMajalah] = useState(OFFICIAL_MAJALAH);
 
-  useEffect(() => {
+  useContentEffect(() => {
     api.get('/profil/majalah')
       .then((res) => {
         const rows = Array.isArray(res.data) ? res.data : [];
-        if (rows.length > 0) {
+        if (Array.isArray(res.data)) {
           const mapped = rows.map((r) => {
             const isGambarPdf = /\.pdf(\?.*)?$/i.test(r.gambar || '');
             const pdfHref = resolveMedia(r.file_pdf) || (isGambarPdf ? resolveMedia(r.gambar) : '') || '#';

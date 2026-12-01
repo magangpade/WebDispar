@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import useContentEffect from '../../../hooks/useContentEffect';
+import { useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { BarChart, Bar, XAxis, YAxis, Tooltip, Legend, ResponsiveContainer, CartesianGrid, PieChart, Pie, Cell } from 'recharts';
 import { TrendingUp, Users, Download, Award, Calendar, MapPin, CheckCircle2, FileText } from 'lucide-react';
@@ -71,15 +72,13 @@ const StatistikKunjungan = () => {
   const [loading, setLoading] = useState(true);
   const [viewMode, setViewMode] = useState('both'); // 'both' | 'domestik' | 'mancanegara'
 
-  useEffect(() => {
+  useContentEffect(() => {
     // Ambil daftar tahun resmi & dokumen PDF laporan yang tersedia di database
     api.get('/info-pariwisata/statistik-kunjungan/tahun')
       .then((res) => {
-        if (Array.isArray(res.data) && res.data.length > 0) {
+        if (Array.isArray(res.data)) {
           setAvailableYears(res.data);
-          if (!res.data.includes(tahun)) {
-            setTahun(res.data[0]);
-          }
+          setTahun((current) => res.data.includes(current) ? current : (res.data[0] || ''));
         }
       })
       .catch(() => {});
@@ -91,7 +90,7 @@ const StatistikKunjungan = () => {
       .catch(() => {});
   }, []);
 
-  useEffect(() => {
+  useContentEffect(() => {
     setLoading(true);
     api.get(`/info-pariwisata/statistik-kunjungan?tahun=${tahun}`)
       .then((res) => {

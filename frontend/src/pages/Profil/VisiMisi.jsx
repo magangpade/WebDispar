@@ -1,6 +1,7 @@
 import { Helmet } from 'react-helmet-async';
 import { ArrowRight, Compass } from 'lucide-react';
 import PageHeader from '../../components/PageHeader';
+import DynamicPageSupplement from '../../components/DynamicPageSupplement';
 import { motion } from 'framer-motion';
 
 const VisiMisi = () => {
@@ -32,6 +33,7 @@ const VisiMisi = () => {
 
       <section className="py-16 lg:py-24 bg-white">
         <div className="container-custom max-w-5xl">
+          <DynamicPageSupplement kategori="visi_misi" badge="Pembaruan Visi & Misi" />
           {/* VISI */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}

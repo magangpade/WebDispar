@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { notifyContentUpdated } from './contentUpdates';
 
 const API_URL = import.meta.env.VITE_API_URL || '/api';
 
@@ -14,7 +15,15 @@ api.interceptors.request.use((config) => {
 });
 
 api.interceptors.response.use(
-  (res) => res,
+  (res) => {
+    const method = res.config.method?.toLowerCase();
+    if (['post', 'put', 'patch', 'delete'].includes(method)
+      && window.location.pathname.startsWith('/portal-internal-dispar/')
+      && !res.config.url?.startsWith('/auth/')) {
+      notifyContentUpdated();
+    }
+    return res;
+  },
   (err) => {
     const isAuthRequest = err.config?.url?.includes('/auth/login');
     const onLoginPage = window.location.pathname === '/portal-internal-dispar/login';

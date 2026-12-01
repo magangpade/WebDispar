@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import useContentEffect from '../hooks/useContentEffect';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Newspaper, Calendar, TrendingUp, ExternalLink } from 'lucide-react';
 import api from '../services/api';
@@ -7,7 +8,7 @@ const SidebarWidget = () => {
   const [beritaPopuler, setBeritaPopuler] = useState([]);
   const [events, setEvents] = useState([]);
 
-  useEffect(() => {
+  useContentEffect(() => {
     api.get('/berita?limit=5').then((res) => setBeritaPopuler(res.data.data || [])).catch(() => {});
     api.get('/info-pariwisata/kalender-event').then((res) => setEvents((res.data || []).slice(0, 3))).catch(() => {});
   }, []);

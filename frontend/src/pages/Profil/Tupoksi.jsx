@@ -7,6 +7,7 @@ import {
 } from 'lucide-react';
 import { motion } from 'framer-motion';
 import PageHeader from '../../components/PageHeader';
+import DynamicPageSupplement from '../../components/DynamicPageSupplement';
 
 const Tupoksi = () => {
   // Dua berkas resmi otentik yang berbeda untuk masing-masing regulasi
@@ -82,6 +83,7 @@ const Tupoksi = () => {
 
       <section className="py-12 lg:py-16 bg-slate-50/60 min-h-screen">
         <div className="container-custom max-w-5xl space-y-8">
+          <DynamicPageSupplement kategori="tupoksi" badge="Pembaruan Tugas & Fungsi" />
           {/* Section 1: Landasan Hukum & Tugas Pokok Utama */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}

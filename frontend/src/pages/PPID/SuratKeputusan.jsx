@@ -1,56 +1,26 @@
-import { useEffect, useState } from 'react';
+import useContentEffect from '../../hooks/useContentEffect';
+import { useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { FileText, Download, ExternalLink, ShieldCheck } from 'lucide-react';
 import api from '../../services/api';
 import PageHeader from '../../components/PageHeader';
 
-const KATEGORI_CONFIG = [
-  {
-    kategori: 'SK Penetapan Daftar Informasi Publik (DIP)',
-    matcher: (j) => /Daftar Informasi Publik|DIP/i.test(j)
-  },
-  {
-    kategori: 'SK Penetapan Klasifikasi Informasi Dikecualikan',
-    matcher: (j) => /Dikecualikan/i.test(j)
-  },
-  {
-    kategori: 'SK Pembentukan PPID Pelaksana',
-    matcher: (j) => /PPID/i.test(j) && !/Pertimbangan|Pengaduan|Dikecualikan|Daftar/i.test(j)
-  },
-  {
-    kategori: 'SK Penunjukan Petugas Layanan Informasi Publik',
-    matcher: (j) => /Petugas Layanan/i.test(j)
-  },
-  {
-    kategori: 'SK Pengelola Media Sosial / Website Resmi',
-    matcher: (j) => /Media Sosial|Kehumasan|Medsos/i.test(j)
-  },
-  {
-    kategori: 'SK Tim Pertimbangan & Pengaduan (SP4N LAPOR)',
-    matcher: (j) => /Pertimbangan|Pengaduan|SP4N/i.test(j)
-  },
-];
-
-const TAHUN = ['2021', '2022', '2023', '2024', '2025', '2026'];
-
 const SuratKeputusan = () => {
   const [data, setData] = useState([]);
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
+  useContentEffect(() => {
     api.get('/ppid/sk')
       .then((res) => setData(res.data || []))
       .catch((err) => console.warn('Gagal memuat SK PPID:', err))
       .finally(() => setLoading(false));
   }, []);
 
-  // Group by kategori configuration
-  const grouped = KATEGORI_CONFIG.map((cfg) => ({
-    kategori: cfg.kategori,
-    items: TAHUN.map((thn) => {
-      const found = data.find((d) => cfg.matcher(d.judul || '') && String(d.tahun) === thn);
-      return { tahun: thn, file: found?.file, judul: found?.judul };
-    }),
+  const tahunList = [...new Set(data.map((item) => String(item.tahun)))].sort((a, b) => Number(b) - Number(a));
+  // Every saved document is visible, including new titles, years, and duplicates.
+  const grouped = data.map((doc) => ({
+    kategori: doc.judul,
+    items: tahunList.map((tahun) => String(doc.tahun) === tahun ? doc : { tahun }),
   }));
 
   const resolveFileUrl = (file) => {
@@ -76,12 +46,13 @@ const SuratKeputusan = () => {
 
       <section className="py-12 lg:py-16">
         <div className="container-custom">
+          {loading ? <p role="status">Memuat surat keputusan...</p> : data.length === 0 ? <p role="status">Belum ada surat keputusan yang diterbitkan.</p> : null}
           <div className="card overflow-hidden overflow-x-auto shadow-sm border border-slate-200">
             <table className="w-full min-w-[900px] border-collapse">
               <thead className="theme-header-bg text-white">
                 <tr>
                   <th className="px-5 py-4 text-left text-xs font-bold uppercase tracking-wider w-80">JENIS SK</th>
-                  {TAHUN.map((thn) => (
+                  {tahunList.map((thn) => (
                     <th key={thn} className="px-3 py-4 text-center text-xs font-bold uppercase tracking-wider">{thn}</th>
                   ))}
                 </tr>

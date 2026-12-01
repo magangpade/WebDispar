@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import useContentEffect from '../hooks/useContentEffect';
+import { useState } from 'react';
 import api from '../services/api';
 import { Check } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
@@ -70,12 +71,23 @@ const IKMChart = () => {
   const { language } = useLanguage();
   const strings = UI_STRINGS[language] || UI_STRINGS.ID;
   const [data, setData] = useState(null);
+  const [error, setError] = useState(false);
 
-  useEffect(() => {
-    api.get('/statistik/ikm').then((res) => setData(res.data)).catch(() => {});
+  useContentEffect(() => {
+    let active = true;
+    api.get('/statistik/ikm').then((res) => {
+      if (active) { setData(res.data); setError(false); }
+    }).catch(() => { if (active) setError(true); });
+    return () => { active = false; };
   }, []);
 
-  const nilai = data?.nilai ?? 89.444;
+  if (!data || error) return (
+    <article className="w-full bg-white rounded-2xl border border-slate-200 p-5 text-center" role="status">
+      <h3 className="font-bold">{strings?.ikmTitle || 'Indeks Kepuasan Masyarakat (IKM)'}</h3>
+      <p>{error ? 'Data IKM belum dapat dimuat.' : 'Memuat nilai IKM...'}</p>
+    </article>
+  );
+  const nilai = data.nilai;
   const rawPredikat = (data?.predikat || '').trim();
   const predikatUpper = rawPredikat ? rawPredikat.toUpperCase() : (strings?.excellent || 'SANGAT BAIK');
   const predikatTitle = rawPredikat || (strings?.veryGood || 'Sangat Baik');
@@ -110,6 +122,19 @@ const IKMChart = () => {
           </div>
         </div>
       </div>
+      <details className="w-full mt-3 text-left text-xs">
+        <summary className="cursor-pointer font-semibold text-primary-700">
+          {language === 'EN' ? 'Service element scores' : 'Rincian Nilai Unsur Pelayanan'}
+        </summary>
+        <dl className="mt-2 space-y-2">
+          {(data.unsur || []).map((unsur) => (
+            <div key={unsur.kode} className="flex justify-between gap-3">
+              <dt>{unsur.kode} — {unsur.nama}</dt>
+              <dd className="font-bold tabular-nums">{unsur.nilai}</dd>
+            </div>
+          ))}
+        </dl>
+      </details>
     </article>
   );
 };
