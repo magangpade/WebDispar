@@ -171,13 +171,10 @@ body.admin-active ::selection {
 .admin-login-logo {
   width: 48px;
   height: 48px;
-  border-radius: 14px;
   display: grid;
   place-items: center;
   margin: 0 auto 14px;
-  background: linear-gradient(140deg, rgba(245, 158, 11, 0.95), rgba(245, 158, 11, 0.7));
-  color: var(--navy);
-  box-shadow: 0 10px 22px rgba(245, 158, 11, 0.35);
+  background: transparent;
 }
 
 .admin-login-card h1 {
@@ -384,18 +381,12 @@ body.drawer-open .admin-app {
 }
 
 .admin-chip-logo {
-  width: 36px;
-  height: 36px;
-  border-radius: 12px;
+  width: 34px;
+  height: 34px;
   display: grid;
   place-items: center;
   flex: none;
-  background: linear-gradient(140deg, color-mix(in srgb, var(--amber) 92%, white), color-mix(in srgb, var(--amber) 78%, black));
-  color: var(--navy);
-  -webkit-backdrop-filter: blur(12px) saturate(160%);
-  backdrop-filter: blur(12px) saturate(160%);
-  border: 1px solid rgba(255, 255, 255, 0.45);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), 0 8px 18px color-mix(in srgb, var(--amber) 35%, transparent);
+  background: transparent;
 }
 
 .admin-chip-logo .ic { width: 19px; height: 19px; }
@@ -2259,16 +2250,12 @@ body.drawer-open .admin-app {
 }
 
 .pv-chip-logo {
-  width: 20px;
-  height: 20px;
-  border-radius: 7px;
+  width: 18px;
+  height: 18px;
   display: grid;
   place-items: center;
   flex: none;
-  background: var(--amber);
-  color: var(--navy);
-  border: 1px solid rgba(255, 255, 255, 0.45);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55);
+  background: transparent;
 }
 
 .pv-chip-title { font-family: 'Poppins', sans-serif; font-weight: 700; font-size: 9px; line-height: 1.15; color: #fff; white-space: nowrap; }

@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import {
   ChevronLeft, ChevronRight, Calendar as CalendarIcon, Play,
-  Building2, Globe, TrendingUp, Sparkles, MapPin, Eye
+  Building2, Globe, TrendingUp, MapPin, Eye
 } from 'lucide-react';
 import Hero from '../components/Hero';
 import IKMChart from '../components/IKMChart';
@@ -319,8 +319,6 @@ const StatisticsAndVideosSection = ({ stats, videos = [], strings, isEn }) => {
       desc: strings?.video1Desc || 'Tonton dokumentasi pariwisata langsung di YouTube.',
       url: 'https://www.youtube.com/watch?v=voGg26hCInU',
       thumbnail: IMAGES.videoPariwisata,
-      badge: 'PARIWISATA SULTENG',
-      badgeClass: 'bg-slate-900/80 text-[#FCD34D]',
       footerLabel: strings?.regionalProfile || 'Profil Daerah',
       footerColor: 'text-[#D97706]',
     },
@@ -329,8 +327,6 @@ const StatisticsAndVideosSection = ({ stats, videos = [], strings, isEn }) => {
       desc: strings?.video2Desc || 'Tonton dokumentasi desa wisata langsung di YouTube.',
       url: 'https://www.youtube.com/watch?v=42oGdqocrlw',
       thumbnail: IMAGES.videoDesaWisata,
-      badge: 'DESA WISATA',
-      badgeClass: 'bg-emerald-900/90 text-[#A7F3D0]',
       footerLabel: strings?.exploreVillage || 'Jelajah Desa',
       footerColor: 'text-[#059669]',
     },
@@ -353,8 +349,6 @@ const StatisticsAndVideosSection = ({ stats, videos = [], strings, isEn }) => {
           desc: descText,
           url: videoUrl,
           thumbnail: thumb,
-          badge: i % 2 === 0 ? 'PARIWISATA SULTENG' : 'DESA WISATA',
-          badgeClass: i % 2 === 0 ? 'bg-slate-900/80 text-[#FCD34D]' : 'bg-emerald-900/90 text-[#A7F3D0]',
           footerLabel: i % 2 === 0 ? (strings?.regionalProfile || 'Profil Daerah') : (strings?.exploreVillage || 'Jelajah Desa'),
           footerColor: i % 2 === 0 ? 'text-[#D97706]' : 'text-[#059669]',
         };
@@ -479,10 +473,6 @@ const StatisticsAndVideosSection = ({ stats, videos = [], strings, isEn }) => {
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 opacity-90"
                 />
                 <div className="absolute inset-0 bg-black/25" />
-                <span className={`absolute top-2.5 left-2.5 px-2 py-0.5 rounded backdrop-blur-xs text-[10px] font-bold flex items-center gap-1 ${vid.badgeClass}`}>
-                  <Sparkles className="w-3 h-3" />
-                  {vid.badge}
-                </span>
                 <a
                   href={vid.url}
                   target="_blank"

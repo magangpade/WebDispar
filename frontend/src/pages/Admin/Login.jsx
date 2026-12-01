@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { MotionConfig, motion, useReducedMotion } from 'framer-motion';
-import { AlertCircle, ArrowLeft, Eye, EyeOff, MapPin } from 'lucide-react';
+import { AlertCircle, ArrowLeft, Eye, EyeOff } from 'lucide-react';
 import api from '../../services/api';
 import './admin.css';
 import { EASE, SCALE, SPRING } from './adminMotion';
@@ -81,7 +81,11 @@ const Login = () => {
           transition={{ duration: 0.65, ease: EASE.out }}
         >
           <div className="admin-login-logo">
-            <MapPin style={{ width: 24, height: 24 }} />
+            <img
+              src="/dinas-pariwisata-logo-clean.png?v=clean"
+              alt="Logo Sulawesi Tengah"
+              style={{ width: 32, height: 32, objectFit: 'contain' }}
+            />
           </div>
           <h1>Admin Panel</h1>
           <p className="admin-login-sub">Dinas Pariwisata Provinsi Sulawesi Tengah</p>

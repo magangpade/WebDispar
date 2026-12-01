@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import Sidebar from './Sidebar';
-import Topbar from './Topbar';
 import Navbar from './Navbar';
 import Footer from './Footer';
 import StatistikPengunjung from './StatistikPengunjung';
@@ -13,9 +12,6 @@ export const MainLayout = ({ children, language, setLanguage }) => {
 
   return (
     <div className="min-h-screen bg-[#F8FAFC] text-slate-900 flex flex-col w-full antialiased selection:bg-amber-500 selection:text-slate-950">
-      {/* Top Announcement Bar */}
-      <Topbar />
-
       {/* Glassy Top Navigation Bar */}
       <Navbar
         onToggleMobile={() => setIsMobileOpen((prev) => !prev)}
