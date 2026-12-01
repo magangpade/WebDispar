@@ -104,6 +104,7 @@ export const UI_STRINGS = {
     complaintEmail: 'Complaint Email',
     tenganiService: 'Tengani Information Service',
     ppidTourism: 'Department PPID',
+    relatedSites: 'Related Sites',
     officialContact: 'Official Address & Contact',
     fullAddress: 'Jalan Dewi Sartika No. 45 Palu, Postal Code 94121, South Palu, Central Sulawesi',
     officialSocial: 'Official Social Media',
