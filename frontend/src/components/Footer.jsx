@@ -291,6 +291,25 @@ const Footer = () => {
                     </Link>
                   ))}
                 </div>
+                <div className="pt-3 border-t border-slate-100">
+                  <p className="text-xs font-bold text-slate-800 mb-2">
+                    {strings.relatedSites || 'Situs Terkait'}
+                  </p>
+                  <div className="grid grid-cols-2 gap-2">
+                    {RELATED_SITES.map((site) => (
+                      <a
+                        key={site.href}
+                        href={site.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-xs font-medium text-[#1F5BA6] hover:underline py-1 inline-flex items-center gap-1"
+                      >
+                        › {site.label}
+                        <ExternalLink className="w-3 h-3" />
+                      </a>
+                    ))}
+                  </div>
+                </div>
               </div>
             )}
           </div>
