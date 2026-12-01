@@ -526,9 +526,9 @@ const PejabatDetailModal = ({ pejabat, detail, onClose, language }) => {
 
           {/* Modal Footer Actions */}
           <div className="p-4 sm:p-5 bg-slate-50 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3 shrink-0">
-            {detail.pdfUrl ? (
+            {(pejabat.file_pdf ? (/^https?:\/\//i.test(pejabat.file_pdf) || pejabat.file_pdf.startsWith('/') ? pejabat.file_pdf : `/uploads/${pejabat.file_pdf}`) : detail.pdfUrl) ? (
               <a
-                href={detail.pdfUrl}
+                href={pejabat.file_pdf ? (/^https?:\/\//i.test(pejabat.file_pdf) || pejabat.file_pdf.startsWith('/') ? pejabat.file_pdf : `/uploads/${pejabat.file_pdf}`) : detail.pdfUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="btn-primary text-xs inline-flex items-center gap-2 py-2 px-4 shadow-sm"

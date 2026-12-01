@@ -3,6 +3,14 @@ const cache = require('../utils/cache');
 
 const PROFIL_TTL_MS = 5 * 60 * 1000;
 
+let pejabatPdfColumnEnsured = false;
+async function ensurePejabatPdfColumn() {
+  if (pejabatPdfColumnEnsured) return;
+  const [columns] = await db.query('SHOW COLUMNS FROM pejabat LIKE ?', ['file_pdf']);
+  if (!columns.length) await db.query('ALTER TABLE pejabat ADD COLUMN file_pdf VARCHAR(255) NULL AFTER foto');
+  pejabatPdfColumnEnsured = true;
+}
+
 exports.getAllProfil = async (req, res) => {
   try {
     const cacheKey = 'profil:all';
@@ -32,6 +40,7 @@ exports.getByKategori = async (req, res) => {
 
 exports.getPejabat = async (req, res) => {
   try {
+    await ensurePejabatPdfColumn();
     const cacheKey = 'profil:pejabat';
     const cached = cache.get(cacheKey);
     if (cached) return res.json(cached);
@@ -86,17 +95,20 @@ exports.deleteProfil = async (req, res) => {
 };
 
 exports.updatePejabat = async (req, res) => {
-  const { nama, nip, jabatan, urutan, foto_lama } = req.body;
+  const { nama, nip, jabatan, urutan, foto_lama, file_pdf_lama } = req.body;
   try {
+    await ensurePejabatPdfColumn();
     const [rows] = await db.query('SELECT * FROM pejabat WHERE id = ?', [req.params.id]);
     if (rows.length === 0) return res.status(404).json({ message: 'Pejabat tidak ditemukan' });
     const current = rows[0];
-    const foto = req.file ? req.file.filename : (foto_lama !== undefined ? (foto_lama || null) : current.foto);
-    await db.query('UPDATE pejabat SET nama=?, nip=?, jabatan=?, foto=?, urutan=? WHERE id=?', [
+    const foto = req.files?.foto?.[0]?.filename || req.file?.filename || (foto_lama !== undefined ? (foto_lama || null) : current.foto);
+    const filePdf = req.files?.file_pdf?.[0]?.filename || (file_pdf_lama !== undefined ? (file_pdf_lama || null) : current.file_pdf);
+    await db.query('UPDATE pejabat SET nama=?, nip=?, jabatan=?, foto=?, file_pdf=?, urutan=? WHERE id=?', [
       nama ?? current.nama,
       nip ?? current.nip,
       jabatan ?? current.jabatan,
       foto,
+      filePdf,
       urutan !== undefined ? (Number(urutan) || 0) : current.urutan,
       req.params.id,
     ]);
@@ -109,9 +121,11 @@ exports.updatePejabat = async (req, res) => {
 
 exports.createPejabat = async (req, res) => {
   const { nama, nip, jabatan, urutan } = req.body;
-  const foto = req.file ? req.file.filename : null;
+  const foto = req.files?.foto?.[0]?.filename || null;
+  const filePdf = req.files?.file_pdf?.[0]?.filename || null;
   try {
-    await db.query('INSERT INTO pejabat (nama, nip, jabatan, foto, urutan) VALUES (?, ?, ?, ?, ?)', [nama, nip, jabatan, foto, urutan || 0]);
+    await ensurePejabatPdfColumn();
+    await db.query('INSERT INTO pejabat (nama, nip, jabatan, foto, file_pdf, urutan) VALUES (?, ?, ?, ?, ?, ?)', [nama, nip, jabatan, foto, filePdf, urutan || 0]);
     cache.delByPrefix('profil:');
     res.status(201).json({ message: 'Pejabat berhasil ditambahkan' });
   } catch (err) {

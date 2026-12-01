@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
-import { Image as ImageIcon, Lock, Pencil, Plus, Sparkles, Trash2 } from 'lucide-react';
+import { ExternalLink, Image as ImageIcon, Lock, Pencil, Plus, Sparkles, Trash2 } from 'lucide-react';
 import api from '../../services/api';
 import { getImageSrc } from '../../utils/imageHelper';
 import {
@@ -33,7 +33,7 @@ const SliderContent = () => {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [editItem, setEditItem] = useState(null);
-  const [form, setForm] = useState({ judul: '', urutan: 1, aktif: '1' });
+  const [form, setForm] = useState({ judul: '', urutan: 1, aktif: '1', link_url: '' });
   const [file, setFile] = useState(null);
   const [preview, setPreview] = useState(null);
   const [previewMedia, setPreviewMedia] = useState(null);
@@ -66,7 +66,7 @@ const SliderContent = () => {
 
   const openAdd = () => {
     setEditItem(null);
-    setForm({ judul: '', urutan: sliders.length + 1, aktif: '1' });
+    setForm({ judul: '', urutan: sliders.length + 1, aktif: '1', link_url: '' });
     setFile(null);
     setPreview(null);
     setDrawerOpen(true);
@@ -78,6 +78,7 @@ const SliderContent = () => {
       judul: item.judul || '',
       urutan: item.urutan || 1,
       aktif: item.aktif === 1 ? '1' : '0',
+      link_url: item.link_url || '',
     });
     setFile(null);
     setPreview(item.gambar ? getImageSrc(item.gambar, '/slider/Slider.jpg') : null);
@@ -100,6 +101,7 @@ const SliderContent = () => {
       const fd = new FormData();
       fd.append('judul', form.judul);
       fd.append('urutan', String(form.urutan || 1));
+      fd.append('link_url', (form.link_url || '').trim());
       if (editItem) {
         fd.append('aktif', form.aktif);
         if (file) fd.append('gambar', file);
@@ -346,6 +348,27 @@ const SliderContent = () => {
                     <div className="admin-slider-info">
                       <div className="admin-slider-name">{s.judul || '(Tanpa judul)'}</div>
                       <div className="admin-slider-sub">Banner halaman depan — Urutan {s.urutan}</div>
+                      {s.link_url ? (
+                        <div
+                          style={{
+                            marginTop: 4,
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            gap: 5,
+                            fontSize: 11.5,
+                            color: '#1d4ed8',
+                            fontWeight: 600,
+                            wordBreak: 'break-all',
+                          }}
+                        >
+                          <ExternalLink size={12} style={{ flexShrink: 0 }} />
+                          <span>{s.link_url}</span>
+                        </div>
+                      ) : (
+                        <div style={{ marginTop: 4, fontSize: 11, color: 'var(--ink-soft)', opacity: 0.75 }}>
+                          Tanpa tautan eksternal (Opsional)
+                        </div>
+                      )}
                     </div>
 
                     <span className="admin-toggle-label">{isActive ? 'Aktif' : 'Nonaktif'}</span>
@@ -405,6 +428,21 @@ const SliderContent = () => {
             value={form.judul}
             onChange={(e) => setForm((f) => ({ ...f, judul: e.target.value }))}
           />
+        </div>
+        <div className="admin-d-field">
+          <label htmlFor="sliderLinkUrl">
+            Link Akses / URL Tujuan <span style={{ fontWeight: 500, opacity: 0.7 }}>(Opsional)</span>
+          </label>
+          <input
+            id="sliderLinkUrl"
+            type="text"
+            placeholder="Opsional — cth: https://cekidot.dispar.my.id/kirim-surat"
+            value={form.link_url}
+            onChange={(e) => setForm((f) => ({ ...f, link_url: e.target.value }))}
+          />
+          <small style={{ display: 'block', marginTop: 6, fontSize: 11.5, color: 'var(--ink-soft)', lineHeight: 1.45 }}>
+            Opsional. Isi jika banner memiliki tombol/QR atau link akses layanan (misal CEKIDOT, SP4N-LAPOR, Command Center). Kosongkan jika banner hanya bersifat informasi.
+          </small>
         </div>
         <div className="admin-d-field">
           <label htmlFor="sliderUrutan">Urutan Tampil</label>
