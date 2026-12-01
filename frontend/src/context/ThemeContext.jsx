@@ -1,5 +1,4 @@
-import useContentEffect from '../hooks/useContentEffect';
-import { createContext, useContext, useState } from 'react';
+import { createContext, useContext, useEffect, useState } from 'react';
 import api from '../services/api';
 
 const DEFAULT_THEME = {
@@ -98,7 +97,7 @@ export const ThemeProvider = ({ children }) => {
     applyCssVariables(newTheme);
   };
 
-  useContentEffect(() => {
+  useEffect(() => {
     applyCssVariables(theme);
     fetchTheme();
   }, []);

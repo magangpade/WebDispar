@@ -1,5 +1,4 @@
-import useContentEffect from '../../hooks/useContentEffect';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { Users, Award, Download, FileText } from 'lucide-react';
 import { motion } from 'framer-motion';
@@ -27,10 +26,10 @@ const SumberDaya = () => {
   const [items, setItems] = useState(DEFAULT_ITEMS);
   const [loading, setLoading] = useState(true);
 
-  useContentEffect(() => {
+  useEffect(() => {
     api.get('/info-pariwisata/sumber-daya')
       .then((res) => {
-        if (Array.isArray(res.data) && res.data.length > 0) {
+        if (res.data?.length) {
           setItems(
             res.data.map((item, idx) => ({
               judul: item.judul,

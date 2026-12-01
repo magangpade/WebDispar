@@ -1,5 +1,4 @@
-import useContentEffect from '../../hooks/useContentEffect';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { FileText, Download, Calendar } from 'lucide-react';
 import { motion } from 'framer-motion';
@@ -23,9 +22,9 @@ const resolveFileUrl = (raw) => {
 const LaporanTahunan = () => {
   const [laporan, setLaporan] = useState(DEFAULT_LAPORAN);
 
-  useContentEffect(() => {
+  useEffect(() => {
     api.get('/ppid/laporan-tahunan')
-      .then((res) => { if (Array.isArray(res.data) && res.data.length > 0) setLaporan(res.data); })
+      .then((res) => { if (res.data?.length) setLaporan(res.data); })
       .catch(() => {});
   }, []);
 

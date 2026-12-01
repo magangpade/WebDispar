@@ -1,5 +1,4 @@
-import useContentEffect from '../../hooks/useContentEffect';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { ChevronDown, ChevronRight, FileText, Download } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -11,15 +10,8 @@ const DaftarInformasiPublik = () => {
   const [items, setItems] = useState({});
   const [openKategori, setOpenKategori] = useState(null);
 
-  useContentEffect(() => {
+  useEffect(() => {
     api.get('/ppid/kategori').then((res) => setKategori(res.data)).catch(() => {});
-    api.get('/ppid/items').then((res) => {
-      const grouped = {};
-      for (const item of res.data || []) {
-        (grouped[item.kategori_id] ||= []).push(item);
-      }
-      setItems(grouped);
-    }).catch(() => {});
   }, []);
 
   const toggleKategori = async (kat) => {

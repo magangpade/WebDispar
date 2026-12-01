@@ -1,4 +1,3 @@
-import useContentEffect from '../../hooks/useContentEffect';
 import { useEffect, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import {
@@ -566,7 +565,7 @@ const ProfilPimpinan = ({ language: propLanguage }) => {
     setLoading(true);
     api.get('/profil/pejabat')
       .then((res) => {
-        if (Array.isArray(res.data) && res.data.length > 0) {
+        if (res.data && Array.isArray(res.data) && res.data.length > 0) {
           setPejabat(res.data);
           setIsLiveFromDb(true);
         }
@@ -574,7 +573,7 @@ const ProfilPimpinan = ({ language: propLanguage }) => {
       .catch((err) => {
         console.warn('Gagal memuat dari API /profil/pejabat, mencoba /profil/pejabat/all...', err);
         return api.get('/profil/pejabat/all').then((res) => {
-          if (Array.isArray(res.data) && res.data.length > 0) {
+          if (res.data && Array.isArray(res.data) && res.data.length > 0) {
             setPejabat(res.data);
             setIsLiveFromDb(true);
           }
@@ -588,7 +587,7 @@ const ProfilPimpinan = ({ language: propLanguage }) => {
       });
   };
 
-  useContentEffect(() => {
+  useEffect(() => {
     fetchPejabat();
   }, []);
 

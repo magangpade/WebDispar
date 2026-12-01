@@ -1,5 +1,4 @@
-import useContentEffect from '../../../hooks/useContentEffect';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { BarChart, Bar, XAxis, YAxis, Tooltip, Legend, ResponsiveContainer, CartesianGrid } from 'recharts';
 import { Hotel, Download, FileText, BedDouble, Building2, TrendingUp } from 'lucide-react';
@@ -36,7 +35,7 @@ const DataHunian = () => {
   const [tahun, setTahun] = useState('2025');
   const [loadingStats, setLoadingStats] = useState(true);
 
-  useContentEffect(() => {
+  useEffect(() => {
     api.get('/info-pariwisata/data-hunian')
       .then((res) => setData(res.data || []))
       .catch(() => {})
@@ -46,13 +45,13 @@ const DataHunian = () => {
       .then((res) => {
         if (Array.isArray(res.data) && res.data.length > 0) {
           setAvailableYears(res.data);
-          setTahun((current) => res.data.includes(current) ? current : res.data[0]);
+          if (!res.data.includes(tahun)) setTahun(res.data[0]);
         }
       })
       .catch(() => {});
   }, []);
 
-  useContentEffect(() => {
+  useEffect(() => {
     setLoadingStats(true);
     api.get(`/info-pariwisata/statistik-hunian?tahun=${tahun}`)
       .then((res) => {

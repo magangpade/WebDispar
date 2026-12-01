@@ -115,6 +115,21 @@ const IKMChart = () => {
           </div>
         </div>
       </div>
+      {(data?.unsur || []).length > 0 && (
+        <details className="w-full mt-3 text-left text-xs">
+          <summary className="cursor-pointer font-semibold text-primary-700">
+            {language === 'EN' ? 'Service element scores' : 'Rincian Nilai Unsur Pelayanan'}
+          </summary>
+          <dl className="mt-2 space-y-2">
+            {data.unsur.map((unsur) => (
+              <div key={unsur.kode} className="flex justify-between gap-3">
+                <dt>{unsur.kode} — {unsur.nama}</dt>
+                <dd className="font-bold tabular-nums">{unsur.nilai}</dd>
+              </div>
+            ))}
+          </dl>
+        </details>
+      )}
     </article>
   );
 };

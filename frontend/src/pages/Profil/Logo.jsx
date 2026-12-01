@@ -1,5 +1,4 @@
-import useContentEffect from '../../hooks/useContentEffect';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { Download, Image as ImageIcon, FileText, ExternalLink } from 'lucide-react';
 import { motion } from 'framer-motion';
@@ -84,7 +83,7 @@ const Logo = () => {
   const [activeTab, setActiveTab] = useState('logo');
   const [logos, setLogos] = useState(OFFICIAL_LOGOS);
 
-  useContentEffect(() => {
+  useEffect(() => {
     api
       .get('/profil/logo')
       .then((res) => {

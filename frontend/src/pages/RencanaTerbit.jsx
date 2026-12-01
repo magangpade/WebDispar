@@ -1,5 +1,4 @@
-import useContentEffect from '../hooks/useContentEffect';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { Calendar, CheckCircle, Clock } from 'lucide-react';
 import PageHeader from '../components/PageHeader';
@@ -12,7 +11,7 @@ const RencanaTerbit = () => {
   const [data, setData] = useState([]);
   const [loading, setLoading] = useState(true);
 
-  useContentEffect(() => {
+  useEffect(() => {
     api.get('/rencana-terbit')
       .then((res) => setData(res.data))
       .catch(() => {})

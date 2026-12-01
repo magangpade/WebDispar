@@ -69,13 +69,13 @@ exports.createProfil = async (req, res) => {
 };
 
 exports.updateProfil = async (req, res) => {
-  const { kategori, judul, konten, file_pdf, file_pdf_lama, gambar_lama } = req.body;
+  const { judul, konten, file_pdf, file_pdf_lama, gambar_lama } = req.body;
   const gambar = req.files?.gambar?.[0]?.filename || req.file?.filename || (gambar_lama ?? null);
   const pdfFile = req.files?.file_pdf?.[0]?.filename || (file_pdf !== undefined ? (String(file_pdf).trim() || null) : (file_pdf_lama ?? null));
   try {
     await db.query(
-      'UPDATE profil SET kategori=COALESCE(?, kategori), judul=?, konten=?, gambar=?, file_pdf=? WHERE id=?',
-      [kategori || null, judul, konten, gambar, pdfFile, req.params.id]
+      'UPDATE profil SET judul=?, konten=?, gambar=?, file_pdf=? WHERE id=?',
+      [judul, konten, gambar, pdfFile, req.params.id]
     );
     cache.delByPrefix('profil:');
     res.json({ message: 'Profil berhasil diupdate' });

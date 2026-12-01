@@ -1,5 +1,4 @@
-import useContentEffect from '../../hooks/useContentEffect';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { FileText, Download, ExternalLink, ShieldCheck } from 'lucide-react';
 import api from '../../services/api';
@@ -38,7 +37,7 @@ const SuratKeputusan = () => {
   const [data, setData] = useState([]);
   const [loading, setLoading] = useState(true);
 
-  useContentEffect(() => {
+  useEffect(() => {
     api.get('/ppid/sk')
       .then((res) => setData(res.data || []))
       .catch((err) => console.warn('Gagal memuat SK PPID:', err))

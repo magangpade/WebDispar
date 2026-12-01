@@ -1,5 +1,4 @@
-import useContentEffect from '../../hooks/useContentEffect';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { BookOpen, Download, Eye } from 'lucide-react';
 import { motion } from 'framer-motion';
@@ -50,7 +49,7 @@ const toDrivePreviewUrl = (url = '') => {
 const Majalah = () => {
   const [majalah, setMajalah] = useState(OFFICIAL_MAJALAH);
 
-  useContentEffect(() => {
+  useEffect(() => {
     api.get('/profil/majalah')
       .then((res) => {
         const rows = Array.isArray(res.data) ? res.data : [];

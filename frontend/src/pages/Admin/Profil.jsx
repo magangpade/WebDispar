@@ -600,15 +600,17 @@ const AdminProfil = () => {
                 />
               </div>
             )}
-            {activeSub !== 'sejarah' && (
-              <div className="admin-d-field">
-                <label>
-                  {activeSub === 'video_beranda'
-                    ? 'Thumbnail Kustom (Opsional — otomatis dari YouTube jika kosong)'
-                    : activeSub === 'majalah'
-                      ? 'Gambar Cover Majalah'
+            <div className="admin-d-field">
+              <label>
+                {activeSub === 'video_beranda'
+                  ? 'Thumbnail Kustom (Opsional — otomatis dari YouTube jika kosong)'
+                  : activeSub === 'majalah'
+                    ? 'Gambar Cover Majalah'
+                    : activeSub === 'sejarah'
+                      ? null
                       : 'Gambar / Ilustrasi (Opsional)'}
-                </label>
+              </label>
+              {activeSub !== 'sejarah' && (
                 <AdminDropzone
                   accept="image/*,.pdf"
                   previewUrl={preview}
@@ -621,8 +623,8 @@ const AdminProfil = () => {
                     else setPreview(null);
                   }}
                 />
-              </div>
-            )}
+              )}
+            </div>
           </>
         )}
       </AdminDrawer>

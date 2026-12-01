@@ -1,5 +1,4 @@
-import useContentEffect from '../../hooks/useContentEffect';
-import React, { useState, useMemo } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import PageHeader from '../../components/PageHeader';
@@ -83,7 +82,7 @@ const InformasiSecaraBerkala = () => {
   const [selectedTahun, setSelectedTahun] = useState('');
 
   // Fetch items from API
-  useContentEffect(() => {
+  useEffect(() => {
     const fetchItems = async () => {
       try {
         setLoading(true);
