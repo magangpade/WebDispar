@@ -2153,8 +2153,8 @@ body.drawer-open .admin-app {
 /* --- Warna Tema & Live Mini Preview --- */
 .admin-tema-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
-  gap: 12px;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 10px;
   margin-top: 10px;
 }
 
@@ -2162,8 +2162,8 @@ body.drawer-open .admin-app {
   text-align: left;
   font-family: inherit;
   border: 1px solid var(--divider);
-  border-radius: 16px;
-  padding: 12px;
+  border-radius: 14px;
+  padding: 10px;
   background: rgba(255, 255, 255, 0.58);
   cursor: pointer;
   transition: transform 0.25s var(--ease-out), box-shadow 0.25s var(--ease-out), border-color 0.25s ease;
@@ -2385,26 +2385,32 @@ body.drawer-open .admin-app {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
-  padding: 10px 14px;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 10px 12px;
   color: #fff;
 }
 .pv-pub-navpills {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 2px;
   padding: 3px;
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.14);
   border: 1px solid rgba(255, 255, 255, 0.22);
-  font-size: 9px;
+  font-size: 8.5px;
   font-weight: 600;
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
 }
+.pv-pub-navpills::-webkit-scrollbar { display: none; }
 .pv-pub-navpills span {
-  padding: 4px 9px;
+  padding: 3px 7px;
   border-radius: 999px;
   color: rgba(255, 255, 255, 0.92);
   white-space: nowrap;
+  flex-shrink: 0;
 }
 .pv-pub-hero {
   position: relative;
@@ -3113,5 +3119,41 @@ body.drawer-open .admin-app {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
+  }
+}
+
+/* --- Tema Split Layout (Desktop side-by-side) --- */
+.admin-theme-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  gap: 24px;
+  align-items: start;
+  margin-top: 20px;
+}
+
+.admin-theme-editor-col,
+.admin-theme-preview-col {
+  min-width: 0;
+}
+
+.admin-theme-preview-col {
+  position: sticky;
+  top: 86px;
+  max-height: calc(100vh - 106px);
+  overflow-y: auto;
+  padding-right: 4px;
+  scrollbar-width: thin;
+}
+
+@media (max-width: 1080px) {
+  .admin-theme-split {
+    grid-template-columns: 1fr;
+    gap: 22px;
+  }
+  .admin-theme-preview-col {
+    position: static;
+    max-height: none;
+    overflow-y: visible;
+    padding-right: 0;
   }
 }

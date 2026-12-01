@@ -460,7 +460,9 @@ const AdminTemaContent = () => {
           </div>
         </div>
 
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', marginTop: 18 }}>
+        <div className="admin-theme-split">
+          <div className="admin-theme-editor-col">
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
           <h2 className="admin-section-title" style={{ margin: 0 }}>
             Preset Tema
           </h2>
@@ -647,8 +649,10 @@ const AdminTemaContent = () => {
         <p className="admin-count-note" style={{ marginTop: 14 }}>
           Warna aksen langsung mengubah ikon statistik, grafik, badge, fokus input, serta portal publik setelah disimpan.
         </p>
+          </div>
 
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', marginTop: 22 }}>
+          <div className="admin-theme-preview-col">
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
           <div>
             <h2 className="admin-section-title" style={{ margin: 0 }}>
               {previewTarget === 'user' ? 'Preview Halaman User (Publik)' : 'Preview Panel Admin'}
@@ -972,6 +976,8 @@ const AdminTemaContent = () => {
               </div>
             </>
           )}
+        </div>
+          </div>
         </div>
       </div>
     </AdminPageShell>
