@@ -323,7 +323,7 @@ const PejabatDetailModal = ({ pejabat, detail, onClose, language }) => {
             <div className="flex flex-col sm:flex-row items-center sm:items-start gap-5 text-center sm:text-left">
               {/* Photo with golden frame */}
               <div className="relative w-24 h-24 sm:w-28 sm:h-28 shrink-0">
-                <img
+                <img loading="lazy" decoding="async"
                   src={getPhotoUrl(pejabat.foto) || '/images/ProfilPimpinan/empty.png'}
                   alt={detail.nama}
                   onError={(e) => {
@@ -526,9 +526,9 @@ const PejabatDetailModal = ({ pejabat, detail, onClose, language }) => {
 
           {/* Modal Footer Actions */}
           <div className="p-4 sm:p-5 bg-slate-50 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3 shrink-0">
-            {detail.pdfUrl ? (
+            {(pejabat.file_pdf ? (/^https?:\/\//i.test(pejabat.file_pdf) || pejabat.file_pdf.startsWith('/') ? pejabat.file_pdf : `/uploads/${pejabat.file_pdf}`) : detail.pdfUrl) ? (
               <a
-                href={detail.pdfUrl}
+                href={pejabat.file_pdf ? (/^https?:\/\//i.test(pejabat.file_pdf) || pejabat.file_pdf.startsWith('/') ? pejabat.file_pdf : `/uploads/${pejabat.file_pdf}`) : detail.pdfUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="btn-primary text-xs inline-flex items-center gap-2 py-2 px-4 shadow-sm"
@@ -641,23 +641,6 @@ const ProfilPimpinan = ({ language: propLanguage }) => {
             </div>
           </div>
 
-          {/* Interactive Hint Banner */}
-          <div className="mb-8 p-4 rounded-2xl bg-gradient-to-r from-blue-50 via-indigo-50 to-purple-50 border border-blue-200/70 flex items-center justify-between gap-4">
-            <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-xl bg-primary-600 text-white flex items-center justify-center shrink-0 shadow-xs">
-                <Sparkles size={18} />
-              </div>
-              <p className="text-xs sm:text-sm text-slate-700">
-                <span className="font-bold text-navy-900">
-                  {isEn ? 'Interactive Profile Available: ' : 'Profil Interaktif Tersedia: '}
-                </span>
-                {isEn
-                  ? 'Click on officials with studio/white background (such as Head of Department and Division Heads) to view rank details, education timeline, and career history.'
-                  : 'Klik pada kartu pejabat pimpinan berlatar putih (seperti Kepala Dinas & Kepala Bidang) untuk melihat rincian pangkat, riwayat pendidikan, dan pengalaman kerja.'}
-              </p>
-            </div>
-          </div>
-
           {/* Grid Pejabat */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
             {pejabat.map((p, idx) => {
@@ -693,7 +676,7 @@ const ProfilPimpinan = ({ language: propLanguage }) => {
                   <div>
                     <div className="relative w-24 h-24 mx-auto mb-4">
                       {photoUrl ? (
-                        <img
+                        <img loading="lazy" decoding="async"
                           src={photoUrl}
                           alt={p.nama}
                           onError={(e) => {

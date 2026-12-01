@@ -135,6 +135,7 @@ const AdminProfil = () => {
       urutan: item.urutan || 1,
     });
     setFile(null);
+    setPdfFile(null);
     setPreview(item.foto ? getImageSrc(item.foto, '') : null);
     setDrawerOpen(true);
   };
@@ -151,6 +152,8 @@ const AdminProfil = () => {
         fd.append('urutan', String(formPejabat.urutan || 1));
         if (file) fd.append('foto', file);
         else if (editItem?.foto) fd.append('foto_lama', editItem.foto);
+        if (pdfFile) fd.append('file_pdf', pdfFile);
+        else if (editItem?.file_pdf) fd.append('file_pdf_lama', editItem.file_pdf);
 
         if (editItem) {
           await api.put(`/profil/pejabat/${editItem.id}`, fd, {
@@ -316,7 +319,7 @@ const AdminProfil = () => {
                               }}
                             >
                               {p.foto ? (
-                                <img
+                                <img loading="lazy" decoding="async"
                                   src={getImageSrc(p.foto, '')}
                                   alt={p.nama}
                                   onError={(e) => {
@@ -507,6 +510,17 @@ const AdminProfil = () => {
                   setFile(f);
                   setPreview(URL.createObjectURL(f));
                 }}
+              />
+            </div>
+            <div className="admin-d-field">
+              <label>Dokumen Profil Pimpinan (PDF, Opsional)</label>
+              <AdminDropzone
+                accept=".pdf,application/pdf"
+                fileName={pdfFile?.name || editItem?.file_pdf}
+                fileUrl={resolveAdminMediaUrl(editItem?.file_pdf)}
+                onPreviewFile={setPreviewMedia}
+                hint="Unggah PDF profil resmi yang akan tersedia untuk diunduh publik (maks. 5 MB)"
+                onFileSelect={(f) => setPdfFile(f)}
               />
             </div>
           </>

@@ -101,7 +101,7 @@ const Majalah = () => {
                 {/* Cover Image */}
                 <div className="aspect-[3/4] bg-slate-100 relative overflow-hidden flex items-center justify-center">
                   {m.cover ? (
-                    <img
+                    <img loading="lazy" decoding="async"
                       src={m.cover}
                       alt={m.judul}
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"

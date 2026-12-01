@@ -899,7 +899,7 @@ export const AdminDropzone = ({
     >
       {previewUrl ? (
         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8 }}>
-          <img
+          <img loading="lazy" decoding="async"
             src={previewUrl}
             alt="Preview"
             style={{ maxHeight: 150, maxWidth: '100%', borderRadius: 10, objectFit: 'cover' }}
@@ -1064,7 +1064,7 @@ export const AdminMediaCell = ({ file, title = 'Media', label, onPreview }) => {
         className="admin-media-thumb-btn"
         title={`Preview gambar: ${title}`}
       >
-        <img
+        <img decoding="async"
           src={url}
           alt={title}
           loading="lazy"
@@ -1181,7 +1181,7 @@ export const AdminMediaPreviewModal = ({ media, onClose }) => {
 
               <div className="admin-media-modal-body">
                 {detectedType === 'image' ? (
-                  <img
+                  <img loading="lazy" decoding="async"
                     src={media.url}
                     alt={media.title || 'Preview'}
                     className="admin-media-modal-img"

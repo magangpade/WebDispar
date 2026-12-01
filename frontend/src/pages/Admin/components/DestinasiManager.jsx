@@ -276,7 +276,7 @@ const DestinasiManager = ({
                     }}
                   >
                     {item.gambar ? (
-                      <img
+                      <img loading="lazy" decoding="async"
                         src={getImageSrc(item.gambar, fallbackImg)}
                         alt={item[nameKey]}
                         onError={(e) => {

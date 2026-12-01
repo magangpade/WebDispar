@@ -235,7 +235,7 @@ export default function RekomendasiCerdas({ language = 'ID' }) {
                 className="group bg-white rounded-2xl border border-slate-200/90 shadow-sm hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200 overflow-hidden flex flex-col cursor-pointer"
               >
                 <div className="relative h-52 bg-slate-100 overflow-hidden">
-                  <img
+                  <img loading="lazy" decoding="async"
                     src={getImageSrc(item.gambar)}
                     alt={item.nama}
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
@@ -287,7 +287,7 @@ export default function RekomendasiCerdas({ language = 'ID' }) {
             onClick={(e) => e.stopPropagation()}
           >
             <div className="relative h-64 bg-slate-100">
-              <img
+              <img loading="lazy" decoding="async"
                 src={getImageSrc(selectedDetail.gambar)}
                 alt={selectedDetail.nama}
                 className="w-full h-full object-cover"

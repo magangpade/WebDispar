@@ -149,7 +149,7 @@ const InformasiSetiapSaat = () => {
 
                     {imgUrl && (
                       <div className="mt-5 rounded-xl overflow-hidden bg-slate-50 border border-gray-100">
-                        <img
+                        <img decoding="async"
                           src={imgUrl}
                           alt={doc.judul}
                           loading="lazy"

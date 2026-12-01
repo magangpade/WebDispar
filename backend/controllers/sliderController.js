@@ -1,8 +1,23 @@
 const db = require('../config/db');
 const cache = require('../utils/cache');
 
+let sliderLinkEnsured = false;
+async function ensureSliderLinkColumn() {
+  if (sliderLinkEnsured) return;
+  try {
+    const [cols] = await db.query("SHOW COLUMNS FROM slider LIKE 'link_url'");
+    if (cols.length === 0) {
+      await db.query('ALTER TABLE slider ADD COLUMN link_url VARCHAR(500) NULL DEFAULT NULL AFTER gambar');
+    }
+    sliderLinkEnsured = true;
+  } catch (err) {
+    console.warn('[WARN] ensureSliderLinkColumn:', err.message);
+  }
+}
+
 exports.getAll = async (req, res) => {
   try {
+    await ensureSliderLinkColumn();
     const cached = cache.get('slider:all');
     if (cached) return res.json(cached);
     const [rows] = await db.query('SELECT * FROM slider ORDER BY urutan ASC, created_at DESC');
@@ -26,15 +41,18 @@ exports.getActive = async (req, res) => {
 };
 
 exports.create = async (req, res) => {
-  const { judul, urutan } = req.body;
+  const { judul, urutan, link_url } = req.body;
   const gambar = req.file ? req.file.filename : null;
   if (!gambar) {
     return res.status(400).json({ message: 'Gambar slider wajib diunggah' });
   }
+  const cleanLink = typeof link_url === 'string' && link_url.trim() ? link_url.trim() : null;
   try {
-    await db.query('INSERT INTO slider (judul, gambar, urutan, aktif) VALUES (?, ?, ?, 1)', [
+    await ensureSliderLinkColumn();
+    await db.query('INSERT INTO slider (judul, gambar, link_url, urutan, aktif) VALUES (?, ?, ?, ?, 1)', [
       judul || '',
       gambar,
+      cleanLink,
       parseInt(urutan) || 1
     ]);
     cache.delByPrefix('slider:');
@@ -56,8 +74,9 @@ exports.toggle = async (req, res) => {
 };
 
 exports.update = async (req, res) => {
-  const { judul, urutan, aktif, gambar_lama } = req.body;
+  const { judul, urutan, aktif, gambar_lama, link_url } = req.body;
   try {
+    await ensureSliderLinkColumn();
     const [rows] = await db.query('SELECT * FROM slider WHERE id = ?', [req.params.id]);
     if (rows.length === 0) {
       return res.status(404).json({ message: 'Slider tidak ditemukan' });
@@ -65,9 +84,10 @@ exports.update = async (req, res) => {
     const current = rows[0];
     const gambar = req.file ? req.file.filename : (gambar_lama || current.gambar);
     const nextAktif = aktif !== undefined ? (aktif === '1' || aktif === 1 || aktif === true || aktif === 'Aktif' ? 1 : 0) : current.aktif;
+    const nextLink = link_url !== undefined ? (typeof link_url === 'string' && link_url.trim() ? link_url.trim() : null) : current.link_url;
     await db.query(
-      'UPDATE slider SET judul = ?, urutan = ?, aktif = ?, gambar = ? WHERE id = ?',
-      [judul ?? current.judul, parseInt(urutan, 10) || current.urutan, nextAktif, gambar, req.params.id]
+      'UPDATE slider SET judul = ?, urutan = ?, aktif = ?, gambar = ?, link_url = ? WHERE id = ?',
+      [judul ?? current.judul, parseInt(urutan, 10) || current.urutan, nextAktif, gambar, nextLink, req.params.id]
     );
     cache.delByPrefix('slider:');
     res.json({ message: 'Slider berhasil diperbarui' });

@@ -46,7 +46,7 @@ const InformasiSertaMerta = () => {
           {!hasLiveAlert && (
           <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-8 lg:p-12 text-center">
             <div className="max-w-md mx-auto">
-              <img
+              <img loading="lazy" decoding="async"
                 src="/images/undraw_No_data_re_kwbl.png"
                 alt="Tidak Ada Data Informasi Serta Merta"
                 className="w-64 h-auto mx-auto mb-6 object-contain"

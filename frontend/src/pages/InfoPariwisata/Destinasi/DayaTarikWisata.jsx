@@ -60,7 +60,7 @@ const DestinationDetailModal = ({ item, isEn, onClose }) => {
           {/* Foto Utama */}
           <div className="relative h-64 sm:h-80 bg-slate-900 shrink-0 overflow-hidden">
             {imageSrc && !imageFailed ? (
-              <img
+              <img loading="lazy" decoding="async"
                 src={imageSrc}
                 alt={item.judul || 'Daya tarik wisata'}
                 onError={() => setImageFailed(true)}

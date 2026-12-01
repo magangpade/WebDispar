@@ -162,7 +162,7 @@ const Logo = () => {
                   className="card overflow-hidden flex flex-col justify-between"
                 >
                   <div className="bg-slate-50 aspect-video flex items-center justify-center p-6 border-b border-gray-100">
-                    <img
+                    <img loading="lazy" decoding="async"
                       src={item.preview}
                       alt={item.label}
                       className="max-w-full max-h-full object-contain"

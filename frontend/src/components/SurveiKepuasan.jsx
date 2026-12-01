@@ -84,7 +84,7 @@ export const SurveiKepuasan = ({ language = 'ID' }) => {
                 {/* Kolom Kiri: QR Code Card */}
                 <div className="bg-[#F8FAFC] border border-slate-200/90 rounded-2xl p-4 flex flex-col items-center justify-center shrink-0 shadow-sm w-full md:w-48">
                   <div className="bg-white p-2 rounded-xl border border-slate-200/60 shadow-inner">
-                    <img
+                    <img loading="lazy" decoding="async"
                       src="/images/qr-skm-dispar.png"
                       alt="QR Code Survei Kepuasan Masyarakat Dispar Sulteng"
                       className="w-36 h-36 sm:w-38 sm:h-38 object-contain rounded-lg"
@@ -151,7 +151,7 @@ export const SurveiKepuasan = ({ language = 'ID' }) => {
           <div className="absolute inset-0 bg-amber-500/5 opacity-0 group-hover:opacity-100 transition-opacity" />
 
           {/* Logo Wonderful Indonesia */}
-          <img
+          <img loading="lazy" decoding="async"
             src="/images/media_1587964394_logo_wonderful_indonesia.png"
             alt="Wonderful Indonesia"
             className="w-9 h-auto object-contain group-hover:scale-105 transition-transform drop-shadow-xs"

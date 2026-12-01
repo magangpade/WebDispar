@@ -2042,7 +2042,7 @@ const AdminPosterStudio = () => {
                             className={`admin-poster-pick-item ${isPicked ? 'active' : ''}`}
                             onClick={() => handlePickItem(sourceTab, item)}
                           >
-                            <img src={thumb} alt={title} className="admin-poster-pick-thumb" />
+                            <img loading="lazy" decoding="async" src={thumb} alt={title} className="admin-poster-pick-thumb" />
                             <div className="admin-poster-pick-meta">
                               <div className="admin-poster-pick-title">{title}</div>
                               <div className="admin-poster-pick-sub">{sub}</div>

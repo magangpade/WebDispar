@@ -302,12 +302,18 @@ const Hero = () => {
     api.get('/slider')
       .then(({ data }) => {
         if (!mounted || !Array.isArray(data)) return;
-        const active = data.filter((item) => item.gambar).map((item) => ({
-          image: getImageSrc(item.gambar),
-          fallbackImage: '/slider/Slider.jpg',
-          alt: item.judul || 'Banner pariwisata Sulawesi Tengah',
-          title: item.judul || 'Banner pariwisata Sulawesi Tengah',
-        }));
+        const active = data.filter((item) => item.gambar).map((item) => {
+          const rawLink = (item.link_url || '').trim();
+          const isExternal = /^https?:\/\//i.test(rawLink);
+          return {
+            image: getImageSrc(item.gambar),
+            fallbackImage: '/slider/Slider.jpg',
+            alt: item.judul || 'Banner pariwisata Sulawesi Tengah',
+            title: item.judul || 'Banner pariwisata Sulawesi Tengah',
+            link: rawLink || null,
+            isExternal,
+          };
+        });
         if (active.length) {
           setCurrent(0);
           setSlides([SLIDES[0], ...active]);

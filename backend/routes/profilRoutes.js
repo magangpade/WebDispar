@@ -22,8 +22,12 @@ const contactLimiter = rateLimit({
 router.get('/all', getAllProfil);
 router.get('/pejabat', getPejabat);
 router.get('/pejabat/all', getPejabat);
-router.post('/pejabat', verifyToken, isAdmin, upload.single('foto'), createPejabat);
-router.put('/pejabat/:id', verifyToken, isAdmin, upload.single('foto'), updatePejabat);
+const pejabatUpload = upload.fields([
+  { name: 'foto', maxCount: 1 },
+  { name: 'file_pdf', maxCount: 1 },
+]);
+router.post('/pejabat', verifyToken, isAdmin, pejabatUpload, createPejabat);
+router.put('/pejabat/:id', verifyToken, isAdmin, pejabatUpload, updatePejabat);
 router.delete('/pejabat/:id', verifyToken, isAdmin, deletePejabat);
 router.post('/pesan', contactLimiter, createPesanKontak);
 router.get('/pesan', verifyToken, isAdmin, getPesanKontak);

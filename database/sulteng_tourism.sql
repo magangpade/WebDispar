@@ -265,6 +265,7 @@ CREATE TABLE `pejabat` (
   `nip` varchar(30) DEFAULT NULL,
   `jabatan` varchar(150) NOT NULL,
   `foto` varchar(255) DEFAULT NULL,
+  `file_pdf` varchar(255) DEFAULT NULL,
   `urutan` int DEFAULT '0',
   `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`)

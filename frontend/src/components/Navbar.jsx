@@ -10,7 +10,7 @@ import { UI_STRINGS, getNavMenus } from '../utils/translations';
 const DEFAULT_MENUS = getNavMenus('ID', false);
 
 const LogoSymbol = ({ className = 'h-11 sm:h-12 md:h-14 w-auto object-contain' }) => (
-  <img
+  <img decoding="async"
     src="/dinas-pariwisata-logo-clean.png?v=clean"
     alt="Logo Dinas Pariwisata"
     className={`${className} shrink-0 drop-shadow-md select-none`}

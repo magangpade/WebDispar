@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { MapPin, Mail, Phone, X } from 'lucide-react';
+import { MapPin, Mail, Phone, X, ExternalLink } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { UI_STRINGS } from '../utils/translations';
 
@@ -30,11 +30,23 @@ const FaTiktok = ({ className }) => (
   </svg>
 );
 
+const RELATED_SITES = [
+  {
+    label: 'Berani Kamaimo',
+    href: 'https://beranikamaimo.sultengprov.go.id/',
+  },
+  {
+    label: 'Cekidot',
+    href: 'https://cekidot.dispar.my.id/',
+  },
+];
+
 const Footer = () => {
   const { language } = useLanguage();
   const strings = UI_STRINGS[language] || UI_STRINGS.ID;
   const isEn = language === 'EN';
   const [activeInfo, setActiveInfo] = useState(null);
+  const externalSiteLabel = strings.openExternalSite || (isEn ? 'Open site in new tab' : 'Buka situs di tab baru');
 
   return (
     <footer
@@ -42,8 +54,8 @@ const Footer = () => {
       style={{ background: 'var(--theme-gradient-vertical, linear-gradient(to bottom, #5C2180, #143D8F))' }}
     >
       <div className="max-w-7xl mx-auto flex flex-col gap-10">
-        {/* 4 Kolom Utama */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 pb-10 border-b border-white/10">
+        {/* 5 Kolom Utama */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-8 pb-10 border-b border-white/10">
           {/* Kolom 1: Quick Links */}
           <div className="flex flex-col gap-3">
             <h3 className="font-bold text-[#FBBF24] text-sm flex items-center gap-2">
@@ -91,7 +103,32 @@ const Footer = () => {
             </div>
           </div>
 
-          {/* Kolom 3: Alamat & Kontak Resmi */}
+          {/* Kolom 3: Situs Terkait */}
+          <div className="flex flex-col gap-3">
+            <h3 className="font-bold text-[#FBBF24] text-sm flex items-center gap-2">
+              <span className="w-2 h-2 rounded-full bg-[#FBBF24]" />
+              {strings.relatedSites || 'Situs Terkait'}
+            </h3>
+            <div className="flex flex-col gap-2 text-xs text-slate-300">
+              {RELATED_SITES.map((site) => (
+                <a
+                  key={site.href}
+                  href={site.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  title={`${site.label} - ${externalSiteLabel}`}
+                  aria-label={`${site.label} (${externalSiteLabel})`}
+                  className="text-slate-300 hover:text-amber-300 transition-colors inline-flex items-center gap-1.5 w-fit group"
+                >
+                  <span className="text-amber-400 text-xs">›</span>
+                  <span>{site.label}</span>
+                  <ExternalLink className="w-3 h-3 opacity-60 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all" />
+                </a>
+              ))}
+            </div>
+          </div>
+
+          {/* Kolom 4: Alamat & Kontak Resmi */}
           <div className="flex flex-col gap-3">
             <h3 className="font-bold text-[#FBBF24] text-sm flex items-center gap-2">
               <span className="w-2 h-2 rounded-full bg-[#FBBF24]" />
@@ -125,7 +162,7 @@ const Footer = () => {
             </div>
           </div>
 
-          {/* Kolom 4: Media Sosial Resmi */}
+          {/* Kolom 5: Media Sosial Resmi */}
           <div className="flex flex-col gap-3">
             <h3 className="font-bold text-[#FBBF24] text-sm flex items-center gap-2">
               <span className="w-2 h-2 rounded-full bg-[#FBBF24]" />
@@ -256,6 +293,27 @@ const Footer = () => {
                       › {item.label}
                     </Link>
                   ))}
+                </div>
+                <div className="pt-3 border-t border-slate-100">
+                  <p className="text-xs font-bold text-slate-800 mb-2">
+                    {strings.relatedSites || 'Situs Terkait'}
+                  </p>
+                  <div className="grid grid-cols-2 gap-2">
+                    {RELATED_SITES.map((site) => (
+                      <a
+                        key={site.href}
+                        href={site.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        title={`${site.label} - ${externalSiteLabel}`}
+                        aria-label={`${site.label} (${externalSiteLabel})`}
+                        className="text-xs font-medium text-[#1F5BA6] hover:underline py-1 inline-flex items-center gap-1"
+                      >
+                        › {site.label}
+                        <ExternalLink className="w-3 h-3" />
+                      </a>
+                    ))}
+                  </div>
                 </div>
               </div>
             )}

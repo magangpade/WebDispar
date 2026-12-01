@@ -171,7 +171,7 @@ export const Sidebar = ({ isMobileOpen, setIsMobileOpen, language: propLanguage,
         {/* Logo Branding & Mobile Close Button */}
         <div className="flex items-center justify-between pb-4 border-b border-white/10">
           <Link to="/" onClick={handleLogoClick} className="flex items-center gap-3 group">
-            <img
+            <img loading="lazy" decoding="async"
               src="/dinas pariwisata-COLOR WHITE.png"
               alt="Logo Dinas Pariwisata Sulteng"
               className="w-10 h-auto object-contain drop-shadow"

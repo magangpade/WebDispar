@@ -437,7 +437,7 @@ const Dashboard = () => {
             <div className="admin-showcase-photos">
               {SHOWCASE_SPOTS.map((spot) => (
                 <Link key={spot.name} to={spot.to} className="admin-showcase-photo">
-                  <img src={spot.img} alt={spot.name} />
+                  <img loading="lazy" decoding="async" src={spot.img} alt={spot.name} />
                   <span>
                     <span className="admin-photo-name">{spot.name}</span>
                     <span className="admin-photo-loc">{spot.loc}</span>
@@ -446,7 +446,7 @@ const Dashboard = () => {
               ))}
             </div>
             <Link to="/portal-internal-dispar/dtw" className="admin-showcase-office">
-              <img src="/images/Tugu_Perdamaian_Palu.jpg" alt="Monumen Nosarara Nosabatutu Kota Palu" />
+              <img loading="lazy" decoding="async" src="/images/Tugu_Perdamaian_Palu.jpg" alt="Monumen Nosarara Nosabatutu Kota Palu" />
               <span>
                 <span className="admin-photo-name">Monumen Nosarara Nosabatutu</span>
                 <span className="admin-photo-loc">Ikon Kota Palu · Sulawesi Tengah</span>
@@ -549,7 +549,7 @@ const Dashboard = () => {
                     <Link key={b.id} to="/portal-internal-dispar/berita" className="admin-news-item">
                       <span className="admin-thumb">
                         {b.gambar ? (
-                          <img
+                          <img loading="lazy" decoding="async"
                             src={getImageSrc(b.gambar, '/images/admin/danau-lindu.jpg')}
                             alt={b.judul}
                             onError={(e) => {
