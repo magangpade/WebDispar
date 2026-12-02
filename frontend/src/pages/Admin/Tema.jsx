@@ -19,6 +19,44 @@ import { SeasonalIcon } from '../../components/SeasonalIcon';
 import { AdminLayout, AdminPageShell, useAdminToast } from './components/AdminUI';
 import { SCALE, SPRING } from './adminMotion';
 
+const makeSvgPattern = (inner) =>
+  `url("data:image/svg+xml,${encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40">${inner}</svg>`
+  )}")`;
+
+const RELIGIOUS_PATTERNS = {
+  ramadhan: makeSvgPattern(
+    '<path d="M20 4l3.2 8.8L32 16l-8.8 3.2L20 28l-3.2-8.8L8 16l8.8-3.2z" fill="none" stroke="rgba(255,255,255,0.18)" stroke-width="1.2"/><circle cx="20" cy="16" r="2.2" fill="rgba(255,255,255,0.16)"/>'
+  ),
+  iduladha: makeSvgPattern(
+    '<path d="M20 5c6 5 10 10 10 16a10 10 0 01-20 0c0-6 4-11 10-16z" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="1.2"/><circle cx="20" cy="22" r="3" fill="none" stroke="rgba(255,255,255,0.14)" stroke-width="1"/>'
+  ),
+  natal: makeSvgPattern(
+    '<path d="M20 4v32M4 20h32M9 9l22 22M31 9L9 31" stroke="rgba(255,255,255,0.16)" stroke-width="1.1" stroke-linecap="round"/><circle cx="20" cy="20" r="3" fill="rgba(255,255,255,0.18)"/>'
+  ),
+  imlek: makeSvgPattern(
+    '<rect x="8" y="8" width="24" height="24" rx="4" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="1.2"/><circle cx="20" cy="20" r="6" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="1.2"/><path d="M20 8v6M20 26v6M8 20h6M26 20h6" stroke="rgba(255,255,255,0.15)" stroke-width="1.1"/>'
+  ),
+  nyepi: makeSvgPattern(
+    '<circle cx="20" cy="20" r="11" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="1.1"/><circle cx="20" cy="20" r="5" fill="none" stroke="rgba(255,255,255,0.18)" stroke-width="1.1"/><path d="M20 5v4M20 31v4M5 20h4M31 20h4" stroke="rgba(255,255,255,0.16)" stroke-width="1.2"/>'
+  ),
+  waisak: makeSvgPattern(
+    '<path d="M20 8c3 5 3 11 0 16-3-5-3-11 0-16zm0 16c5-3 11-3 16 0-5 3-11 3-16 0zm0 0c-5-3-11-3-16 0 5 3 11 3 16 0z" fill="none" stroke="rgba(255,255,255,0.17)" stroke-width="1.1"/>'
+  ),
+};
+
+const getReligiousPattern = (key) => {
+  if (!key) return null;
+  const k = String(key).toLowerCase();
+  if (k.includes('ramadhan') || k.includes('crescent') || k.includes('moon')) return RELIGIOUS_PATTERNS.ramadhan;
+  if (k.includes('iduladha') || k.includes('mosque')) return RELIGIOUS_PATTERNS.iduladha;
+  if (k.includes('natal') || k.includes('tree') || k.includes('sparkle')) return RELIGIOUS_PATTERNS.natal;
+  if (k.includes('imlek') || k.includes('lantern')) return RELIGIOUS_PATTERNS.imlek;
+  if (k.includes('nyepi') || k.includes('om')) return RELIGIOUS_PATTERNS.nyepi;
+  if (k.includes('waisak') || k.includes('lotus')) return RELIGIOUS_PATTERNS.waisak;
+  return null;
+};
+
 const PRESET_CATEGORIES = [
   {
     id: 'default',
@@ -523,7 +561,14 @@ const AdminTemaContent = () => {
                     <div
                       className="admin-tema-preview"
                       style={{
-                        background: `linear-gradient(135deg, ${preset.primary}, ${preset.secondary} 55%, ${preset.accent})`,
+                        backgroundImage: (() => {
+                          const pat = getReligiousPattern(preset.nama) || getReligiousPattern(preset.badge_icon);
+                          const grad = `linear-gradient(135deg, ${preset.primary}, ${preset.secondary} 55%, ${preset.accent})`;
+                          return pat ? `${pat}, ${grad}` : grad;
+                        })(),
+                        backgroundSize: (getReligiousPattern(preset.nama) || getReligiousPattern(preset.badge_icon))
+                          ? '34px 34px, cover'
+                          : undefined,
                       }}
                     >
                       <span />
@@ -691,7 +736,12 @@ const AdminTemaContent = () => {
               <div
                 className="pv-pub-navbar"
                 style={{
-                  background: `linear-gradient(to right, ${form.primary_color}, ${form.secondary_color}, ${form.accent_color})`,
+                  backgroundImage: (() => {
+                    const pat = getReligiousPattern(form.badge_icon) || getReligiousPattern(form.seasonal_badge);
+                    const grad = `linear-gradient(to right, ${form.primary_color}, ${form.secondary_color}, ${form.accent_color})`;
+                    return pat ? `${pat}, ${grad}` : grad;
+                  })(),
+                  backgroundSize: (getReligiousPattern(form.badge_icon) || getReligiousPattern(form.seasonal_badge)) ? '36px 36px, cover' : undefined,
                 }}
               >
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -829,7 +879,12 @@ const AdminTemaContent = () => {
               <div
                 className="pv-pub-footer"
                 style={{
-                  background: `linear-gradient(to bottom, ${form.accent_color}, ${form.secondary_color}, ${form.primary_color})`,
+                  backgroundImage: (() => {
+                    const pat = getReligiousPattern(form.badge_icon) || getReligiousPattern(form.seasonal_badge);
+                    const grad = `linear-gradient(to bottom, ${form.accent_color}, ${form.secondary_color}, ${form.primary_color})`;
+                    return pat ? `${pat}, ${grad}` : grad;
+                  })(),
+                  backgroundSize: (getReligiousPattern(form.badge_icon) || getReligiousPattern(form.seasonal_badge)) ? '36px 36px, cover' : undefined,
                 }}
               >
                 <div>
