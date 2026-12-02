@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import Sidebar from './Sidebar';
 import Navbar from './Navbar';
 import Footer from './Footer';
@@ -6,9 +7,13 @@ import StatistikPengunjung from './StatistikPengunjung';
 import BackToTop from './BackToTop';
 import SurveiKepuasan from './SurveiKepuasan';
 import PortalGuidanceTour from './PortalGuidanceTour';
+import { useTheme } from '../context/ThemeContext';
 
 export const MainLayout = ({ children, language, setLanguage }) => {
   const [isMobileOpen, setIsMobileOpen] = useState(false);
+  const { isOriginal } = useTheme();
+  const location = useLocation();
+  const isHome = location.pathname === '/';
 
   return (
     <div className="min-h-screen bg-[#F8FAFC] text-slate-900 flex flex-col w-full antialiased selection:bg-amber-500 selection:text-slate-950">
@@ -36,7 +41,7 @@ export const MainLayout = ({ children, language, setLanguage }) => {
       )}
 
       {/* Konten Utama Full-Width di Laptop */}
-      <main className="flex-1 w-full overflow-x-hidden">
+      <main className={`flex-1 w-full overflow-x-hidden ${isOriginal && !isHome ? 'pt-20' : ''}`}>
         {children}
       </main>
 

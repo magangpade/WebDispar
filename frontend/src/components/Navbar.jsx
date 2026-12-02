@@ -197,7 +197,7 @@ const DropdownPanel = ({ items, onClose }) => {
 };
 
 export const Navbar = ({ onToggleMobile, language: propLanguage, setLanguage: propSetLanguage }) => {
-  const { theme } = useTheme();
+  const { theme, isOriginal } = useTheme();
   const { language: contextLang, setLanguage: contextSetLang } = useLanguage();
   const language = propLanguage || contextLang || 'ID';
   const setLanguage = propSetLanguage || contextSetLang;
@@ -210,15 +210,19 @@ export const Navbar = ({ onToggleMobile, language: propLanguage, setLanguage: pr
   const [scrolled, setScrolled] = useState(false);
   const location = useLocation();
   const navRef = useRef(null);
+  const isHome = location.pathname === '/';
+  const light = !isOriginal || (isHome && !scrolled);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 40);
+    onScroll();
     window.addEventListener('scroll', onScroll);
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
   useEffect(() => {
     setActiveMenu(null);
+    setScrolled(window.scrollY > 40);
   }, [location.pathname]);
 
   // Click outside listener persis WebDispar Original
@@ -261,11 +265,23 @@ export const Navbar = ({ onToggleMobile, language: propLanguage, setLanguage: pr
     <>
       <header
         ref={navRef}
-        className="sticky top-0 z-40 w-full flex justify-center transition-all duration-300 backdrop-blur-md border-b border-white/20 shadow-md"
-        style={{
-          background: 'var(--theme-gradient, linear-gradient(to right, #1F5BA6, #383087, #5C2180))',
-          opacity: 0.96
-        }}
+        className={
+          isOriginal
+            ? `fixed top-0 left-0 right-0 z-40 w-full flex justify-center transition-all duration-300 ${
+                light
+                  ? 'bg-white/10 backdrop-blur-xl backdrop-saturate-150 border-b border-white/20 shadow-[0_8px_32px_rgba(0,0,0,0.18)]'
+                  : 'bg-white/65 backdrop-blur-2xl backdrop-saturate-150 border-b border-white/60 shadow-[0_8px_32px_rgba(11,25,44,0.12)]'
+              }`
+            : 'sticky top-0 z-40 w-full flex justify-center transition-all duration-300 backdrop-blur-md border-b border-white/20 shadow-md'
+        }
+        style={
+          isOriginal
+            ? undefined
+            : {
+                background: 'var(--theme-gradient, linear-gradient(to right, #1F5BA6, #383087, #5C2180))',
+                opacity: 0.96
+              }
+        }
       >
         <div className="flex max-w-7xl h-20 items-center justify-between px-3 sm:px-4 md:px-6 w-full">
           {/* Logo */}
@@ -282,19 +298,31 @@ export const Navbar = ({ onToggleMobile, language: propLanguage, setLanguage: pr
               )}
             </div>
             <div className="flex flex-col justify-center">
-              <span className="font-black text-lg md:text-xl tracking-tight leading-tight text-white whitespace-nowrap">
+              <span className={`font-black text-lg md:text-xl tracking-tight leading-tight whitespace-nowrap transition-colors ${light ? 'text-white' : 'text-[#0B192C]'}`}>
                 {strings.deptName || 'Dinas Pariwisata'}
               </span>
-              <span className="font-bold text-amber-400 text-[9px] sm:text-[10px] md:text-[11px] tracking-wider uppercase whitespace-nowrap leading-tight">
+              <span className={`font-bold text-[9px] sm:text-[10px] md:text-[11px] tracking-wider uppercase whitespace-nowrap leading-tight transition-colors ${light ? 'text-amber-400' : 'text-amber-600'}`}>
                 {strings.provinceName || 'PROVINSI SULAWESI TENGAH'}
               </span>
             </div>
           </Link>
 
-          {/* Desktop Nav in Glassy Pill (Warna Ungu & Kaca Sesuai WebDispar Original) */}
-          <nav data-tour="nav-menus" className="hidden lg:inline-flex items-center gap-1 p-1 rounded-full border border-white/20 bg-white/15 backdrop-blur-sm shadow-inner transition-all duration-300">
+          {/* Desktop Nav in Glassy Pill (Full Glassmorphism) */}
+          <nav
+            data-tour="nav-menus"
+            className={`hidden lg:inline-flex items-center gap-1 p-1 rounded-full border backdrop-blur-md shadow-inner transition-all duration-300 ${
+              isOriginal
+                ? light
+                  ? 'border-white/25 bg-white/15 shadow-[inset_0_1px_0_rgba(255,255,255,0.28)]'
+                  : 'border-[#0B192C]/10 bg-[#0B192C]/5'
+                : 'border-white/20 bg-white/15 backdrop-blur-sm'
+            }`}
+          >
             {menus.map((menu, idx) => {
               const active = isActive(menu);
+              const inactiveNavCls = light
+                ? 'text-white hover:bg-white/20'
+                : 'text-slate-800 hover:bg-[#0B192C]/10';
               if (menu.children) {
                 return (
                   <div key={idx} style={{ position: 'relative' }}>
@@ -304,7 +332,7 @@ export const Navbar = ({ onToggleMobile, language: propLanguage, setLanguage: pr
                       className={`px-4 py-1.5 rounded-full text-xs font-bold transition-all inline-flex items-center gap-1 ${
                         activeMenu === idx
                           ? 'bg-amber-500 text-slate-950 shadow-sm'
-                          : 'text-white hover:bg-white/20'
+                          : inactiveNavCls
                       }`}
                     >
                       <span>{menu.label}</span>
@@ -334,7 +362,7 @@ export const Navbar = ({ onToggleMobile, language: propLanguage, setLanguage: pr
                     rel="noopener noreferrer"
                     onClick={closeAll}
                     className={`px-4 py-1.5 rounded-full text-xs font-bold transition-all ${
-                      active ? 'bg-amber-500 text-slate-950 shadow-sm' : 'text-white hover:bg-white/20'
+                      active ? 'bg-amber-500 text-slate-950 shadow-sm' : inactiveNavCls
                     }`}
                   >
                     {menu.label}
@@ -347,7 +375,7 @@ export const Navbar = ({ onToggleMobile, language: propLanguage, setLanguage: pr
                   to={menu.path}
                   onClick={(e) => handleMenuClick(e, menu)}
                   className={`px-4 py-1.5 rounded-full text-xs font-bold transition-all ${
-                    active ? 'bg-amber-500 text-slate-950 shadow-sm' : 'text-white hover:bg-white/20'
+                    active ? 'bg-amber-500 text-slate-950 shadow-sm' : inactiveNavCls
                   }`}
                 >
                   {menu.label}
@@ -363,11 +391,22 @@ export const Navbar = ({ onToggleMobile, language: propLanguage, setLanguage: pr
               onClick={() => setIsSearchOpen(true)}
               aria-label="Search"
               data-tour="search-btn"
-              className="w-9 h-9 rounded-full border border-white/30 flex items-center justify-center hover:bg-white/20 text-white transition-colors"
+              className={`w-9 h-9 rounded-full border flex items-center justify-center transition-colors ${
+                light
+                  ? 'border-white/30 hover:bg-white/20 text-white'
+                  : 'border-slate-300/80 bg-white/40 hover:bg-white/70 text-[#0B192C]'
+              }`}
             >
-              <Search className="w-4 h-4 text-white" />
+              <Search className={`w-4 h-4 ${light ? 'text-white' : 'text-[#0B192C]'}`} />
             </button>
-            <div data-tour="lang-toggle" className="hidden md:inline-flex items-center gap-1 rounded-full px-1 py-0.5 border border-white/20 bg-white/15 backdrop-blur-sm transition-all duration-300">
+            <div
+              data-tour="lang-toggle"
+              className={`hidden md:inline-flex items-center gap-1 rounded-full px-1 py-0.5 border backdrop-blur-md transition-all duration-300 ${
+                light
+                  ? 'border-white/25 bg-white/15'
+                  : 'border-slate-300/70 bg-white/50'
+              }`}
+            >
               {['ID', 'EN'].map((lang, i) => (
                 <span key={lang} className="inline-flex items-center gap-1">
                   <button
@@ -376,12 +415,14 @@ export const Navbar = ({ onToggleMobile, language: propLanguage, setLanguage: pr
                     className={`px-2.5 py-1 rounded-full text-[11px] font-bold transition-all ${
                       language === lang
                         ? 'bg-amber-500 text-slate-900 shadow-sm'
-                        : 'text-white/80 hover:text-white'
+                        : light
+                          ? 'text-white/80 hover:text-white'
+                          : 'text-slate-700 hover:text-[#0B192C]'
                     }`}
                   >
                     {lang}
                   </button>
-                  {i === 0 && <span className="text-white/40 text-[10px]">/</span>}
+                  {i === 0 && <span className={`text-[10px] ${light ? 'text-white/40' : 'text-slate-400'}`}>/</span>}
                 </span>
               ))}
             </div>
@@ -390,7 +431,9 @@ export const Navbar = ({ onToggleMobile, language: propLanguage, setLanguage: pr
               onClick={onToggleMobile}
               data-tour="mobile-menu"
               aria-label={isEn ? 'Open navigation menu' : 'Buka menu navigasi'}
-              className="lg:hidden p-2 text-white hover:bg-white/10 rounded-xl transition-colors"
+              className={`lg:hidden p-2 rounded-xl transition-colors ${
+                light ? 'text-white hover:bg-white/10' : 'text-[#0B192C] hover:bg-slate-900/10'
+              }`}
             >
               <Menu size={24} />
             </button>

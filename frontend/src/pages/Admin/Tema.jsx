@@ -14,7 +14,7 @@ import {
   User,
 } from 'lucide-react';
 import api from '../../services/api';
-import { useTheme } from '../../context/ThemeContext';
+import { isOriginalTheme, useTheme } from '../../context/ThemeContext';
 import { SeasonalIcon } from '../../components/SeasonalIcon';
 import { AdminLayout, AdminPageShell, useAdminToast } from './components/AdminUI';
 import { SCALE, SPRING } from './adminMotion';
@@ -46,14 +46,15 @@ const PRESET_CATEGORIES = [
         seasonal_badge: '',
       },
       {
-        nama: 'WebDispar Original (Navy & Emas)',
-        desc: 'Biru laut, navy malam (#0B192C), emas amber — Palet asli WebDispar Original.',
+        nama: 'WebDispar Original',
+        desc: 'Navy malam solid (#0B192C), biru langit (#0284C7), emas (#F59E0B) + Navbar full glassy modern.',
         primary: '#0284C7',
-        secondary: '#102A43',
+        secondary: '#0B192C',
         accent: '#0B192C',
         highlight: '#F59E0B',
         badge_icon: 'none',
         seasonal_badge: '',
+        isOriginal: true,
       },
     ],
   },
@@ -427,11 +428,14 @@ const AdminTemaContent = () => {
     }
   };
 
+  const isOriginalPreview = isOriginalTheme(form);
   const previewVars = {
     '--blue': form.primary_color,
     '--purple': form.accent_color,
     '--amber': form.highlight_color,
-    '--grad': `linear-gradient(135deg, ${form.primary_color}, ${form.secondary_color} 55%, ${form.accent_color})`,
+    '--grad': isOriginalPreview
+      ? '#0b192c'
+      : `linear-gradient(135deg, ${form.primary_color}, ${form.secondary_color} 55%, ${form.accent_color})`,
   };
 
   return (
@@ -531,7 +535,10 @@ const AdminTemaContent = () => {
                     <div
                       className="admin-tema-preview"
                       style={{
-                        background: `linear-gradient(135deg, ${preset.primary}, ${preset.secondary} 55%, ${preset.accent})`,
+                        background: preset.isOriginal
+                          ? '#0B192C'
+                          : `linear-gradient(135deg, ${preset.primary}, ${preset.secondary} 55%, ${preset.accent})`,
+                        boxShadow: preset.isOriginal ? 'inset 0 10px 0 rgba(255,255,255,0.14)' : undefined,
                       }}
                     >
                       <span />
@@ -696,9 +703,17 @@ const AdminTemaContent = () => {
               {/* Navbar Publik */}
               <div
                 className="pv-pub-navbar"
-                style={{
-                  background: `linear-gradient(to right, ${form.primary_color}, ${form.secondary_color}, ${form.accent_color})`,
-                }}
+                style={
+                  isOriginalPreview
+                    ? {
+                        background: 'rgba(11, 25, 44, 0.42)',
+                        backdropFilter: 'blur(12px)',
+                        borderBottom: '1px solid rgba(255, 255, 255, 0.22)',
+                      }
+                    : {
+                        background: `linear-gradient(to right, ${form.primary_color}, ${form.secondary_color}, ${form.accent_color})`,
+                      }
+                }
               >
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                   <img loading="lazy" decoding="async"
@@ -835,7 +850,9 @@ const AdminTemaContent = () => {
               <div
                 className="pv-pub-footer"
                 style={{
-                  background: `linear-gradient(to bottom, ${form.accent_color}, ${form.secondary_color}, ${form.primary_color})`,
+                  background: isOriginalPreview
+                    ? '#0B192C'
+                    : `linear-gradient(to bottom, ${form.accent_color}, ${form.secondary_color}, ${form.primary_color})`,
                 }}
               >
                 <div>

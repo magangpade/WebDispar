@@ -11,8 +11,26 @@ const DEFAULT_THEME = {
   seasonal_badge: ''
 };
 
+export const isOriginalTheme = (t) =>
+  String(t?.nama_tema || '').toLowerCase().startsWith('webdispar original');
+
+const ORIGINAL_PRIMARY_SCALE = {
+  50: '#f0f9ff',
+  100: '#e0f2fe',
+  200: '#bae6fd',
+  300: '#7dd3fc',
+  400: '#38bdf8',
+  500: '#0ea5e9',
+  600: '#0284c7',
+  700: '#0369a1',
+  800: '#075985',
+  900: '#0c4a6e',
+  950: '#082f49',
+};
+
 const ThemeContext = createContext({
   theme: DEFAULT_THEME,
+  isOriginal: false,
   loading: false,
   updateThemeState: () => {},
   fetchTheme: () => {}
@@ -32,6 +50,39 @@ export const ThemeProvider = ({ children }) => {
   const applyCssVariables = (t) => {
     if (!t) return;
     const root = document.documentElement;
+    const original = isOriginalTheme(t);
+    root.dataset.themeMode = original ? 'original' : 'default';
+
+    if (original) {
+      // Exact WebDispar Original palette: solid #0B192C midnight navy + #0284C7 sky + #F59E0B/#FACC15 amber gold (no gradient mix)
+      root.style.setProperty('--color-primary', '#0284c7');
+      root.style.setProperty('--color-secondary', '#0b192c');
+      root.style.setProperty('--color-accent', '#0b192c');
+      root.style.setProperty('--color-highlight', '#f59e0b');
+
+      Object.entries(ORIGINAL_PRIMARY_SCALE).forEach(([step, hex]) => {
+        root.style.setProperty(`--color-primary-${step}`, hex);
+      });
+
+      root.style.setProperty('--color-navy-700', '#334e68');
+      root.style.setProperty('--color-navy-800', '#243b53');
+      root.style.setProperty('--color-navy-900', '#102a43');
+      root.style.setProperty('--color-navy-950', '#0a1929');
+
+      root.style.setProperty('--color-gold-400', '#facc15');
+      root.style.setProperty('--color-gold-500', '#eab308');
+
+      root.style.setProperty('--blue', '#0284c7');
+      root.style.setProperty('--purple', '#0b192c');
+      root.style.setProperty('--amber', '#f59e0b');
+      root.style.setProperty('--grad', '#0b192c');
+
+      root.style.setProperty('--theme-gradient', '#0b192c');
+      root.style.setProperty('--theme-gradient-vertical', '#0b192c');
+      root.style.setProperty('--theme-gradient-diagonal', '#0b192c');
+      return;
+    }
+
     const p = t.primary_color || '#1F5BA6';
     const s = t.secondary_color || '#383087';
     const a = t.accent_color || '#5C2180';
@@ -103,7 +154,7 @@ export const ThemeProvider = ({ children }) => {
   }, []);
 
   return (
-    <ThemeContext.Provider value={{ theme, loading, updateThemeState, fetchTheme }}>
+    <ThemeContext.Provider value={{ theme, isOriginal: isOriginalTheme(theme), loading, updateThemeState, fetchTheme }}>
       {children}
     </ThemeContext.Provider>
   );
