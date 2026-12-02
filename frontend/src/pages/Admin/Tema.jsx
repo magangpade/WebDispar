@@ -83,6 +83,16 @@ const PRESET_CATEGORIES = [
         badge_icon: 'none',
         seasonal_badge: '',
       },
+      {
+        nama: 'Teluk Tomini Emerald',
+        desc: 'Toska zamrud pesisir dan laut tropis Sulawesi Tengah.',
+        primary: '#0F766E',
+        secondary: '#115E59',
+        accent: '#134E4A',
+        highlight: '#2DD4BF',
+        badge_icon: 'none',
+        seasonal_badge: '',
+      },
     ],
   },
   {
