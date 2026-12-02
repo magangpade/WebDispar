@@ -1,17 +1,80 @@
+import { useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { ArrowRight, Compass } from 'lucide-react';
 import PageHeader from '../../components/PageHeader';
 import { motion } from 'framer-motion';
+import api from '../../services/api';
+import useContentEffect from '../../hooks/useContentEffect';
+
+const DEFAULT_VISI = 'Berani Mewujudkan Sulawesi Tengah sebagai Wilayah Pertanian dan Industri yang Maju dan Berkelanjutan 2025-2029.';
+
+const DEFAULT_MISI = [
+  'Mewujudkan masyarakat sehat, cerdas dan sejahtera melalui pemenuhan kebutuhan dasar dan penyediaan lapangan kerja.',
+  'Mewujudkan masyarakat bahagia dan produktif melalui peningkatan ekonomi berbasis potensi unggulan daerah dan pemberdayaan ekonomi kerakyatan yang berkeadilan.',
+  'Mewujudkan pembangunan infrastruktur berbasis lingkungan dan tata ruang yang berkelanjutan berorientasi pada konektivitas antar wilayah dan antar sektor.',
+  'Meningkatkan tata kelola pemerintahan bersih, inovatif, kolaboratif serta keamanan daerah yang tangguh berlandaskan nilai religius dan kearifan lokal.',
+];
+
+const DEFAULT_TUJUAN = {
+  judul: 'Meningkatnya PDRB Sektor Unggulan Pariwisata dan Ekonomi Kreatif',
+  deskripsi:
+    'Tujuan ini ditetapkan sebagai pedoman dalam perencanaan, pelaksanaan, serta evaluasi berbagai program dan kegiatan yang bertujuan untuk meningkatkan kualitas layanan, daya saing, serta kontribusi pada sektor pariwisata dan ekonomi kreatif terhadap pembangunan daerah.',
+};
+
+const toPlainLines = (raw = '') =>
+  String(raw)
+    .replace(/<\s*br\s*\/?>/gi, '\n')
+    .replace(/<\/(p|div|li|h[1-6])>/gi, '\n')
+    .replace(/<[^>]+>/g, '')
+    .replace(/&nbsp;/g, ' ')
+    .replace(/&amp;/g, '&')
+    .split(/\r?\n/)
+    .map((line) => line.trim());
+
+// Format yang ditulis Admin:
+// VISI:\n<kalimat visi>\n\nMISI:\n1. ...\n2. ...\n\nTUJUAN STRATEGIS:\n<judul>\n<penjelasan>
+const parseVisiMisi = (raw) => {
+  const sections = { visi: [], misi: [], tujuan: [] };
+  let current = null;
+  toPlainLines(raw).forEach((line) => {
+    const head = line.match(/^(VISI|MISI|TUJUAN\s+STRATEGIS)\s*:?\s*(.*)$/i);
+    if (head) {
+      const key = head[1].toUpperCase();
+      current = key === 'VISI' ? 'visi' : key === 'MISI' ? 'misi' : 'tujuan';
+      if (head[2]) sections[current].push(head[2]);
+      return;
+    }
+    if (current && line) sections[current].push(line);
+  });
+
+  const visi = sections.visi.join(' ').replace(/^["“]|["”]$/g, '').trim();
+  const misi = sections.misi.map((l) => l.replace(/^(\d+[.)]|[-•*])\s*/, '').trim()).filter(Boolean);
+  const [tujuanJudul, ...tujuanRest] = sections.tujuan;
+  return {
+    visi,
+    misi,
+    tujuan: tujuanJudul ? { judul: tujuanJudul, deskripsi: tujuanRest.join(' ') } : null,
+  };
+};
 
 const VisiMisi = () => {
-  const visi = 'Berani Mewujudkan Sulawesi Tengah sebagai Wilayah Pertanian dan Industri yang Maju dan Berkelanjutan 2025-2029.';
+  const [visi, setVisi] = useState(DEFAULT_VISI);
+  const [misi, setMisi] = useState(DEFAULT_MISI);
+  const [tujuan, setTujuan] = useState(DEFAULT_TUJUAN);
 
-  const misi = [
-    'Mewujudkan masyarakat sehat, cerdas dan sejahtera melalui pemenuhan kebutuhan dasar dan penyediaan lapangan kerja.',
-    'Mewujudkan masyarakat bahagia dan produktif melalui peningkatan ekonomi berbasis potensi unggulan daerah dan pemberdayaan ekonomi kerakyatan yang berkeadilan.',
-    'Mewujudkan pembangunan infrastruktur berbasis lingkungan dan tata ruang yang berkelanjutan berorientasi pada konektivitas antar wilayah dan antar sektor.',
-    'Meningkatkan tata kelola pemerintahan bersih, inovatif, kolaboratif serta keamanan daerah yang tangguh berlandaskan nilai religius dan kearifan lokal.',
-  ];
+  useContentEffect(() => {
+    api
+      .get('/profil/visi_misi')
+      .then((res) => {
+        const row = Array.isArray(res.data) ? res.data[0] : null;
+        if (!row?.konten) return;
+        const parsed = parseVisiMisi(row.konten);
+        setVisi(parsed.visi || DEFAULT_VISI);
+        setMisi(parsed.misi.length > 0 ? parsed.misi : DEFAULT_MISI);
+        setTujuan(parsed.tujuan || DEFAULT_TUJUAN);
+      })
+      .catch(() => {});
+  }, []);
 
   return (
     <>
@@ -92,14 +155,13 @@ const VisiMisi = () => {
               </h3>
             </div>
             <p className="text-xl lg:text-2xl font-semibold text-navy-900 mb-4">
-              Meningkatnya PDRB Sektor Unggulan Pariwisata dan Ekonomi Kreatif
+              {tujuan.judul}
             </p>
-            <p className="text-gray-600 leading-relaxed">
-              Tujuan ini ditetapkan sebagai pedoman dalam perencanaan, pelaksanaan, serta
-              evaluasi berbagai program dan kegiatan yang bertujuan untuk meningkatkan kualitas
-              layanan, daya saing, serta kontribusi pada sektor pariwisata dan ekonomi kreatif
-              terhadap pembangunan daerah.
-            </p>
+            {tujuan.deskripsi && (
+              <p className="text-gray-600 leading-relaxed">
+                {tujuan.deskripsi}
+              </p>
+            )}
           </motion.div>
         </div>
       </section>

@@ -7,6 +7,11 @@ import {
 } from 'lucide-react';
 import { motion } from 'framer-motion';
 import PageHeader from '../../components/PageHeader';
+import api from '../../services/api';
+import useContentEffect from '../../hooks/useContentEffect';
+
+const TUPOKSI_LINK_REGEX =
+  /(Peraturan Gubernur Sulawesi Tengah Nomor 57 Tahun 2022|Peraturan Gubernur Nomor 6 Tahun 2024|membantu Gubernur dalam melaksanakan urusan pemerintahan di bidang pariwisata dan ekonomi kreatif yang menjadi kewenangan daerah)/;
 
 const Tupoksi = () => {
   // Dua berkas resmi otentik yang berbeda untuk masing-masing regulasi
@@ -15,6 +20,47 @@ const Tupoksi = () => {
 
   const [activePreviewPdf, setActivePreviewPdf] = useState(pdfPergub6);
   const [showPreview, setShowPreview] = useState(false);
+  const [tupoksiParagraphs, setTupoksiParagraphs] = useState(null);
+
+  // Teks Tugas Pokok dibaca dari Admin (Profil → Tupoksi); jika kosong, tampil teks bawaan di bawah.
+  useContentEffect(() => {
+    api
+      .get('/profil/tupoksi')
+      .then((res) => {
+        const row = Array.isArray(res.data) ? res.data[0] : null;
+        const text = String(row?.konten || '').replace(/<[^>]+>/g, '').trim();
+        setTupoksiParagraphs(text ? text.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean) : null);
+      })
+      .catch(() => {});
+  }, []);
+
+  const renderTupoksiText = (para) =>
+    para.split(TUPOKSI_LINK_REGEX).map((part, i) => {
+      if (part === 'Peraturan Gubernur Sulawesi Tengah Nomor 57 Tahun 2022') {
+        return (
+          <a key={i} href={pdfPergub57} target="_blank" rel="noopener noreferrer"
+            className="font-bold text-blue-600 hover:text-blue-800 underline decoration-blue-300 hover:decoration-blue-600 transition-all inline-flex items-center gap-1">
+            {part}
+            <FileText className="w-3.5 h-3.5 inline" />
+          </a>
+        );
+      }
+      if (part === 'Peraturan Gubernur Nomor 6 Tahun 2024') {
+        return (
+          <a key={i} href={pdfPergub6} target="_blank" rel="noopener noreferrer"
+            className="font-bold text-amber-600 hover:text-amber-800 underline decoration-amber-300 hover:decoration-amber-600 transition-all inline-flex items-center gap-1">
+            {part}
+            <FileText className="w-3.5 h-3.5 inline" />
+          </a>
+        );
+      }
+      if (part.startsWith('membantu Gubernur dalam melaksanakan')) {
+        return (
+          <strong key={i} className="text-slate-900 bg-amber-50 px-1 py-0.5 rounded">{part}</strong>
+        );
+      }
+      return part;
+    });
 
   const bidangList = [
     {
@@ -101,6 +147,13 @@ const Tupoksi = () => {
                 Tugas Pokok & Landasan Yuridis
               </h2>
 
+              {tupoksiParagraphs ? (
+                tupoksiParagraphs.map((para, idx) => (
+                  <p key={idx} className="text-base sm:text-lg text-slate-700 leading-relaxed text-justify">
+                    {renderTupoksiText(para)}
+                  </p>
+                ))
+              ) : (
               <p className="text-base sm:text-lg text-slate-700 leading-relaxed text-justify">
                 Berdasarkan{' '}
                 <a
@@ -127,6 +180,7 @@ const Tupoksi = () => {
                   membantu Gubernur dalam melaksanakan urusan pemerintahan di bidang pariwisata dan ekonomi kreatif yang menjadi kewenangan daerah
                 </strong>.
               </p>
+              )}
 
               {/* Dua Dokumen Regulasi Asli (Masing-Masing File Berbeda & Otentik) */}
               <div className="pt-2 grid grid-cols-1 md:grid-cols-2 gap-4">

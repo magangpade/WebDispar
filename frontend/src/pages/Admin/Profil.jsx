@@ -31,6 +31,17 @@ import {
   useAdminToast,
 } from './components/AdminUI';
 import { SCALE, SPRING, getStaggerContainer, getStaggerItem } from './adminMotion';
+import { getPejabatPdf } from '../../data/pejabatDefaultPdf';
+
+// Kategori yang di halaman publik hanya berupa teks (tanpa gambar / PDF lampiran)
+const TEXT_ONLY_SUBS = ['sejarah', 'visi_misi', 'tupoksi'];
+
+const KONTEN_HINTS = {
+  visi_misi:
+    'Format penulisan: baris "VISI:" lalu kalimat visi; baris "MISI:" lalu poin bernomor (1. 2. 3. ...); opsional "TUJUAN STRATEGIS:" lalu judul tujuan dan penjelasannya. Tampil otomatis di halaman Visi & Misi publik.',
+  tupoksi:
+    'Pisahkan paragraf dengan satu baris kosong. Tampil di bagian Tugas Pokok halaman Tupoksi publik.',
+};
 
 const SUB_MENUS = [
   { id: 'sejarah', label: 'Sejarah', icon: History, desc: 'Kelola catatan sejarah Dinas Pariwisata' },
@@ -153,7 +164,7 @@ const AdminProfil = () => {
         if (file) fd.append('foto', file);
         else if (editItem?.foto) fd.append('foto_lama', editItem.foto);
         if (pdfFile) fd.append('file_pdf', pdfFile);
-        else if (editItem?.file_pdf) fd.append('file_pdf_lama', editItem.file_pdf);
+        else if (getPejabatPdf(editItem)) fd.append('file_pdf_lama', getPejabatPdf(editItem));
 
         if (editItem) {
           await api.put(`/profil/pejabat/${editItem.id}`, fd, {
@@ -298,6 +309,7 @@ const AdminProfil = () => {
                       <th>Pejabat</th>
                       <th>NIP</th>
                       <th>Jabatan</th>
+                      <th>Profil PDF</th>
                       <th>Aksi</th>
                     </tr>
                   </thead>
@@ -335,6 +347,14 @@ const AdminProfil = () => {
                         </td>
                         <td>{p.nip || '—'}</td>
                         <td>{p.jabatan}</td>
+                        <td>
+                          <AdminMediaCell
+                            file={getPejabatPdf(p)}
+                            title={`Profil ${p.nama}`}
+                            label="Preview PDF"
+                            onPreview={setPreviewMedia}
+                          />
+                        </td>
                         <td>
                           <div className="admin-row-actions">
                             <motion.button
@@ -516,9 +536,9 @@ const AdminProfil = () => {
               <label>Dokumen Profil Pimpinan (PDF, Opsional)</label>
               <AdminDropzone
                 accept=".pdf,application/pdf"
-                fileName={pdfFile?.name || editItem?.file_pdf}
-                fileUrl={resolveAdminMediaUrl(editItem?.file_pdf)}
-                onPreviewFile={setPreviewMedia}
+                fileName={pdfFile?.name || (getPejabatPdf(editItem) ? String(getPejabatPdf(editItem)).split('/').pop() : '')}
+                fileUrl={pdfFile ? '' : resolveAdminMediaUrl(getPejabatPdf(editItem))}
+                onPreviewFile={(m) => setPreviewMedia({ ...m, type: 'pdf' })}
                 hint="Unggah PDF profil resmi yang akan tersedia untuk diunduh publik (maks. 5 MB)"
                 onFileSelect={(f) => setPdfFile(f)}
               />
@@ -554,11 +574,12 @@ const AdminProfil = () => {
               />
               {activeSub !== 'video_beranda' && (
                 <small style={{ fontSize: 11.5, color: 'var(--ink-soft)', marginTop: 4, display: 'block' }}>
-                  Cukup ketik teks biasa tanpa kode HTML — paragraf &amp; daftar poin (- ) otomatis rapi di web publik.
+                  {KONTEN_HINTS[activeSub] ||
+                    'Cukup ketik teks biasa tanpa kode HTML — paragraf & daftar poin (- ) otomatis rapi di web publik.'}
                 </small>
               )}
             </div>
-            {activeSub !== 'video_beranda' && activeSub !== 'sejarah' && (
+            {activeSub !== 'video_beranda' && !TEXT_ONLY_SUBS.includes(activeSub) && (
               <div className="admin-d-field">
                 <label htmlFor="profilFilePdf">
                   {activeSub === 'majalah'
@@ -587,7 +608,7 @@ const AdminProfil = () => {
                 />
               </div>
             )}
-            {activeSub !== 'video_beranda' && activeSub !== 'sejarah' && (
+            {activeSub !== 'video_beranda' && !TEXT_ONLY_SUBS.includes(activeSub) && (
               <div className="admin-d-field">
                 <label>Unggah Berkas PDF Lampiran (Opsional)</label>
                 <AdminDropzone
@@ -600,17 +621,15 @@ const AdminProfil = () => {
                 />
               </div>
             )}
-            <div className="admin-d-field">
-              <label>
-                {activeSub === 'video_beranda'
-                  ? 'Thumbnail Kustom (Opsional — otomatis dari YouTube jika kosong)'
-                  : activeSub === 'majalah'
-                    ? 'Gambar Cover Majalah'
-                    : activeSub === 'sejarah'
-                      ? null
+            {!TEXT_ONLY_SUBS.includes(activeSub) && (
+              <div className="admin-d-field">
+                <label>
+                  {activeSub === 'video_beranda'
+                    ? 'Thumbnail Kustom (Opsional — otomatis dari YouTube jika kosong)'
+                    : activeSub === 'majalah'
+                      ? 'Gambar Cover Majalah'
                       : 'Gambar / Ilustrasi (Opsional)'}
-              </label>
-              {activeSub !== 'sejarah' && (
+                </label>
                 <AdminDropzone
                   accept="image/*,.pdf"
                   previewUrl={preview}
@@ -623,8 +642,8 @@ const AdminProfil = () => {
                     else setPreview(null);
                   }}
                 />
-              )}
-            </div>
+              </div>
+            )}
           </>
         )}
       </AdminDrawer>
