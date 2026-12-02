@@ -45,6 +45,16 @@ const PRESET_CATEGORIES = [
         badge_icon: 'none',
         seasonal_badge: '',
       },
+      {
+        nama: 'WebDispar Original (Navy & Emas)',
+        desc: 'Biru laut, navy malam (#0B192C), emas amber — Palet asli WebDispar Original.',
+        primary: '#0284C7',
+        secondary: '#102A43',
+        accent: '#0B192C',
+        highlight: '#F59E0B',
+        badge_icon: 'none',
+        seasonal_badge: '',
+      },
     ],
   },
   {
