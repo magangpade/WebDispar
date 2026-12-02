@@ -64,6 +64,9 @@ const RELIGIOUS_PATTERNS = {
   pancasila: makeSvgPattern(
     '<path d="M20 6l11 4v10c0 7-4.5 12-11 14-6.5-2-11-7-11-14V10l11-4z" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="1.1"/><path d="M20 13l1.6 3.4 3.7.5-2.7 2.6.6 3.7-3.2-1.7-3.2 1.7.6-3.7-2.7-2.6 3.7-.5z" fill="none" stroke="rgba(255,255,255,0.18)" stroke-width="1"/>'
   ),
+  batik: makeSvgPattern(
+    '<ellipse cx="20" cy="11" rx="4" ry="7" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="1.1"/><ellipse cx="20" cy="29" rx="4" ry="7" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="1.1"/><ellipse cx="11" cy="20" rx="7" ry="4" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="1.1"/><ellipse cx="29" cy="20" rx="7" ry="4" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="1.1"/><circle cx="20" cy="20" r="2.2" fill="rgba(255,255,255,0.18)"/>'
+  ),
 };
 
 const getReligiousPattern = (key) => {
@@ -81,6 +84,7 @@ const getReligiousPattern = (key) => {
   if (k.includes('sumpah pemuda')) return RELIGIOUS_PATTERNS.sumpahpemuda;
   if (k.includes('pahlawan')) return RELIGIOUS_PATTERNS.pahlawan;
   if (k.includes('pancasila')) return RELIGIOUS_PATTERNS.pancasila;
+  if (k.includes('batik')) return RELIGIOUS_PATTERNS.batik;
   if (k.includes('kemerdekaan')) return RELIGIOUS_PATTERNS.kemerdekaan;
   return null;
 };
