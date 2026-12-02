@@ -49,6 +49,12 @@ const RELIGIOUS_PATTERNS = {
   kartini: makeSvgPattern(
     '<path d="M20 10c3 0 5 3 5 6s-2 4-5 4-5-1-5-4 2-6 5-6zm0 10c3 0 5 1 5 4s-2 6-5 6-5-3-5-6 2-4 5-4zm-10-5c0-3 3-5 6-5s4 2 4 5-1 5-4 5-6-2-6-5zm10 0c0-3 1-5 4-5s6 2 6 5-3 5-6 5-4-2-4-5z" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="1"/>'
   ),
+  pendidikan: makeSvgPattern(
+    '<path d="M8 12c4-2 8-2 12 1 4-3 8-3 12-1v16c-4-2-8-2-12 1-4-3-8-3-12-1V12z" fill="none" stroke="rgba(255,255,255,0.17)" stroke-width="1.1"/><path d="M20 13v16" stroke="rgba(255,255,255,0.15)" stroke-width="1.1"/>'
+  ),
+  kebangkitan: makeSvgPattern(
+    '<path d="M10 26a10 10 0 0120 0" fill="none" stroke="rgba(255,255,255,0.17)" stroke-width="1.2"/><path d="M20 8v5M10 13l3 3M30 13l-3 3M6 26h28" stroke="rgba(255,255,255,0.16)" stroke-width="1.1" stroke-linecap="round"/>'
+  ),
 };
 
 const getReligiousPattern = (key) => {
@@ -61,6 +67,8 @@ const getReligiousPattern = (key) => {
   if (k.includes('nyepi') || k.includes('om')) return RELIGIOUS_PATTERNS.nyepi;
   if (k.includes('waisak') || k.includes('lotus')) return RELIGIOUS_PATTERNS.waisak;
   if (k.includes('kartini')) return RELIGIOUS_PATTERNS.kartini;
+  if (k.includes('pendidikan')) return RELIGIOUS_PATTERNS.pendidikan;
+  if (k.includes('kebangkitan')) return RELIGIOUS_PATTERNS.kebangkitan;
   if (k.includes('kemerdekaan')) return RELIGIOUS_PATTERNS.kemerdekaan;
   return null;
 };
