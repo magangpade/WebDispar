@@ -43,6 +43,12 @@ const RELIGIOUS_PATTERNS = {
   waisak: makeSvgPattern(
     '<path d="M20 8c3 5 3 11 0 16-3-5-3-11 0-16zm0 16c5-3 11-3 16 0-5 3-11 3-16 0zm0 0c-5-3-11-3-16 0 5 3 11 3 16 0z" fill="none" stroke="rgba(255,255,255,0.17)" stroke-width="1.1"/>'
   ),
+  kemerdekaan: makeSvgPattern(
+    '<path d="M20 5l2.4 7.4H30l-6.2 4.5 2.4 7.4L20 19.8l-6.2 4.5 2.4-7.4L10 12.4h7.6z" fill="none" stroke="rgba(255,255,255,0.18)" stroke-width="1.1"/><path d="M6 34h28" stroke="rgba(255,255,255,0.14)" stroke-width="1.4" stroke-dasharray="4 3"/>'
+  ),
+  kartini: makeSvgPattern(
+    '<path d="M20 10c3 0 5 3 5 6s-2 4-5 4-5-1-5-4 2-6 5-6zm0 10c3 0 5 1 5 4s-2 6-5 6-5-3-5-6 2-4 5-4zm-10-5c0-3 3-5 6-5s4 2 4 5-1 5-4 5-6-2-6-5zm10 0c0-3 1-5 4-5s6 2 6 5-3 5-6 5-4-2-4-5z" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="1"/>'
+  ),
 };
 
 const getReligiousPattern = (key) => {
@@ -54,6 +60,8 @@ const getReligiousPattern = (key) => {
   if (k.includes('imlek') || k.includes('lantern')) return RELIGIOUS_PATTERNS.imlek;
   if (k.includes('nyepi') || k.includes('om')) return RELIGIOUS_PATTERNS.nyepi;
   if (k.includes('waisak') || k.includes('lotus')) return RELIGIOUS_PATTERNS.waisak;
+  if (k.includes('kartini')) return RELIGIOUS_PATTERNS.kartini;
+  if (k.includes('kemerdekaan')) return RELIGIOUS_PATTERNS.kemerdekaan;
   return null;
 };
 
