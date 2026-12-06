@@ -1,8 +1,32 @@
 const db = require('../config/db');
 const cache = require('../utils/cache');
 
+let temaTableEnsured = false;
+async function ensureTemaTable() {
+  if (temaTableEnsured) return;
+  try {
+    await db.query(`
+      CREATE TABLE IF NOT EXISTS pengaturan_tema (
+        id INT PRIMARY KEY DEFAULT 1,
+        primary_color VARCHAR(20) DEFAULT '#1F5BA6',
+        secondary_color VARCHAR(20) DEFAULT '#383087',
+        accent_color VARCHAR(20) DEFAULT '#5C2180',
+        highlight_color VARCHAR(20) DEFAULT '#f59e0b',
+        nama_tema VARCHAR(100) DEFAULT 'Sulteng Biru Ungu',
+        badge_icon VARCHAR(50) DEFAULT 'none',
+        seasonal_badge VARCHAR(100) DEFAULT '',
+        updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+      ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+    `);
+    temaTableEnsured = true;
+  } catch (err) {
+    console.warn('[WARN] ensureTemaTable:', err.message);
+  }
+}
+
 exports.getTema = async (req, res) => {
   try {
+    await ensureTemaTable();
     const cached = cache.get('tema:current');
     if (cached) return res.json(cached);
 
@@ -27,6 +51,7 @@ exports.getTema = async (req, res) => {
 exports.updateTema = async (req, res) => {
   const { primary_color, secondary_color, accent_color, highlight_color, nama_tema, badge_icon, seasonal_badge } = req.body;
   try {
+    await ensureTemaTable();
     await db.query(
       `INSERT INTO pengaturan_tema (id, primary_color, secondary_color, accent_color, highlight_color, nama_tema, badge_icon, seasonal_badge)
        VALUES (1, ?, ?, ?, ?, ?, ?, ?)

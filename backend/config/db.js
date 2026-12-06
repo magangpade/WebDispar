@@ -10,10 +10,14 @@ const pool = mysql.createPool({
   database: process.env.DB_NAME || 'sulteng_tourism',
   waitForConnections: true,
   connectionLimit: Number(process.env.DB_POOL_LIMIT) || 20,
-  queueLimit: 0,
+  queueLimit: Number(process.env.DB_QUEUE_LIMIT) || 100,
   enableKeepAlive: true,
   keepAliveInitialDelay: 10000,
   connectTimeout: 10000
+});
+
+pool.on('error', (err) => {
+  console.error('[DB POOL ERROR]', err.code || err.message);
 });
 
 module.exports = pool.promise();

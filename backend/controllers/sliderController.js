@@ -1,23 +1,34 @@
 const db = require('../config/db');
 const cache = require('../utils/cache');
 
-let sliderLinkEnsured = false;
-async function ensureSliderLinkColumn() {
-  if (sliderLinkEnsured) return;
+let sliderTableEnsured = false;
+async function ensureSliderTable() {
+  if (sliderTableEnsured) return;
   try {
+    await db.query(`
+      CREATE TABLE IF NOT EXISTS slider (
+        id INT AUTO_INCREMENT PRIMARY KEY,
+        judul VARCHAR(255) DEFAULT '',
+        gambar VARCHAR(255) NOT NULL,
+        link_url VARCHAR(500) NULL DEFAULT NULL,
+        urutan INT DEFAULT 1,
+        aktif TINYINT(1) DEFAULT 1,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+      ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+    `);
     const [cols] = await db.query("SHOW COLUMNS FROM slider LIKE 'link_url'");
     if (cols.length === 0) {
       await db.query('ALTER TABLE slider ADD COLUMN link_url VARCHAR(500) NULL DEFAULT NULL AFTER gambar');
     }
-    sliderLinkEnsured = true;
+    sliderTableEnsured = true;
   } catch (err) {
-    console.warn('[WARN] ensureSliderLinkColumn:', err.message);
+    console.warn('[WARN] ensureSliderTable:', err.message);
   }
 }
 
 exports.getAll = async (req, res) => {
   try {
-    await ensureSliderLinkColumn();
+    await ensureSliderTable();
     const cached = cache.get('slider:all');
     if (cached) return res.json(cached);
     const [rows] = await db.query('SELECT * FROM slider ORDER BY urutan ASC, created_at DESC');
@@ -30,6 +41,7 @@ exports.getAll = async (req, res) => {
 
 exports.getActive = async (req, res) => {
   try {
+    await ensureSliderTable();
     const cached = cache.get('slider:active');
     if (cached) return res.json(cached);
     const [rows] = await db.query('SELECT * FROM slider WHERE aktif = 1 ORDER BY urutan ASC');
@@ -48,7 +60,7 @@ exports.create = async (req, res) => {
   }
   const cleanLink = typeof link_url === 'string' && link_url.trim() ? link_url.trim() : null;
   try {
-    await ensureSliderLinkColumn();
+    await ensureSliderTable();
     await db.query('INSERT INTO slider (judul, gambar, link_url, urutan, aktif) VALUES (?, ?, ?, ?, 1)', [
       judul || '',
       gambar,
