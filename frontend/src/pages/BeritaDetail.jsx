@@ -7,15 +7,24 @@ import { sanitizeHtml } from '../utils/sanitize';
 
 const BeritaDetail = () => {
   const { slug } = useParams();
-  const [berita, setBerita] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const [state, setState] = useState({ slug: null, berita: null, loading: true });
 
   useEffect(() => {
+    let active = true;
     api.get(`/berita/${slug}`)
-      .then((res) => setBerita(res.data))
-      .catch(() => {})
-      .finally(() => setLoading(false));
+      .then((res) => {
+        if (active) setState({ slug, berita: res.data, loading: false });
+      })
+      .catch(() => {
+        if (active) setState({ slug, berita: null, loading: false });
+      });
+    return () => {
+      active = false;
+    };
   }, [slug]);
+
+  const loading = state.slug !== slug || state.loading;
+  const berita = state.slug === slug ? state.berita : null;
 
   if (loading) return <div className="container-custom py-20"><div className="skeleton h-96 w-full rounded-xl" /></div>;
   if (!berita) return <div className="container-custom py-20 text-center"><p>Berita tidak ditemukan</p></div>;
@@ -25,7 +34,7 @@ const BeritaDetail = () => {
   return (
     <>
       <Helmet>
-        <title>{berita.judul} - Dinas Pariwisata Sulteng</title>
+        <title>{`${berita.judul} - Dinas Pariwisata Sulteng`}</title>
       </Helmet>
 
       <div

@@ -147,8 +147,8 @@ const AdminBerita = () => {
       }
       setDrawerOpen(false);
       fetchBerita();
-    } catch {
-      showToast('Gagal menyimpan berita', 'error');
+    } catch (err) {
+      showToast(err.response?.data?.message || 'Gagal menyimpan berita', 'error');
     } finally {
       setSubmitting(false);
     }

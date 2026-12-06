@@ -33,8 +33,9 @@ exports.getAll = async (req, res) => {
     const page = Math.max(1, parseInt(req.query.page, 10) || 1);
     const limit = Math.min(50, Math.max(1, parseInt(req.query.limit, 10) || 10));
     const offset = (page - 1) * limit;
-    const q = (req.query.q || '').trim();
-    const wantFull = req.query.full === '1' || Boolean(req.headers.authorization);
+    const q = (req.query.q || '').trim().slice(0, 120);
+    const isAuthed = Boolean(req.headers.authorization);
+    const wantFull = isAuthed || (req.query.full === '1' && limit <= 10);
 
     const cacheKey = !wantFull ? `berita:list:${page}:${limit}:${q.toLowerCase()}` : null;
     if (cacheKey) {
@@ -92,14 +93,53 @@ exports.getBySlug = async (req, res) => {
   }
 };
 
+const slugifyText = (text = '') =>
+  String(text)
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9\s-]/g, '')
+    .replace(/\s+/g, '-')
+    .replace(/-+/g, '-')
+    .replace(/^-|-$/g, '') || `berita-${Date.now()}`;
+
+async function ensureUniqueSlug(rawSlug, excludeId = null) {
+  const base = slugifyText(rawSlug);
+  let candidate = base;
+  let counter = 2;
+  while (counter <= 50) {
+    const query = excludeId
+      ? 'SELECT id FROM berita WHERE slug = ? AND id <> ? LIMIT 1'
+      : 'SELECT id FROM berita WHERE slug = ? LIMIT 1';
+    const params = excludeId ? [candidate, excludeId] : [candidate];
+    const [existing] = await db.query(query, params);
+    if (existing.length === 0) return candidate;
+    candidate = `${base}-${counter}`;
+    counter += 1;
+  }
+  return `${base}-${Date.now()}`;
+}
+
 exports.create = async (req, res) => {
   const { judul, slug, konten, tanggal, penulis, kategori } = req.body;
+  if (!judul || !String(judul).trim()) {
+    return res.status(400).json({ message: 'Judul berita wajib diisi' });
+  }
   const gambar = req.file ? req.file.filename : null;
+  const safeTanggal = tanggal && String(tanggal).trim()
+    ? String(tanggal).trim()
+    : new Date().toISOString().slice(0, 10);
   try {
-    await db.query('INSERT INTO berita (judul, slug, konten, gambar, tanggal, penulis, kategori) VALUES (?, ?, ?, ?, ?, ?, ?)', [judul, slug, konten, gambar, tanggal, penulis || 'Admin', kategori || 'WARTA PARIWISATA']);
+    const uniqueSlug = await ensureUniqueSlug(slug || judul);
+    await db.query(
+      'INSERT INTO berita (judul, slug, konten, gambar, tanggal, penulis, kategori) VALUES (?, ?, ?, ?, ?, ?, ?)',
+      [judul.trim(), uniqueSlug, konten || '', gambar, safeTanggal, penulis || 'Admin', kategori || 'WARTA PARIWISATA']
+    );
     cache.delByPrefix('berita:');
-    res.status(201).json({ message: 'Berita berhasil dibuat' });
+    res.status(201).json({ message: 'Berita berhasil dibuat', slug: uniqueSlug });
   } catch (err) {
+    if (err.code === 'ER_DUP_ENTRY') {
+      return res.status(409).json({ message: 'Slug berita sudah digunakan. Silakan ubah judul atau slug.' });
+    }
     res.status(500).json({ message: err.message });
   }
 };
@@ -111,22 +151,31 @@ exports.update = async (req, res) => {
     if (rows.length === 0) return res.status(404).json({ message: 'Berita tidak ditemukan' });
     const current = rows[0];
     const gambar = req.file ? req.file.filename : (gambar_lama !== undefined ? (gambar_lama || null) : current.gambar);
+    const nextSlug = slug !== undefined && String(slug).trim()
+      ? await ensureUniqueSlug(slug, req.params.id)
+      : current.slug;
+    const nextTanggal = tanggal !== undefined && String(tanggal).trim()
+      ? String(tanggal).trim()
+      : current.tanggal;
     await db.query(
       'UPDATE berita SET judul=?, slug=?, konten=?, gambar=?, tanggal=?, penulis=?, kategori=? WHERE id=?',
       [
         judul ?? current.judul,
-        slug ?? current.slug,
+        nextSlug,
         konten ?? current.konten,
         gambar,
-        tanggal ?? current.tanggal,
+        nextTanggal,
         penulis ?? current.penulis,
         kategori ?? current.kategori,
         req.params.id,
       ]
     );
     cache.delByPrefix('berita:');
-    res.json({ message: 'Berita berhasil diupdate' });
+    res.json({ message: 'Berita berhasil diupdate', slug: nextSlug });
   } catch (err) {
+    if (err.code === 'ER_DUP_ENTRY') {
+      return res.status(409).json({ message: 'Slug berita sudah digunakan oleh berita lain.' });
+    }
     res.status(500).json({ message: err.message });
   }
 };
