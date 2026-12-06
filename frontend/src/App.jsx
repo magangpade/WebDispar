@@ -79,7 +79,13 @@ import { useLanguage } from './context/LanguageContext';
 const isTokenValid = (token) => {
   if (!token) return false;
   try {
-    const payload = JSON.parse(atob(token.split('.')[1]));
+    const parts = token.split('.');
+    if (parts.length !== 3) {
+      localStorage.removeItem('token');
+      localStorage.removeItem('user');
+      return false;
+    }
+    const payload = JSON.parse(atob(parts[1]));
     if (payload.exp && payload.exp * 1000 < Date.now()) {
       localStorage.removeItem('token');
       localStorage.removeItem('user');
@@ -87,6 +93,8 @@ const isTokenValid = (token) => {
     }
     return true;
   } catch {
+    localStorage.removeItem('token');
+    localStorage.removeItem('user');
     return false;
   }
 };

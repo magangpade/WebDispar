@@ -19,7 +19,19 @@ const Login = () => {
     document.body.classList.add('admin-active');
     const token = localStorage.getItem('token');
     if (token) {
-      navigate('/portal-internal-dispar/dashboard', { replace: true });
+      try {
+        const parts = token.split('.');
+        const payload = parts.length === 3 ? JSON.parse(atob(parts[1])) : null;
+        if (payload && (!payload.exp || payload.exp * 1000 >= Date.now())) {
+          navigate('/portal-internal-dispar/dashboard', { replace: true });
+        } else {
+          localStorage.removeItem('token');
+          localStorage.removeItem('user');
+        }
+      } catch {
+        localStorage.removeItem('token');
+        localStorage.removeItem('user');
+      }
     }
     return () => {
       document.body.classList.remove('admin-active');
