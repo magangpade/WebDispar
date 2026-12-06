@@ -247,9 +247,10 @@ exports.getLaporanTahunan = async (req, res) => {
 };
 
 // Ensure status & catatan_admin columns exist on form tables (idempotent)
+const ALLOWED_FORM_TABLES = new Set(['pesan_kontak', 'permohonan_informasi', 'keberatan_informasi']);
 const ensuredFormTables = new Set();
 async function ensureFormStatusColumns(table) {
-  if (ensuredFormTables.has(table)) return;
+  if (!ALLOWED_FORM_TABLES.has(table) || ensuredFormTables.has(table)) return;
   try {
     const [cols] = await db.query(`SHOW COLUMNS FROM \`${table}\``);
     const names = new Set(cols.map((c) => c.Field));
@@ -277,12 +278,12 @@ exports.getPermohonan = async (req, res) => {
 };
 
 exports.createPermohonan = async (req, res) => {
-  const { nama, alamat, email, no_telp, rincian, cara_mendapatkan, status, catatan_admin } = req.body;
+  const { nama, alamat, email, no_telp, rincian, cara_mendapatkan } = req.body || {};
   try {
     await ensureFormStatusColumns('permohonan_informasi');
     await db.query(
       'INSERT INTO permohonan_informasi (nama, alamat, email, no_telp, rincian, cara_mendapatkan, status, catatan_admin) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
-      [nama, alamat, email, no_telp, rincian, cara_mendapatkan, status || 'Baru', catatan_admin || null]
+      [nama, alamat, email, no_telp, rincian, cara_mendapatkan, 'Baru', null]
     );
     res.status(201).json({ message: 'Permohonan berhasil dikirim' });
   } catch (err) {
@@ -338,12 +339,12 @@ exports.getKeberatan = async (req, res) => {
 };
 
 exports.createKeberatan = async (req, res) => {
-  const { tanggal, nomor_registrasi, nomor_permohonan, tujuan, nama, alamat, no_telp, alasan, kasus_posisi, status, catatan_admin } = req.body;
+  const { tanggal, nomor_registrasi, nomor_permohonan, tujuan, nama, alamat, no_telp, alasan, kasus_posisi } = req.body || {};
   try {
     await ensureFormStatusColumns('keberatan_informasi');
     await db.query(
       'INSERT INTO keberatan_informasi (tanggal, nomor_registrasi, nomor_permohonan, tujuan, nama, alamat, no_telp, alasan, kasus_posisi, status, catatan_admin) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
-      [tanggal, nomor_registrasi, nomor_permohonan, tujuan, nama, alamat, no_telp, alasan, kasus_posisi, status || 'Baru', catatan_admin || null]
+      [tanggal, nomor_registrasi, nomor_permohonan, tujuan, nama, alamat, no_telp, alasan, kasus_posisi, 'Baru', null]
     );
     res.status(201).json({ message: 'Keberatan berhasil dikirim' });
   } catch (err) {
@@ -438,24 +439,38 @@ exports.markSurveyRead = async (req, res) => {
 
 exports.getFormNotifications = async (req, res) => {
   try {
+    await db.query(`
+      CREATE TABLE IF NOT EXISTS pesan_kontak (
+        id INT AUTO_INCREMENT PRIMARY KEY,
+        nama VARCHAR(150) NOT NULL,
+        email VARCHAR(150) NOT NULL,
+        subjek VARCHAR(255) NOT NULL,
+        pesan TEXT NOT NULL,
+        status VARCHAR(30) DEFAULT 'Baru',
+        catatan_admin TEXT NULL,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+      ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+    `).catch(() => {});
+
     await Promise.all([
-      ensureFormStatusColumns('pesan_kontak'),
-      ensureFormStatusColumns('permohonan_informasi'),
-      ensureFormStatusColumns('keberatan_informasi'),
-      ensureSurveyReadColumn(),
+      ensureFormStatusColumns('pesan_kontak').catch(() => {}),
+      ensureFormStatusColumns('permohonan_informasi').catch(() => {}),
+      ensureFormStatusColumns('keberatan_informasi').catch(() => {}),
+      ensureSurveyReadColumn().catch(() => {}),
     ]);
 
-    const [[pesanRow], [permRow], [kebRow], [survRow]] = await Promise.all([
-      db.query("SELECT COUNT(*) AS cnt FROM pesan_kontak WHERE status IS NULL OR status = '' OR status = 'Baru'"),
-      db.query("SELECT COUNT(*) AS cnt FROM permohonan_informasi WHERE status IS NULL OR status = '' OR status = 'Baru'"),
-      db.query("SELECT COUNT(*) AS cnt FROM keberatan_informasi WHERE status IS NULL OR status = '' OR status = 'Baru'"),
-      db.query('SELECT COUNT(*) AS cnt FROM survey_kepuasan WHERE is_read = 0 OR is_read IS NULL'),
+    const safeCount = (sql) =>
+      db.query(sql)
+        .then(([rows]) => Number(rows[0]?.cnt || 0))
+        .catch(() => 0);
+
+    const [pesan, permohonan, keberatan, survey] = await Promise.all([
+      safeCount("SELECT COUNT(*) AS cnt FROM pesan_kontak WHERE status IS NULL OR status = '' OR status = 'Baru'"),
+      safeCount("SELECT COUNT(*) AS cnt FROM permohonan_informasi WHERE status IS NULL OR status = '' OR status = 'Baru'"),
+      safeCount("SELECT COUNT(*) AS cnt FROM keberatan_informasi WHERE status IS NULL OR status = '' OR status = 'Baru'"),
+      safeCount('SELECT COUNT(*) AS cnt FROM survey_kepuasan WHERE is_read = 0 OR is_read IS NULL'),
     ]);
 
-    const pesan = Number(pesanRow[0]?.cnt || 0);
-    const permohonan = Number(permRow[0]?.cnt || 0);
-    const keberatan = Number(kebRow[0]?.cnt || 0);
-    const survey = Number(survRow[0]?.cnt || 0);
     const ppidForms = permohonan + keberatan + survey;
     const total = pesan + ppidForms;
 

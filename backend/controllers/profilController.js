@@ -69,13 +69,28 @@ exports.createProfil = async (req, res) => {
 };
 
 exports.updateProfil = async (req, res) => {
-  const { judul, konten, file_pdf, file_pdf_lama, gambar_lama } = req.body;
-  const gambar = req.files?.gambar?.[0]?.filename || req.file?.filename || (gambar_lama ?? null);
-  const pdfFile = req.files?.file_pdf?.[0]?.filename || (file_pdf !== undefined ? (String(file_pdf).trim() || null) : (file_pdf_lama ?? null));
+  const { kategori, judul, konten, file_pdf, file_pdf_lama, gambar_lama } = req.body;
   try {
+    const [rows] = await db.query('SELECT * FROM profil WHERE id = ?', [req.params.id]);
+    if (rows.length === 0) return res.status(404).json({ message: 'Profil tidak ditemukan' });
+    const current = rows[0];
+    const gambar = req.files?.gambar?.[0]?.filename
+      || req.file?.filename
+      || (gambar_lama !== undefined ? (gambar_lama || null) : current.gambar);
+    const pdfFile = req.files?.file_pdf?.[0]?.filename
+      || (file_pdf !== undefined
+        ? (String(file_pdf).trim() || null)
+        : (file_pdf_lama !== undefined ? (file_pdf_lama || null) : current.file_pdf));
     await db.query(
-      'UPDATE profil SET judul=?, konten=?, gambar=?, file_pdf=? WHERE id=?',
-      [judul, konten, gambar, pdfFile, req.params.id]
+      'UPDATE profil SET kategori=?, judul=?, konten=?, gambar=?, file_pdf=? WHERE id=?',
+      [
+        kategori ?? current.kategori,
+        judul ?? current.judul,
+        konten ?? current.konten,
+        gambar,
+        pdfFile,
+        req.params.id,
+      ]
     );
     cache.delByPrefix('profil:');
     res.json({ message: 'Profil berhasil diupdate' });
@@ -170,7 +185,7 @@ async function ensurePesanKontakTable() {
 }
 
 exports.createPesanKontak = async (req, res) => {
-  const { nama, email, subjek, pesan, status, catatan_admin } = req.body;
+  const { nama, email, subjek, pesan } = req.body || {};
   if (!nama || !email || !subjek || !pesan) {
     return res.status(400).json({ message: 'Semua kolom wajib diisi' });
   }
@@ -178,7 +193,7 @@ exports.createPesanKontak = async (req, res) => {
     await ensurePesanKontakTable();
     await db.query(
       'INSERT INTO pesan_kontak (nama, email, subjek, pesan, status, catatan_admin) VALUES (?, ?, ?, ?, ?, ?)',
-      [nama.trim(), email.trim(), subjek.trim(), pesan.trim(), status || 'Baru', catatan_admin || null]
+      [nama.trim(), email.trim(), subjek.trim(), pesan.trim(), 'Baru', null]
     );
     res.status(201).json({ message: 'Pesan berhasil dikirim' });
   } catch (err) {
