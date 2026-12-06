@@ -189,9 +189,10 @@ exports.search = async (req, res) => {
     });
   }
 
-  const rawWords = query.toLowerCase().split(/\s+/).filter(Boolean);
+  const safeQuery = query.slice(0, 120);
+  const rawWords = safeQuery.toLowerCase().split(/\s+/).filter(Boolean).slice(0, 6);
   if (rawWords.length === 0) {
-    return res.json({ query, total: 0, results: [] });
+    return res.json({ query: safeQuery, total: 0, results: [] });
   }
 
   const results = [];

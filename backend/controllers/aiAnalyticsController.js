@@ -1,6 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 const db = require('../config/db');
+const cache = require('../utils/cache');
 
 const ANALYTICS_JSON = path.join(__dirname, '../data/analytics_insights.json');
 const AI_MODELS_JSON = path.join(__dirname, '../data/ai_models.json');
@@ -25,18 +26,38 @@ const ONTOLOGY_TAGS = {
 };
 
 let cachedModels = null;
-let cachedModelsMtime = 0;
+let cachedModelsCheckedAt = 0;
+let cachedOfflineAnalytics = null;
+let cachedOfflineCheckedAt = 0;
+const FILE_CACHE_TTL_MS = 5 * 60 * 1000;
 
 function loadAiModels() {
+  const now = Date.now();
+  if (cachedModels && now - cachedModelsCheckedAt < FILE_CACHE_TTL_MS) {
+    return cachedModels;
+  }
   try {
-    const stat = fs.statSync(AI_MODELS_JSON);
-    if (!cachedModels || stat.mtimeMs !== cachedModelsMtime) {
-      cachedModels = JSON.parse(fs.readFileSync(AI_MODELS_JSON, 'utf8'));
-      cachedModelsMtime = stat.mtimeMs;
-    }
+    cachedModels = JSON.parse(fs.readFileSync(AI_MODELS_JSON, 'utf8'));
+    cachedModelsCheckedAt = now;
     return cachedModels;
   } catch {
-    return null;
+    return cachedModels;
+  }
+}
+
+function loadOfflineAnalytics() {
+  const now = Date.now();
+  if (cachedOfflineAnalytics && now - cachedOfflineCheckedAt < FILE_CACHE_TTL_MS) {
+    return cachedOfflineAnalytics;
+  }
+  try {
+    if (fs.existsSync(ANALYTICS_JSON)) {
+      cachedOfflineAnalytics = JSON.parse(fs.readFileSync(ANALYTICS_JSON, 'utf8'));
+      cachedOfflineCheckedAt = now;
+    }
+    return cachedOfflineAnalytics;
+  } catch {
+    return cachedOfflineAnalytics;
   }
 }
 
@@ -178,38 +199,42 @@ exports.getRekomendasiWisata = async (req, res) => {
     const topK = Math.min(Math.max(Number(limit) || 6, 1), 15);
     const minatArr = Array.isArray(minat) ? minat : [];
 
-    const [[dtwRows], [desaRows]] = await Promise.all([
-      db.query('SELECT id, kabupaten, judul, deskripsi, gambar FROM dtw ORDER BY id DESC'),
-      db.query('SELECT id, kabupaten, nama, deskripsi, gambar FROM desa_wisata ORDER BY id DESC'),
-    ]);
+    let items = cache.get('ai:corpus');
+    if (!items) {
+      const [[dtwRows], [desaRows]] = await Promise.all([
+        db.query('SELECT id, kabupaten, judul, deskripsi, gambar FROM dtw ORDER BY id DESC'),
+        db.query('SELECT id, kabupaten, nama, deskripsi, gambar FROM desa_wisata ORDER BY id DESC'),
+      ]);
 
-    const items = [
-      ...dtwRows.map((r) => ({
-        uid: `dtw_${r.id}`,
-        id: r.id,
-        tipe: 'Daya Tarik Wisata',
-        nama: r.judul || '',
-        kabupaten: r.kabupaten || '',
-        gambar: r.gambar || '',
-        deskripsi: stripHtml(r.deskripsi || ''),
-      })),
-      ...desaRows.map((r) => ({
-        uid: `desa_${r.id}`,
-        id: r.id,
-        tipe: 'Desa Wisata',
-        nama: r.nama || '',
-        kabupaten: r.kabupaten || '',
-        gambar: r.gambar || '',
-        deskripsi: stripHtml(r.deskripsi || ''),
-      })),
-    ].map((it) => {
-      const fullText = `${it.nama} ${it.nama} ${it.tipe} ${it.kabupaten} ${it.deskripsi}`;
-      return {
-        ...it,
-        tags: detectTags(fullText),
-        ngrams: makeNgrams(tokenize(fullText)),
-      };
-    });
+      items = [
+        ...dtwRows.map((r) => ({
+          uid: `dtw_${r.id}`,
+          id: r.id,
+          tipe: 'Daya Tarik Wisata',
+          nama: r.judul || '',
+          kabupaten: r.kabupaten || '',
+          gambar: r.gambar || '',
+          deskripsi: stripHtml(r.deskripsi || ''),
+        })),
+        ...desaRows.map((r) => ({
+          uid: `desa_${r.id}`,
+          id: r.id,
+          tipe: 'Desa Wisata',
+          nama: r.nama || '',
+          kabupaten: r.kabupaten || '',
+          gambar: r.gambar || '',
+          deskripsi: stripHtml(r.deskripsi || ''),
+        })),
+      ].map((it) => {
+        const fullText = `${it.nama} ${it.nama} ${it.tipe} ${it.kabupaten} ${it.deskripsi}`;
+        return {
+          ...it,
+          tags: detectTags(fullText),
+          ngrams: makeNgrams(tokenize(fullText)),
+        };
+      });
+      cache.set('ai:corpus', items, 120000);
+    }
 
     const filteredItems = kabupaten && kabupaten !== 'Semua'
       ? items.filter((it) => it.kabupaten.toLowerCase() === kabupaten.toLowerCase())
@@ -526,6 +551,9 @@ function runLiveKMeans3(matrix) {
 // GET /api/ai/analytics-summary — Dihitung REAL-TIME langsung dari MySQL (otomatis adaptif ke tahun & input terbaru!)
 exports.getAnalyticsSummary = async (req, res) => {
   try {
+    const cachedSummary = cache.get('ai:analytics-summary');
+    if (cachedSummary) return res.json(cachedSummary);
+
     const [
       [kunjunganRows],
       [hunianRows],
@@ -743,12 +771,10 @@ exports.getAnalyticsSummary = async (req, res) => {
     ];
 
     // Sertakan juga benchmark evaluasi offline Python (bila tersedia) sebagai metadata tambahan
-    const offlineAnalytics = fs.existsSync(ANALYTICS_JSON)
-      ? JSON.parse(fs.readFileSync(ANALYTICS_JSON, 'utf8'))
-      : null;
+    const offlineAnalytics = loadOfflineAnalytics();
     const aiModels = loadAiModels();
 
-    res.json({
+    const summaryPayload = {
       computed_mode: 'live_mysql',
       data_mining: {
         generated_at: new Date().toISOString(),
@@ -794,7 +820,10 @@ exports.getAnalyticsSummary = async (req, res) => {
             sentiment: aiModels.sentiment_evaluation,
           }
         : null,
-    });
+    };
+
+    cache.set('ai:analytics-summary', summaryPayload, 120000);
+    res.json(summaryPayload);
   } catch (err) {
     res.status(500).json({ message: 'Gagal menghitung analitik langsung dari database', error: err.message });
   }
