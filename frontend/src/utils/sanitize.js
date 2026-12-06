@@ -4,7 +4,7 @@ const BLOCKED_TAGS = new Set([
 ]);
 
 const URL_ATTRS = new Set(['href', 'src', 'xlink:href', 'action', 'formaction', 'poster']);
-const SAFE_URL_PROTOCOLS = /^(https?:|mailto:|tel:|\/|#)/i;
+const SAFE_URL_PROTOCOLS = /^(https?:|mailto:|tel:|\/(?!\/)|#)/i;
 const HTML_TAG_RE = /<\/?(?:p|div|br|h[1-6]|ul|ol|li|strong|em|b|i|a|table|blockquote|span|img)\b/i;
 
 const escapeHtml = (str) =>
@@ -116,8 +116,16 @@ export const sanitizeHtml = (dirty) => {
         for (const attr of Array.from(child.attributes)) {
           const name = attr.name.toLowerCase();
           const val = (attr.value || '').trim();
-          if (name.startsWith('on') || name === 'srcdoc') {
+          if (name.startsWith('on') || name === 'srcdoc' || name === 'style') {
             child.removeAttribute(attr.name);
+            continue;
+          }
+          if (name === 'srcset') {
+            const parts = val.split(',').map((s) => s.trim()).filter(Boolean);
+            const allSafe = parts.every((part) => SAFE_URL_PROTOCOLS.test(part.split(/\s+/)[0] || ''));
+            if (!allSafe) {
+              child.removeAttribute(attr.name);
+            }
             continue;
           }
           if (URL_ATTRS.has(name) && val && !SAFE_URL_PROTOCOLS.test(val)) {
