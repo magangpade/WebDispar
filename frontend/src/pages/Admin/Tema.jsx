@@ -19,6 +19,76 @@ import { SeasonalIcon } from '../../components/SeasonalIcon';
 import { AdminLayout, AdminPageShell, useAdminToast } from './components/AdminUI';
 import { SCALE, SPRING } from './adminMotion';
 
+const makeSvgPattern = (inner) =>
+  `url("data:image/svg+xml,${encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40">${inner}</svg>`
+  )}")`;
+
+const RELIGIOUS_PATTERNS = {
+  ramadhan: makeSvgPattern(
+    '<path d="M20 4l3.2 8.8L32 16l-8.8 3.2L20 28l-3.2-8.8L8 16l8.8-3.2z" fill="none" stroke="rgba(255,255,255,0.18)" stroke-width="1.2"/><circle cx="20" cy="16" r="2.2" fill="rgba(255,255,255,0.16)"/>'
+  ),
+  iduladha: makeSvgPattern(
+    '<path d="M20 5c6 5 10 10 10 16a10 10 0 01-20 0c0-6 4-11 10-16z" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="1.2"/><circle cx="20" cy="22" r="3" fill="none" stroke="rgba(255,255,255,0.14)" stroke-width="1"/>'
+  ),
+  natal: makeSvgPattern(
+    '<path d="M20 4v32M4 20h32M9 9l22 22M31 9L9 31" stroke="rgba(255,255,255,0.16)" stroke-width="1.1" stroke-linecap="round"/><circle cx="20" cy="20" r="3" fill="rgba(255,255,255,0.18)"/>'
+  ),
+  imlek: makeSvgPattern(
+    '<rect x="8" y="8" width="24" height="24" rx="4" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="1.2"/><circle cx="20" cy="20" r="6" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="1.2"/><path d="M20 8v6M20 26v6M8 20h6M26 20h6" stroke="rgba(255,255,255,0.15)" stroke-width="1.1"/>'
+  ),
+  nyepi: makeSvgPattern(
+    '<circle cx="20" cy="20" r="11" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="1.1"/><circle cx="20" cy="20" r="5" fill="none" stroke="rgba(255,255,255,0.18)" stroke-width="1.1"/><path d="M20 5v4M20 31v4M5 20h4M31 20h4" stroke="rgba(255,255,255,0.16)" stroke-width="1.2"/>'
+  ),
+  waisak: makeSvgPattern(
+    '<path d="M20 8c3 5 3 11 0 16-3-5-3-11 0-16zm0 16c5-3 11-3 16 0-5 3-11 3-16 0zm0 0c-5-3-11-3-16 0 5 3 11 3 16 0z" fill="none" stroke="rgba(255,255,255,0.17)" stroke-width="1.1"/>'
+  ),
+  kemerdekaan: makeSvgPattern(
+    '<path d="M20 5l2.4 7.4H30l-6.2 4.5 2.4 7.4L20 19.8l-6.2 4.5 2.4-7.4L10 12.4h7.6z" fill="none" stroke="rgba(255,255,255,0.18)" stroke-width="1.1"/><path d="M6 34h28" stroke="rgba(255,255,255,0.14)" stroke-width="1.4" stroke-dasharray="4 3"/>'
+  ),
+  kartini: makeSvgPattern(
+    '<path d="M20 10c3 0 5 3 5 6s-2 4-5 4-5-1-5-4 2-6 5-6zm0 10c3 0 5 1 5 4s-2 6-5 6-5-3-5-6 2-4 5-4zm-10-5c0-3 3-5 6-5s4 2 4 5-1 5-4 5-6-2-6-5zm10 0c0-3 1-5 4-5s6 2 6 5-3 5-6 5-4-2-4-5z" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="1"/>'
+  ),
+  pendidikan: makeSvgPattern(
+    '<path d="M8 12c4-2 8-2 12 1 4-3 8-3 12-1v16c-4-2-8-2-12 1-4-3-8-3-12-1V12z" fill="none" stroke="rgba(255,255,255,0.17)" stroke-width="1.1"/><path d="M20 13v16" stroke="rgba(255,255,255,0.15)" stroke-width="1.1"/>'
+  ),
+  kebangkitan: makeSvgPattern(
+    '<path d="M10 26a10 10 0 0120 0" fill="none" stroke="rgba(255,255,255,0.17)" stroke-width="1.2"/><path d="M20 8v5M10 13l3 3M30 13l-3 3M6 26h28" stroke="rgba(255,255,255,0.16)" stroke-width="1.1" stroke-linecap="round"/>'
+  ),
+  sumpahpemuda: makeSvgPattern(
+    '<path d="M20 6l9 9-9 9-9-9z" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="1.2"/><path d="M20 16l9 9-9 9-9-9z" fill="none" stroke="rgba(255,255,255,0.14)" stroke-width="1.2"/>'
+  ),
+  pahlawan: makeSvgPattern(
+    '<path d="M10 30L30 10M30 30L10 10" stroke="rgba(255,255,255,0.16)" stroke-width="1.3" stroke-linecap="round"/><path d="M20 15l1.8 3.6 4 .6-2.9 2.8.7 4-3.6-1.9-3.6 1.9.7-4-2.9-2.8 4-.6z" fill="none" stroke="rgba(255,255,255,0.18)" stroke-width="1"/>'
+  ),
+  pancasila: makeSvgPattern(
+    '<path d="M20 6l11 4v10c0 7-4.5 12-11 14-6.5-2-11-7-11-14V10l11-4z" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="1.1"/><path d="M20 13l1.6 3.4 3.7.5-2.7 2.6.6 3.7-3.2-1.7-3.2 1.7.6-3.7-2.7-2.6 3.7-.5z" fill="none" stroke="rgba(255,255,255,0.18)" stroke-width="1"/>'
+  ),
+  batik: makeSvgPattern(
+    '<ellipse cx="20" cy="11" rx="4" ry="7" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="1.1"/><ellipse cx="20" cy="29" rx="4" ry="7" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="1.1"/><ellipse cx="11" cy="20" rx="7" ry="4" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="1.1"/><ellipse cx="29" cy="20" rx="7" ry="4" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="1.1"/><circle cx="20" cy="20" r="2.2" fill="rgba(255,255,255,0.18)"/>'
+  ),
+};
+
+const getReligiousPattern = (key) => {
+  if (!key) return null;
+  const k = String(key).toLowerCase();
+  if (k.includes('ramadhan') || k.includes('crescent') || k.includes('moon')) return RELIGIOUS_PATTERNS.ramadhan;
+  if (k.includes('iduladha') || k.includes('mosque')) return RELIGIOUS_PATTERNS.iduladha;
+  if (k.includes('natal') || k.includes('tree') || k.includes('sparkle')) return RELIGIOUS_PATTERNS.natal;
+  if (k.includes('imlek') || k.includes('lantern')) return RELIGIOUS_PATTERNS.imlek;
+  if (k.includes('nyepi') || k.includes('om')) return RELIGIOUS_PATTERNS.nyepi;
+  if (k.includes('waisak') || k.includes('lotus')) return RELIGIOUS_PATTERNS.waisak;
+  if (k.includes('kartini')) return RELIGIOUS_PATTERNS.kartini;
+  if (k.includes('pendidikan')) return RELIGIOUS_PATTERNS.pendidikan;
+  if (k.includes('kebangkitan')) return RELIGIOUS_PATTERNS.kebangkitan;
+  if (k.includes('sumpah pemuda')) return RELIGIOUS_PATTERNS.sumpahpemuda;
+  if (k.includes('pahlawan')) return RELIGIOUS_PATTERNS.pahlawan;
+  if (k.includes('pancasila')) return RELIGIOUS_PATTERNS.pancasila;
+  if (k.includes('batik')) return RELIGIOUS_PATTERNS.batik;
+  if (k.includes('kemerdekaan')) return RELIGIOUS_PATTERNS.kemerdekaan;
+  return null;
+};
+
 const PRESET_CATEGORIES = [
   {
     id: 'default',
@@ -55,6 +125,16 @@ const PRESET_CATEGORIES = [
         badge_icon: 'none',
         seasonal_badge: '',
         isOriginal: true,
+      },
+      {
+        nama: 'Teluk Tomini Emerald',
+        desc: 'Toska zamrud pesisir dan laut tropis Sulawesi Tengah.',
+        primary: '#0F766E',
+        secondary: '#115E59',
+        accent: '#134E4A',
+        highlight: '#2DD4BF',
+        badge_icon: 'none',
+        seasonal_badge: '',
       },
     ],
   },
@@ -474,11 +554,13 @@ const AdminTemaContent = () => {
           </div>
         </div>
 
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', marginTop: 18 }}>
+        <div className="admin-theme-split">
+          <div className="admin-theme-editor-col">
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
           <h2 className="admin-section-title" style={{ margin: 0 }}>
             Preset Tema
           </h2>
-          <div className="admin-tabs glass" style={{ margin: 0, flexWrap: 'wrap' }} role="tablist" aria-label="Kategori preset tema">
+          <div className="admin-tabs glass" style={{ margin: 0 }} role="tablist" aria-label="Kategori preset tema">
             <button
               type="button"
               role="tab"
@@ -534,12 +616,23 @@ const AdminTemaContent = () => {
                   >
                     <div
                       className="admin-tema-preview"
-                      style={{
-                        background: preset.isOriginal
-                          ? '#0B192C'
-                          : `linear-gradient(135deg, ${preset.primary}, ${preset.secondary} 55%, ${preset.accent})`,
-                        boxShadow: preset.isOriginal ? 'inset 0 10px 0 rgba(255,255,255,0.14)' : undefined,
-                      }}
+                      style={
+                        preset.isOriginal
+                          ? {
+                              background: '#0B192C',
+                              boxShadow: 'inset 0 10px 0 rgba(255,255,255,0.14)',
+                            }
+                          : {
+                              backgroundImage: (() => {
+                                const pat = getReligiousPattern(preset.nama) || getReligiousPattern(preset.badge_icon);
+                                const grad = `linear-gradient(135deg, ${preset.primary}, ${preset.secondary} 55%, ${preset.accent})`;
+                                return pat ? `${pat}, ${grad}` : grad;
+                              })(),
+                              backgroundSize: (getReligiousPattern(preset.nama) || getReligiousPattern(preset.badge_icon))
+                                ? '34px 34px, cover'
+                                : undefined,
+                            }
+                      }
                     >
                       <span />
                       <span
@@ -664,8 +757,10 @@ const AdminTemaContent = () => {
         <p className="admin-count-note" style={{ marginTop: 14 }}>
           Warna aksen langsung mengubah ikon statistik, grafik, badge, fokus input, serta portal publik setelah disimpan.
         </p>
+          </div>
 
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', marginTop: 22 }}>
+          <div className="admin-theme-preview-col">
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
           <div>
             <h2 className="admin-section-title" style={{ margin: 0 }}>
               {previewTarget === 'user' ? 'Preview Halaman User (Publik)' : 'Preview Panel Admin'}
@@ -711,7 +806,14 @@ const AdminTemaContent = () => {
                         borderBottom: '1px solid rgba(255, 255, 255, 0.22)',
                       }
                     : {
-                        background: `linear-gradient(to right, ${form.primary_color}, ${form.secondary_color}, ${form.accent_color})`,
+                        backgroundImage: (() => {
+                          const pat = getReligiousPattern(form.badge_icon) || getReligiousPattern(form.seasonal_badge);
+                          const grad = `linear-gradient(to right, ${form.primary_color}, ${form.secondary_color}, ${form.accent_color})`;
+                          return pat ? `${pat}, ${grad}` : grad;
+                        })(),
+                        backgroundSize: (getReligiousPattern(form.badge_icon) || getReligiousPattern(form.seasonal_badge))
+                          ? '36px 36px, cover'
+                          : undefined,
                       }
                 }
               >
@@ -849,11 +951,22 @@ const AdminTemaContent = () => {
               {/* Footer Publik */}
               <div
                 className="pv-pub-footer"
-                style={{
-                  background: isOriginalPreview
-                    ? '#0B192C'
-                    : `linear-gradient(to bottom, ${form.accent_color}, ${form.secondary_color}, ${form.primary_color})`,
-                }}
+                style={
+                  isOriginalPreview
+                    ? {
+                        background: '#0B192C',
+                      }
+                    : {
+                        backgroundImage: (() => {
+                          const pat = getReligiousPattern(form.badge_icon) || getReligiousPattern(form.seasonal_badge);
+                          const grad = `linear-gradient(to bottom, ${form.accent_color}, ${form.secondary_color}, ${form.primary_color})`;
+                          return pat ? `${pat}, ${grad}` : grad;
+                        })(),
+                        backgroundSize: (getReligiousPattern(form.badge_icon) || getReligiousPattern(form.seasonal_badge))
+                          ? '36px 36px, cover'
+                          : undefined,
+                      }
+                }
               >
                 <div>
                   <div style={{ fontWeight: 800, color: form.highlight_color, marginBottom: 4 }}>Quick Links</div>
@@ -999,6 +1112,8 @@ const AdminTemaContent = () => {
               </div>
             </>
           )}
+        </div>
+          </div>
         </div>
       </div>
     </AdminPageShell>
