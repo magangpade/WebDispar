@@ -11,6 +11,78 @@ async function ensurePejabatPdfColumn() {
   pejabatPdfColumnEnsured = true;
 }
 
+const VIDEO_LABEL_OPTIONS = ['Profil Daerah', 'Jelajah Desa'];
+
+const DEFAULT_VIDEO_BERANDA = [
+  {
+    judul: 'Video Pariwisata Sulawesi Tengah',
+    label: 'Profil Daerah',
+    konten: 'Tonton dokumentasi pariwisata langsung di YouTube.',
+    gambar: null,
+    file_pdf: 'https://www.youtube.com/watch?v=voGg26hCInU',
+  },
+  {
+    judul: 'Video Desa Wisata Sulawesi Tengah',
+    label: 'Jelajah Desa',
+    konten: 'Tonton dokumentasi desa wisata langsung di YouTube.',
+    gambar: null,
+    file_pdf: 'https://www.youtube.com/watch?v=42oGdqocrlw',
+  },
+];
+
+let profilLabelColumnEnsured = false;
+async function ensureProfilLabelColumn() {
+  if (profilLabelColumnEnsured) return;
+  const [columns] = await db.query('SHOW COLUMNS FROM profil LIKE ?', ['label']);
+  if (!columns.length) {
+    await db.query('ALTER TABLE profil ADD COLUMN label VARCHAR(100) NULL AFTER judul');
+    await db.query(
+      "UPDATE profil SET label = CASE WHEN LOWER(COALESCE(judul, '')) LIKE '%desa%' THEN 'Jelajah Desa' ELSE 'Profil Daerah' END WHERE kategori = 'video_beranda' AND (label IS NULL OR label = '')"
+    );
+    cache.delByPrefix('profil:');
+  }
+  profilLabelColumnEnsured = true;
+}
+
+let videoBerandaEnsured = false;
+async function ensureDefaultVideoBeranda() {
+  if (videoBerandaEnsured) return;
+  try {
+    await ensureProfilLabelColumn();
+    await db.query(`
+      CREATE TABLE IF NOT EXISTS _seed_flags (
+        flag_key VARCHAR(80) PRIMARY KEY,
+        applied_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+      ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+    `);
+    const [flag] = await db.query(
+      'SELECT 1 FROM _seed_flags WHERE flag_key = ? LIMIT 1',
+      ['video_beranda_v1']
+    );
+    if (flag.length === 0) {
+      const [existing] = await db.query(
+        'SELECT id FROM profil WHERE kategori = ? LIMIT 1',
+        ['video_beranda']
+      );
+      if (existing.length === 0) {
+        for (const v of DEFAULT_VIDEO_BERANDA) {
+          await db.query(
+            'INSERT INTO profil (kategori, judul, label, konten, gambar, file_pdf) VALUES (?, ?, ?, ?, ?, ?)',
+            ['video_beranda', v.judul, v.label, v.konten, v.gambar, v.file_pdf]
+          );
+        }
+      }
+      await db.query(
+        'INSERT IGNORE INTO _seed_flags (flag_key) VALUES (?)',
+        ['video_beranda_v1']
+      );
+    }
+    videoBerandaEnsured = true;
+  } catch (err) {
+    console.warn('[WARN] ensureDefaultVideoBeranda:', err.message);
+  }
+}
+
 exports.getAllProfil = async (req, res) => {
   try {
     const cacheKey = 'profil:all';
@@ -27,10 +99,18 @@ exports.getAllProfil = async (req, res) => {
 exports.getByKategori = async (req, res) => {
   try {
     const kat = String(req.params.kategori || '').trim();
+    if (kat === 'video_beranda') {
+      await ensureProfilLabelColumn();
+      await ensureDefaultVideoBeranda();
+    }
     const cacheKey = `profil:kat:${kat}`;
     const cached = cache.get(cacheKey);
     if (cached) return res.json(cached);
-    const [rows] = await db.query('SELECT * FROM profil WHERE kategori = ?', [kat]);
+    const sql =
+      kat === 'video_beranda'
+        ? 'SELECT * FROM profil WHERE kategori = ? ORDER BY id ASC'
+        : 'SELECT * FROM profil WHERE kategori = ?';
+    const [rows] = await db.query(sql, [kat]);
     cache.set(cacheKey, rows, PROFIL_TTL_MS);
     res.json(rows);
   } catch (err) {
@@ -53,14 +133,26 @@ exports.getPejabat = async (req, res) => {
 };
 
 exports.createProfil = async (req, res) => {
-  const { kategori, judul, konten, file_pdf } = req.body;
+  const { kategori, judul, konten, file_pdf, label } = req.body;
   const gambar = req.files?.gambar?.[0]?.filename || req.file?.filename || null;
   const pdfFile = req.files?.file_pdf?.[0]?.filename || (file_pdf ? String(file_pdf).trim() : null);
   try {
-    await db.query(
-      'INSERT INTO profil (kategori, judul, konten, gambar, file_pdf) VALUES (?, ?, ?, ?, ?)',
-      [kategori, judul, konten, gambar, pdfFile]
-    );
+    if (kategori === 'video_beranda') {
+      await ensureProfilLabelColumn();
+      const nextLabel = label ? String(label).trim() : 'Profil Daerah';
+      if (!VIDEO_LABEL_OPTIONS.includes(nextLabel)) {
+        return res.status(400).json({ message: 'Label video tidak valid' });
+      }
+      await db.query(
+        'INSERT INTO profil (kategori, judul, label, konten, gambar, file_pdf) VALUES (?, ?, ?, ?, ?, ?)',
+        [kategori, judul, nextLabel, konten, gambar, pdfFile]
+      );
+    } else {
+      await db.query(
+        'INSERT INTO profil (kategori, judul, konten, gambar, file_pdf) VALUES (?, ?, ?, ?, ?)',
+        [kategori, judul, konten, gambar, pdfFile]
+      );
+    }
     cache.delByPrefix('profil:');
     res.status(201).json({ message: 'Profil berhasil dibuat' });
   } catch (err) {
@@ -69,11 +161,12 @@ exports.createProfil = async (req, res) => {
 };
 
 exports.updateProfil = async (req, res) => {
-  const { kategori, judul, konten, file_pdf, file_pdf_lama, gambar_lama } = req.body;
+  const { kategori, judul, konten, file_pdf, file_pdf_lama, gambar_lama, label } = req.body;
   try {
     const [rows] = await db.query('SELECT * FROM profil WHERE id = ?', [req.params.id]);
     if (rows.length === 0) return res.status(404).json({ message: 'Profil tidak ditemukan' });
     const current = rows[0];
+    const nextKategori = kategori ?? current.kategori;
     const gambar = req.files?.gambar?.[0]?.filename
       || req.file?.filename
       || (gambar_lama !== undefined ? (gambar_lama || null) : current.gambar);
@@ -81,17 +174,38 @@ exports.updateProfil = async (req, res) => {
       || (file_pdf !== undefined
         ? (String(file_pdf).trim() || null)
         : (file_pdf_lama !== undefined ? (file_pdf_lama || null) : current.file_pdf));
-    await db.query(
-      'UPDATE profil SET kategori=?, judul=?, konten=?, gambar=?, file_pdf=? WHERE id=?',
-      [
-        kategori ?? current.kategori,
-        judul ?? current.judul,
-        konten ?? current.konten,
-        gambar,
-        pdfFile,
-        req.params.id,
-      ]
-    );
+
+    if (nextKategori === 'video_beranda') {
+      await ensureProfilLabelColumn();
+      const nextLabel = label !== undefined ? String(label).trim() : (current.label || 'Profil Daerah');
+      if (!VIDEO_LABEL_OPTIONS.includes(nextLabel)) {
+        return res.status(400).json({ message: 'Label video tidak valid' });
+      }
+      await db.query(
+        'UPDATE profil SET kategori=?, judul=?, label=?, konten=?, gambar=?, file_pdf=? WHERE id=?',
+        [
+          nextKategori,
+          judul ?? current.judul,
+          nextLabel,
+          konten ?? current.konten,
+          gambar,
+          pdfFile,
+          req.params.id,
+        ]
+      );
+    } else {
+      await db.query(
+        'UPDATE profil SET kategori=?, judul=?, konten=?, gambar=?, file_pdf=? WHERE id=?',
+        [
+          nextKategori,
+          judul ?? current.judul,
+          konten ?? current.konten,
+          gambar,
+          pdfFile,
+          req.params.id,
+        ]
+      );
+    }
     cache.delByPrefix('profil:');
     res.json({ message: 'Profil berhasil diupdate' });
   } catch (err) {
