@@ -36,6 +36,23 @@ import { getPejabatPdf } from '../../data/pejabatDefaultPdf';
 // Kategori yang di halaman publik hanya berupa teks (tanpa gambar / PDF lampiran)
 const TEXT_ONLY_SUBS = ['sejarah', 'visi_misi', 'tupoksi'];
 
+const VIDEO_LABEL_OPTIONS = ['Profil Daerah', 'Jelajah Desa'];
+
+const resolveVideoLabel = (item) => {
+  if (VIDEO_LABEL_OPTIONS.includes(item?.label)) return item.label;
+  return /desa/i.test(item?.judul || '') ? 'Jelajah Desa' : 'Profil Daerah';
+};
+
+const extractYoutubeId = (url = '') => {
+  const m = String(url).match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/))([A-Za-z0-9_-]{6,})/);
+  return m ? m[1] : '';
+};
+
+const getYoutubeThumb = (url = '') => {
+  const ytId = extractYoutubeId(url);
+  return ytId ? `https://i.ytimg.com/vi/${ytId}/hqdefault.jpg` : '';
+};
+
 const KONTEN_HINTS = {
   visi_misi:
     'Format penulisan: baris "VISI:" lalu kalimat visi; baris "MISI:" lalu poin bernomor (1. 2. 3. ...); opsional "TUJUAN STRATEGIS:" lalu judul tujuan dan penjelasannya. Tampil otomatis di halaman Visi & Misi publik.',
@@ -68,7 +85,7 @@ const AdminProfil = () => {
   const [submitting, setSubmitting] = useState(false);
   const [drawerMode, setDrawerMode] = useState('konten');
   const [editItem, setEditItem] = useState(null);
-  const [formKonten, setFormKonten] = useState({ judul: '', konten: '', kategori: activeSub, file_pdf: '' });
+  const [formKonten, setFormKonten] = useState({ judul: '', label: 'Profil Daerah', konten: '', kategori: activeSub, file_pdf: '' });
   const [formPejabat, setFormPejabat] = useState({ nama: '', nip: '', jabatan: '', urutan: 1 });
   const [file, setFile] = useState(null);
   const [pdfFile, setPdfFile] = useState(null);
@@ -115,7 +132,7 @@ const AdminProfil = () => {
       setFormPejabat({ nama: '', nip: '', jabatan: '', urutan: pejabatList.length + 1 });
     } else {
       setDrawerMode('konten');
-      setFormKonten({ judul: '', konten: '', kategori: activeSub, file_pdf: '' });
+      setFormKonten({ judul: '', label: 'Profil Daerah', konten: '', kategori: activeSub, file_pdf: '' });
     }
     setDrawerOpen(true);
   };
@@ -125,6 +142,7 @@ const AdminProfil = () => {
     setDrawerMode('konten');
     setFormKonten({
       judul: item.judul || '',
+      label: resolveVideoLabel(item),
       konten: htmlToPlainText(item.konten || ''),
       kategori: item.kategori || activeSub,
       file_pdf: item.file_pdf || '',
@@ -132,7 +150,12 @@ const AdminProfil = () => {
     setFile(null);
     setPdfFile(null);
     const isPdf = typeof item.gambar === 'string' && item.gambar.toLowerCase().endsWith('.pdf');
-    setPreview(item.gambar && !isPdf ? getImageSrc(item.gambar, '/images/admin/kantor-dispar.jpg') : null);
+    const fallbackThumb = activeSub === 'video_beranda' ? getYoutubeThumb(item.file_pdf) : null;
+    setPreview(
+      item.gambar && !isPdf
+        ? getImageSrc(item.gambar, '/images/admin/kantor-dispar.jpg')
+        : fallbackThumb || null
+    );
     setDrawerOpen(true);
   };
 
@@ -178,9 +201,13 @@ const AdminProfil = () => {
           showToast('Pejabat baru berhasil ditambahkan');
         }
       } else {
+        const targetKategori = formKonten.kategori || activeSub;
         fd.append('judul', formKonten.judul);
+        if (targetKategori === 'video_beranda') {
+          fd.append('label', VIDEO_LABEL_OPTIONS.includes(formKonten.label) ? formKonten.label : 'Profil Daerah');
+        }
         fd.append('konten', htmlToPlainText(formKonten.konten));
-        fd.append('kategori', formKonten.kategori || activeSub);
+        fd.append('kategori', targetKategori);
         if (file) fd.append('gambar', file);
         else if (editItem?.gambar) fd.append('gambar_lama', editItem.gambar);
         if (pdfFile) fd.append('file_pdf', pdfFile);
@@ -391,14 +418,16 @@ const AdminProfil = () => {
             <div className="admin-empty-note">Belum ada konten pada bagian {currentSub.label}.</div>
           ) : (
             <motion.div variants={staggerParent} initial="hidden" animate="show">
-              {filteredKonten.map((item) => (
+              {filteredKonten.map((item) => {
+                const videoThumb = activeSub === 'video_beranda' && !item.gambar ? getYoutubeThumb(item.file_pdf) : '';
+                return (
                 <motion.div
                   key={item.id}
                   variants={staggerItem}
                   className="admin-news-row glass"
                 >
                   <AdminMediaCell
-                    file={item.gambar || item.file_pdf}
+                    file={item.gambar || videoThumb || item.file_pdf}
                     title={item.judul}
                     onPreview={setPreviewMedia}
                   />
@@ -415,10 +444,14 @@ const AdminProfil = () => {
                         target="_blank"
                         rel="noopener noreferrer"
                         className="admin-pdf-pill"
-                        title="Buka tautan majalah / dokumen di tab baru"
+                        title={
+                          activeSub === 'video_beranda'
+                            ? 'Buka video YouTube di tab baru'
+                            : 'Buka tautan majalah / dokumen di tab baru'
+                        }
                       >
                         <ExternalLink size={13} />
-                        <span>Buka Tautan</span>
+                        <span>{activeSub === 'video_beranda' ? 'Buka YouTube' : 'Buka Tautan'}</span>
                       </a>
                     ) : (
                       <AdminMediaCell
@@ -429,7 +462,13 @@ const AdminProfil = () => {
                       />
                     )
                   )}
-                  <span className="admin-badge blue">{currentSub.label}</span>
+                  {activeSub === 'video_beranda' ? (
+                    <span className={`admin-badge ${resolveVideoLabel(item) === 'Jelajah Desa' ? 'emerald' : 'amber'}`}>
+                      {resolveVideoLabel(item)}
+                    </span>
+                  ) : (
+                    <span className="admin-badge blue">{currentSub.label}</span>
+                  )}
                   <div className="admin-row-actions">
                     <motion.button
                       type="button"
@@ -455,7 +494,8 @@ const AdminProfil = () => {
                     </motion.button>
                   </div>
                 </motion.div>
-              ))}
+                );
+              })}
             </motion.div>
           )}
         </div>
@@ -596,17 +636,34 @@ const AdminProfil = () => {
               </div>
             )}
             {activeSub === 'video_beranda' && (
-              <div className="admin-d-field">
-                <label htmlFor="profilFilePdf">Link YouTube Video (Wajib)</label>
-                <input
-                  id="profilFilePdf"
-                  type="text"
-                  placeholder="https://www.youtube.com/watch?v=..."
-                  value={formKonten.file_pdf || ''}
-                  onChange={(e) => setFormKonten((f) => ({ ...f, file_pdf: e.target.value }))}
-                  required
-                />
-              </div>
+              <>
+                <div className="admin-d-field">
+                  <label htmlFor="profilLabel">Label Kategori Video</label>
+                  <select
+                    id="profilLabel"
+                    value={formKonten.label || 'Profil Daerah'}
+                    onChange={(e) => setFormKonten((f) => ({ ...f, label: e.target.value }))}
+                    required
+                  >
+                    {VIDEO_LABEL_OPTIONS.map((opt) => (
+                      <option key={opt} value={opt}>
+                        {opt}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div className="admin-d-field">
+                  <label htmlFor="profilFilePdf">Link YouTube Video (Wajib)</label>
+                  <input
+                    id="profilFilePdf"
+                    type="text"
+                    placeholder="https://www.youtube.com/watch?v=..."
+                    value={formKonten.file_pdf || ''}
+                    onChange={(e) => setFormKonten((f) => ({ ...f, file_pdf: e.target.value }))}
+                    required
+                  />
+                </div>
+              </>
             )}
             {activeSub !== 'video_beranda' && !TEXT_ONLY_SUBS.includes(activeSub) && (
               <div className="admin-d-field">
