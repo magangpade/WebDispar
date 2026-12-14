@@ -17,8 +17,6 @@ const IMAGES = {
   news2: '/images/slider/slider3.jpg',
   news3: '/images/slider/slider4.jpg',
   calendarBanner: '/images/banner-event-wisata-sulteng.jpg', // Gambar wisata Sulawesi Tengah (Jembatan & Laut Pesisir)
-  videoPariwisata: 'https://i.ytimg.com/vi/voGg26hCInU/hqdefault.jpg',
-  videoDesaWisata: 'https://i.ytimg.com/vi/42oGdqocrlw/hqdefault.jpg',
 };
 
 // ==========================================
@@ -302,58 +300,36 @@ const AgendaAndIKMSection = ({ strings, isEn }) => {
 // SECTION 3: STATISTIK WISATAWAN & VIDEO TOURISM
 // ==========================================
 const extractYoutubeId = (url = '') => {
-  const m = String(url).match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/))([A-Za-z0-9_-]{6,})/);
+  const m = String(url).match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/))([A-Za-z0-9_-]{6,})/);
   return m ? m[1] : '';
 };
 
-const StatisticsAndVideosSection = ({ stats, videos = [], strings, isEn }) => {
+const StatisticsAndVideosSection = ({ stats, videos = [], loading = false, strings, isEn }) => {
   const domestic = stats?.domestic ?? 11668933;
   const international = stats?.international ?? 28165;
   const tahun = stats?.tahun || '2025';
   const growth = stats?.growth ?? 26.6;
   const total = domestic + international;
 
-  const defaultVideos = [
-    {
-      title: strings?.video1Title || 'Video Pariwisata Sulawesi Tengah',
-      desc: strings?.video1Desc || 'Tonton dokumentasi pariwisata langsung di YouTube.',
-      url: 'https://www.youtube.com/watch?v=voGg26hCInU',
-      thumbnail: IMAGES.videoPariwisata,
-      footerLabel: strings?.regionalProfile || 'Profil Daerah',
-      footerColor: 'text-[#D97706]',
-    },
-    {
-      title: strings?.video2Title || 'Video Desa Wisata Sulawesi Tengah',
-      desc: strings?.video2Desc || 'Tonton dokumentasi desa wisata langsung di YouTube.',
-      url: 'https://www.youtube.com/watch?v=42oGdqocrlw',
-      thumbnail: IMAGES.videoDesaWisata,
-      footerLabel: strings?.exploreVillage || 'Jelajah Desa',
-      footerColor: 'text-[#059669]',
-    },
-  ];
-
-  const videoCards = videos.length > 0
-    ? videos.slice(0, 4).map((v, i) => {
-        const cleanText = String(v.konten || '').replace(/<[^>]+>/g, '').trim();
-        const urlFromKonten = cleanText.match(/https?:\/\/\S+/)?.[0] || '';
-        const videoUrl = (v.file_pdf && /^https?:\/\//i.test(v.file_pdf) ? v.file_pdf : urlFromKonten) || defaultVideos[i % 2].url;
-        const ytId = extractYoutubeId(videoUrl);
-        const thumb = v.gambar
-          ? getImageSrc(v.gambar, defaultVideos[i % 2].thumbnail)
-          : ytId
-            ? `https://i.ytimg.com/vi/${ytId}/hqdefault.jpg`
-            : defaultVideos[i % 2].thumbnail;
-        const descText = cleanText.replace(/https?:\/\/\S+/g, '').trim() || defaultVideos[i % 2].desc;
-        return {
-          title: v.judul || defaultVideos[i % 2].title,
-          desc: descText,
-          url: videoUrl,
-          thumbnail: thumb,
-          footerLabel: i % 2 === 0 ? (strings?.regionalProfile || 'Profil Daerah') : (strings?.exploreVillage || 'Jelajah Desa'),
-          footerColor: i % 2 === 0 ? 'text-[#D97706]' : 'text-[#059669]',
-        };
-      })
-    : defaultVideos;
+  const videoCards = videos.map((v, i) => {
+    const cleanText = String(v.konten || '').replace(/<[^>]+>/g, '').trim();
+    const urlFromKonten = cleanText.match(/https?:\/\/\S+/)?.[0] || '';
+    const videoUrl = (v.file_pdf && /^https?:\/\//i.test(v.file_pdf) ? v.file_pdf : urlFromKonten) || '';
+    const ytId = extractYoutubeId(videoUrl);
+    const ytThumb = ytId ? `https://i.ytimg.com/vi/${ytId}/hqdefault.jpg` : '';
+    const thumb = v.gambar ? getImageSrc(v.gambar, ytThumb) : ytThumb;
+    const descText = cleanText.replace(/https?:\/\/\S+/g, '').trim();
+    const isDesa = v.label === 'Jelajah Desa' || (!v.label && /desa/i.test(v.judul || ''));
+    return {
+      id: v.id || i,
+      title: v.judul || 'Video Dokumentasi',
+      desc: descText,
+      url: videoUrl,
+      thumbnail: thumb,
+      footerLabel: isDesa ? (strings?.exploreVillage || 'Jelajah Desa') : (strings?.regionalProfile || 'Profil Daerah'),
+      footerColor: isDesa ? 'text-[#059669]' : 'text-[#D97706]',
+    };
+  });
 
   return (
     <section data-tour="home-stats-video" className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch w-full">
@@ -463,47 +439,67 @@ const StatisticsAndVideosSection = ({ stats, videos = [], strings, isEn }) => {
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          {videoCards.map((vid, idx) => (
-            <article key={idx} className="flex flex-col rounded-xl overflow-hidden border border-[#F1F5F9] bg-white group">
-              <div className="relative h-44 bg-slate-900 overflow-hidden">
-                <img decoding="async"
-                  src={vid.thumbnail}
-                  alt={vid.title}
-                  loading="lazy"
-                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 opacity-90"
-                />
-                <div className="absolute inset-0 bg-black/25" />
-                <a
-                  href={vid.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={`Putar ${vid.title}`}
-                  className="absolute inset-0 flex items-center justify-center"
-                >
-                  <div className="w-12 h-10 rounded-xl bg-[#DC2626] hover:scale-110 transition-transform shadow-lg flex items-center justify-center text-white">
-                    <Play className="w-4 h-4 fill-white ml-0.5" />
-                  </div>
-                </a>
-              </div>
-              <div className="p-3.5 flex flex-col justify-between flex-1 gap-2">
-                <h4 className="font-bold text-[#1E293B] text-sm leading-snug line-clamp-1">
-                  {vid.title}
-                </h4>
-                <p className="text-[#64748B] text-xs line-clamp-2">
-                  {vid.desc}
-                </p>
-                <div className="flex items-center justify-between pt-2 border-t border-slate-100 text-xs">
-                  <span className={`font-bold flex items-center gap-1 ${vid.footerColor}`}>
-                    <MapPin className="w-3.5 h-3.5" />
-                    {vid.footerLabel}
-                  </span>
-                  <span className="px-1.5 py-0.5 rounded bg-[#EF4444] text-white font-bold text-[10px]">
-                    YouTube
-                  </span>
+          {loading && videoCards.length === 0 ? (
+            [0, 1].map((idx) => (
+              <div key={idx} className="rounded-xl border border-[#F1F5F9] bg-slate-50 h-72 animate-pulse" />
+            ))
+          ) : videoCards.length === 0 ? (
+            <div className="sm:col-span-2 rounded-xl border border-dashed border-slate-200 bg-slate-50/70 p-8 text-center text-sm text-slate-500">
+              {isEn ? 'No homepage videos have been added yet.' : 'Belum ada video beranda yang ditambahkan.'}
+            </div>
+          ) : (
+            videoCards.map((vid, idx) => (
+              <article key={vid.id || idx} className="flex flex-col rounded-xl overflow-hidden border border-[#F1F5F9] bg-white group">
+                <div className="relative h-44 bg-slate-900 overflow-hidden">
+                  {vid.thumbnail && (
+                    <img decoding="async"
+                      src={vid.thumbnail}
+                      alt={vid.title}
+                      loading="lazy"
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 opacity-90"
+                    />
+                  )}
+                  <div className="absolute inset-0 bg-black/25" />
+                  {vid.url ? (
+                    <a
+                      href={vid.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`Putar ${vid.title}`}
+                      className="absolute inset-0 flex items-center justify-center"
+                    >
+                      <div className="w-12 h-10 rounded-xl bg-[#DC2626] hover:scale-110 transition-transform shadow-lg flex items-center justify-center text-white">
+                        <Play className="w-4 h-4 fill-white ml-0.5" />
+                      </div>
+                    </a>
+                  ) : (
+                    <div className="absolute inset-0 flex items-center justify-center">
+                      <div className="w-12 h-10 rounded-xl bg-[#DC2626] opacity-75 shadow-lg flex items-center justify-center text-white">
+                        <Play className="w-4 h-4 fill-white ml-0.5" />
+                      </div>
+                    </div>
+                  )}
                 </div>
-              </div>
-            </article>
-          ))}
+                <div className="p-3.5 flex flex-col justify-between flex-1 gap-2">
+                  <h4 className="font-bold text-[#1E293B] text-sm leading-snug line-clamp-1">
+                    {vid.title}
+                  </h4>
+                  <p className="text-[#64748B] text-xs line-clamp-2">
+                    {vid.desc || (isEn ? 'Watch tourism documentation on YouTube.' : 'Tonton dokumentasi pariwisata langsung di YouTube.')}
+                  </p>
+                  <div className="flex items-center justify-between pt-2 border-t border-slate-100 text-xs">
+                    <span className={`font-bold flex items-center gap-1 ${vid.footerColor}`}>
+                      <MapPin className="w-3.5 h-3.5" />
+                      {vid.footerLabel}
+                    </span>
+                    <span className="px-1.5 py-0.5 rounded bg-[#EF4444] text-white font-bold text-[10px]">
+                      YouTube
+                    </span>
+                  </div>
+                </div>
+              </article>
+            ))
+          )}
         </div>
       </div>
     </section>
@@ -563,7 +559,7 @@ const Home = () => {
       <div className="max-w-7xl mx-auto px-4 md:px-8 py-8 md:py-10 flex flex-col gap-10">
         <LatestNewsSection berita={berita} loading={loading} strings={strings} isEn={isEn} />
         <AgendaAndIKMSection strings={strings} isEn={isEn} />
-        <StatisticsAndVideosSection stats={stats} videos={videos} strings={strings} isEn={isEn} />
+        <StatisticsAndVideosSection stats={stats} videos={videos} loading={loading} strings={strings} isEn={isEn} />
       </div>
     </>
   );
