@@ -210,8 +210,7 @@ export const Navbar = ({ onToggleMobile, language: propLanguage, setLanguage: pr
   const [scrolled, setScrolled] = useState(false);
   const location = useLocation();
   const navRef = useRef(null);
-  const isHome = location.pathname === '/';
-  const light = !isOriginal || (isHome && !scrolled);
+  const light = true;
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 40);
@@ -265,23 +264,11 @@ export const Navbar = ({ onToggleMobile, language: propLanguage, setLanguage: pr
     <>
       <header
         ref={navRef}
-        className={
-          isOriginal
-            ? `fixed top-0 left-0 right-0 z-40 w-full flex justify-center transition-all duration-300 ${
-                light
-                  ? 'bg-white/10 backdrop-blur-xl backdrop-saturate-150 border-b border-white/20 shadow-[0_8px_32px_rgba(0,0,0,0.18)]'
-                  : 'bg-white/65 backdrop-blur-2xl backdrop-saturate-150 border-b border-white/60 shadow-[0_8px_32px_rgba(11,25,44,0.12)]'
-              }`
-            : 'sticky top-0 z-40 w-full flex justify-center transition-all duration-300 backdrop-blur-md border-b border-white/20 shadow-md'
-        }
-        style={
-          isOriginal
-            ? undefined
-            : {
-                background: 'var(--theme-gradient, linear-gradient(to right, #1F5BA6, #383087, #5C2180))',
-                opacity: 0.96
-              }
-        }
+        className="sticky top-0 z-40 w-full flex justify-center transition-all duration-300 backdrop-blur-md border-b border-white/20 shadow-md"
+        style={{
+          background: 'var(--theme-gradient, linear-gradient(to right, #1F5BA6, #383087, #5C2180))',
+          opacity: 0.96
+        }}
       >
         <div className="flex max-w-7xl h-20 items-center justify-between px-3 sm:px-4 md:px-6 w-full">
           {/* Logo */}

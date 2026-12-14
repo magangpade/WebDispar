@@ -41,7 +41,7 @@ export const MainLayout = ({ children, language, setLanguage }) => {
       )}
 
       {/* Konten Utama Full-Width di Laptop */}
-      <main className={`flex-1 w-full overflow-x-hidden ${isOriginal && !isHome ? 'pt-20' : ''}`}>
+      <main className="flex-1 w-full overflow-x-hidden">
         {children}
       </main>
 

@@ -1,13 +1,27 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, ExternalLink, Smartphone } from 'lucide-react';
-
-const SURVEY_URL = 'https://skm.go.id/share/instansi/bcab53cf-9864-4f53-b15b-3ff140a15e57/1';
+import { X, ArrowRight, Smartphone } from 'lucide-react';
+import QRCode from 'qrcode';
 
 export const SurveiKepuasan = ({ language = 'ID' }) => {
   const [isOpen, setIsOpen] = useState(false);
+  const [qrDataUrl, setQrDataUrl] = useState('');
   const modalRef = useRef(null);
+  const navigate = useNavigate();
   const isEn = language === 'EN';
+
+  // Generate QR Code dinamis mengarah langsung ke form SKM internal (/skm)
+  useEffect(() => {
+    const skmUrl = `${window.location.origin}/skm`;
+    QRCode.toDataURL(skmUrl, {
+      width: 280,
+      margin: 2,
+      color: { dark: '#0F172A', light: '#FFFFFF' },
+    })
+      .then((url) => setQrDataUrl(url))
+      .catch(() => {});
+  }, []);
 
   // Otomatis tampilkan popup setelah 2.5 detik jika baru pertama kali membuka website dalam sesi ini
   useEffect(() => {
@@ -44,8 +58,8 @@ export const SurveiKepuasan = ({ language = 'ID' }) => {
 
   const handleOpenSurvey = () => {
     sessionStorage.setItem('skm_survey_seen', 'true');
-    window.open(SURVEY_URL, '_blank', 'noopener,noreferrer');
     setIsOpen(false);
+    navigate('/skm');
   };
 
   return (
@@ -84,11 +98,15 @@ export const SurveiKepuasan = ({ language = 'ID' }) => {
                 {/* Kolom Kiri: QR Code Card */}
                 <div className="bg-[#F8FAFC] border border-slate-200/90 rounded-2xl p-4 flex flex-col items-center justify-center shrink-0 shadow-sm w-full md:w-48">
                   <div className="bg-white p-2 rounded-xl border border-slate-200/60 shadow-inner">
-                    <img loading="lazy" decoding="async"
-                      src="/images/qr-skm-dispar.png"
-                      alt="QR Code Survei Kepuasan Masyarakat Dispar Sulteng"
-                      className="w-36 h-36 sm:w-38 sm:h-38 object-contain rounded-lg"
-                    />
+                    {qrDataUrl ? (
+                      <img
+                        src={qrDataUrl}
+                        alt="QR Code Survei Kepuasan Masyarakat Dispar Sulteng"
+                        className="w-36 h-36 sm:w-38 sm:h-38 object-contain rounded-lg"
+                      />
+                    ) : (
+                      <div className="w-36 h-36 sm:w-38 sm:h-38 rounded-lg bg-slate-100 animate-pulse" />
+                    )}
                   </div>
                   <div className="flex items-center justify-center gap-1.5 mt-2.5 text-slate-500 text-[11px] font-medium text-center">
                     <Smartphone className="w-3.5 h-3.5 text-slate-600 shrink-0" />
@@ -118,7 +136,7 @@ export const SurveiKepuasan = ({ language = 'ID' }) => {
                     className="w-full mt-5 py-3 px-5 rounded-xl bg-[#2A374A] hover:bg-[#1E293B] active:scale-[0.98] text-white font-extrabold text-xs sm:text-sm uppercase tracking-wider text-center shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2 group cursor-pointer"
                   >
                     <span>{isEn ? 'CLICK HERE TO FILL OUT' : 'KLIK DI SINI UNTUK MENGISI'}</span>
-                    <ExternalLink className="w-4 h-4 text-slate-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+                    <ArrowRight className="w-4 h-4 text-slate-300 group-hover:translate-x-1 transition-transform" />
                   </button>
 
                   {/* Tombol Sekunder: Nanti Saja / Lewati */}

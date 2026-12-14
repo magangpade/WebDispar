@@ -51,6 +51,7 @@ const RekomendasiCerdas = lazy(() => import('./pages/InfoPariwisata/RekomendasiC
 // Lain
 const RencanaTerbit = lazy(() => import('./pages/RencanaTerbit'));
 const Lapor = lazy(() => import('./pages/Lapor'));
+const SurveiSKM = lazy(() => import('./pages/SKM/SurveiSKM'));
 
 // Admin (Lazy-loaded agar tidak membebani ukuran bundle halaman publik)
 const AdminLogin = lazy(() => import('./pages/Admin/Login'));
@@ -242,6 +243,7 @@ function App() {
         <Route path="/pengaduan" element={<Navigate to="/ppid/layanan-publik/prosedur-pengaduan" replace />} />
 
         <Route path="/" element={<Home language={language} />} />
+        <Route path="/skm" element={<SurveiSKM />} />
         <Route path="/berita" element={<Berita language={language} />} />
         <Route path="/berita/:slug" element={<BeritaDetail language={language} />} />
 

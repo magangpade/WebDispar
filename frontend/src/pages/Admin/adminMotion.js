@@ -55,42 +55,38 @@ export const BLUR = {
 export const getPageVariants = (reduce) => ({
   initial: reduce
     ? { opacity: 0 }
-    : { opacity: 0, y: 18, filter: BLUR.surface },
+    : { opacity: 0, y: 8 },
   animate: reduce
     ? { opacity: 1 }
     : {
         opacity: 1,
         y: 0,
-        filter: BLUR.none,
-        transition: { duration: 0.38, ease: EASE.out },
+        transition: { duration: 0.18, ease: EASE.out },
       },
   exit: reduce
     ? { opacity: 0 }
     : {
         opacity: 0,
-        y: -10,
-        filter: BLUR.surface,
-        transition: { duration: 0.18, ease: EASE.out },
+        transition: { duration: 0.1, ease: EASE.out },
       },
 });
 
-export const getStaggerContainer = (reduce, delay = 0.04) => ({
+export const getStaggerContainer = (reduce, delay = 0) => ({
   hidden: {},
   show: {
     transition: reduce
       ? { staggerChildren: 0 }
-      : { staggerChildren: 0.045, delayChildren: delay },
+      : { staggerChildren: 0.02, delayChildren: delay },
   },
 });
 
 export const getStaggerItem = (reduce) => ({
-  hidden: reduce ? { opacity: 0 } : { opacity: 0, y: 16, scale: 0.985 },
+  hidden: reduce ? { opacity: 0 } : { opacity: 0, y: 8 },
   show: reduce
-    ? { opacity: 1, transition: { duration: 0.15 } }
+    ? { opacity: 1, transition: { duration: 0.12 } }
     : {
         opacity: 1,
         y: 0,
-        scale: 1,
-        transition: SPRING.entrance,
+        transition: { duration: 0.18, ease: EASE.out },
       },
 });

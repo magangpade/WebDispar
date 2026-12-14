@@ -365,7 +365,7 @@ const Hero = () => {
   return (
     <section
       aria-label="Hero Banner"
-      className="relative w-full aspect-[12/5] min-h-[240px] sm:min-h-[290px] md:min-h-[360px] max-h-[800px] bg-slate-950 overflow-hidden flex items-center justify-center select-none"
+      className="relative w-full aspect-[12/5] min-h-[240px] sm:min-h-[290px] md:min-h-[360px] max-h-[800px] bg-[#0B192C] overflow-hidden flex items-center justify-center select-none"
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
     >
@@ -386,13 +386,17 @@ const Hero = () => {
               scale: { duration: 6, ease: 'easeOut' },
             }}
           >
-            <img
-              src="/images/slider/hero-banner-destinasi-2.jpg?v=4kultra"
-              alt="Destinasi Wisata Sulawesi Tengah - Patung Megalit Poso, Bukit Selena Palu, Danau Paisupok Banggai"
-              className="w-full h-full object-cover object-center"
-              style={{ imageRendering: 'high-quality', transform: 'translateZ(0)' }}
-              loading="eager"
-            />
+            <picture>
+              <source srcSet="/images/slider/hero-banner-destinasi-2.webp" type="image/webp" />
+              <img
+                src="/images/slider/hero-banner-destinasi-2.jpg"
+                alt="Destinasi Wisata Sulawesi Tengah - Patung Megalit Poso, Bukit Selena Palu, Danau Paisupok Banggai"
+                className="w-full h-full object-cover object-center"
+                loading="eager"
+                fetchPriority="high"
+                decoding="async"
+              />
+            </picture>
           </motion.div>
 
           {/* Scene 2 (TAMPIL KEDUA): Taman Nasional Lore Lindu, Air Terjun Saluopa Poso, & Kepulauan Tojo Una-Una */}
@@ -409,13 +413,16 @@ const Hero = () => {
               scale: { duration: 6, ease: 'easeOut' },
             }}
           >
-            <img
-              src="/images/slider/hero-banner-destinasi-1.jpg?v=4kultra"
-              alt="Destinasi Wisata Sulawesi Tengah - Taman Nasional Lore Lindu, Air Terjun Saluopa, Kepulauan Tojo Una-Una"
-              className="w-full h-full object-cover object-center"
-              style={{ imageRendering: 'high-quality', transform: 'translateZ(0)' }}
-              loading="eager"
-            />
+            <picture>
+              <source srcSet="/images/slider/hero-banner-destinasi-1.webp" type="image/webp" />
+              <img
+                src="/images/slider/hero-banner-destinasi-1.jpg"
+                alt="Destinasi Wisata Sulawesi Tengah - Taman Nasional Lore Lindu, Air Terjun Saluopa, Kepulauan Tojo Una-Una"
+                className="w-full h-full object-cover object-center"
+                loading="lazy"
+                decoding="async"
+              />
+            </picture>
           </motion.div>
 
           {/* Animated Welcome Text Overlay - Sejajar Presisi, Proporsional, Ultra-HD & Pure Letter-by-Letter Sweep */}
@@ -453,27 +460,40 @@ const Hero = () => {
           </div>
         </div>
       ) : (
-        /* Slides 1..8: Standard Slides */
+        /* Slides 1..8: Standard Banner Slides (Utuh & Responsif di semua device dengan ambient blur) */
         <AnimatePresence mode="sync">
           <motion.div
             key={current}
-            initial={{ opacity: 0, scale: 1.05 }}
-            animate={{ opacity: 1, scale: 1 }}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 1, ease: 'easeOut' }}
-            className="absolute inset-0"
+            transition={{ duration: 0.7, ease: 'easeOut' }}
+            className="absolute inset-0 bg-[#0B192C]"
           >
+            {/* Ambient blurred backdrop agar tetap full-bleed rapi tanpa memotong isi banner */}
+            <img
+              src={slide.image}
+              alt=""
+              aria-hidden="true"
+              className="absolute inset-0 w-full h-full object-cover scale-105 blur-md opacity-35 pointer-events-none"
+              onError={(e) => {
+                const fallback = slide.fallbackImage || '/slider/Slider.jpg';
+                if (!e.currentTarget.src.endsWith(fallback)) {
+                  e.currentTarget.src = fallback;
+                }
+              }}
+            />
             {slide.link && slide.link !== '#' ? (
               <a
                 href={slide.link}
                 target={slide.isExternal ? '_blank' : '_self'}
                 rel={slide.isExternal ? 'noopener noreferrer' : undefined}
-                className="block w-full h-full cursor-pointer"
+                className="relative z-10 flex items-center justify-center w-full h-full cursor-pointer"
               >
                 <img
                   src={slide.image}
                   alt={slide.alt}
-                  className="w-full h-full object-cover object-center"
+                  className="w-full h-full object-contain object-center"
                   loading="eager"
                   onError={(e) => {
                     const fallback = slide.fallbackImage || '/slider/Slider.jpg';
@@ -484,48 +504,50 @@ const Hero = () => {
                 />
               </a>
             ) : (
-              <img
-                src={slide.image}
-                alt={slide.alt}
-                className="w-full h-full object-cover object-center"
-                loading="eager"
-                onError={(e) => {
-                  const fallback = slide.fallbackImage || '/slider/Slider.jpg';
-                  if (!e.currentTarget.src.endsWith(fallback)) {
-                    e.currentTarget.src = fallback;
-                  }
-                }}
-              />
+              <div className="relative z-10 flex items-center justify-center w-full h-full">
+                <img
+                  src={slide.image}
+                  alt={slide.alt}
+                  className="w-full h-full object-contain object-center"
+                  loading="eager"
+                  onError={(e) => {
+                    const fallback = slide.fallbackImage || '/slider/Slider.jpg';
+                    if (!e.currentTarget.src.endsWith(fallback)) {
+                      e.currentTarget.src = fallback;
+                    }
+                  }}
+                />
+              </div>
             )}
           </motion.div>
         </AnimatePresence>
       )}
 
-      {/* Glass Navigation Arrows */}
+      {/* Glass Navigation Arrows (Kontras jelas di atas slide terang maupun gelap) */}
       <button
         onClick={prev}
         aria-label="Previous slide"
-        className="group z-20 absolute left-3 md:left-6 w-9 h-9 md:w-12 md:h-12 rounded-full flex items-center justify-center text-white bg-gradient-to-br from-white/25 to-white/5 hover:from-white/35 hover:to-white/10 border border-white/30 backdrop-blur-xl backdrop-saturate-150 shadow-[0_8px_32px_rgba(0,0,0,0.25),inset_0_1px_0_rgba(255,255,255,0.4)] hover:scale-110 active:scale-95 transition-all duration-300"
+        className="group z-20 absolute left-2 sm:left-4 md:left-6 w-8 h-8 sm:w-10 sm:h-10 md:w-11 md:h-11 rounded-full flex items-center justify-center text-white bg-black/40 hover:bg-black/65 border border-white/30 backdrop-blur-md shadow-lg hover:scale-105 active:scale-95 transition-all duration-200"
       >
-        <ChevronLeft className="w-5 h-5 md:w-6 md:h-6 drop-shadow-md transition-transform duration-300 group-hover:-translate-x-0.5" />
+        <ChevronLeft className="w-4 h-4 sm:w-5 sm:h-5 md:w-6 md:h-6 drop-shadow transition-transform duration-200 group-hover:-translate-x-0.5" />
       </button>
       <button
         onClick={next}
         aria-label="Next slide"
-        className="group z-20 absolute right-3 md:right-6 w-9 h-9 md:w-12 md:h-12 rounded-full flex items-center justify-center text-white bg-gradient-to-br from-white/25 to-white/5 hover:from-white/35 hover:to-white/10 border border-white/30 backdrop-blur-xl backdrop-saturate-150 shadow-[0_8px_32px_rgba(0,0,0,0.25),inset_0_1px_0_rgba(255,255,255,0.4)] hover:scale-110 active:scale-95 transition-all duration-300"
+        className="group z-20 absolute right-2 sm:right-4 md:right-6 w-8 h-8 sm:w-10 sm:h-10 md:w-11 md:h-11 rounded-full flex items-center justify-center text-white bg-black/40 hover:bg-black/65 border border-white/30 backdrop-blur-md shadow-lg hover:scale-105 active:scale-95 transition-all duration-200"
       >
-        <ChevronRight className="w-5 h-5 md:w-6 md:h-6 drop-shadow-md transition-transform duration-300 group-hover:translate-x-0.5" />
+        <ChevronRight className="w-4 h-4 sm:w-5 sm:h-5 md:w-6 md:h-6 drop-shadow transition-transform duration-200 group-hover:translate-x-0.5" />
       </button>
 
       {/* Slide Indicators (Dots) */}
-      <div className="z-20 absolute bottom-4 left-1/2 -translate-x-1/2 flex items-center gap-2 px-3 py-1.5 rounded-full bg-black/30 backdrop-blur-md border border-white/15">
+      <div className="z-20 absolute bottom-2 sm:bottom-3 left-1/2 -translate-x-1/2 flex items-center gap-1.5 sm:gap-2 px-2.5 py-1 rounded-full bg-black/45 backdrop-blur-md border border-white/15">
         {slides.map((s, idx) => (
           <button
             key={idx}
             onClick={() => setCurrent(idx)}
             aria-label={`Slide ${idx + 1}: ${s.title}`}
-            className={`h-2 rounded-full transition-all duration-300 ${
-              idx === current ? 'w-6 bg-amber-400' : 'w-2 bg-white/50 hover:bg-white/80'
+            className={`h-1.5 sm:h-2 rounded-full transition-all duration-300 ${
+              idx === current ? 'w-5 sm:w-6 bg-amber-400' : 'w-1.5 sm:w-2 bg-white/55 hover:bg-white/90'
             }`}
           />
         ))}

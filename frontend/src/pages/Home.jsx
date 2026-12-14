@@ -235,11 +235,11 @@ const AgendaAndIKMSection = ({ strings, isEn }) => {
           <img loading="lazy" decoding="async"
             src={IMAGES.calendarBanner}
             alt="Kalender Event Wisata Sulawesi Tengah"
-            className="absolute inset-0 w-full h-full object-cover filter blur-[2.5px] scale-105 group-hover:scale-110 transition-transform duration-700 select-none"
+            className="absolute inset-0 w-full h-full object-cover blur-[3px] scale-105 group-hover:scale-110 transition-transform duration-700 select-none"
           />
-          {/* Glassmorphic frosted layer - 100% uniform across the entire image (sama rata) */}
-          <div className="absolute inset-0 bg-white/40 backdrop-blur-[4px] pointer-events-none" />
-          <div className="absolute inset-0 bg-gradient-to-r from-white/70 via-white/35 to-transparent pointer-events-none" />
+          {/* Frosted layer ringan tanpa double-blur GPU */}
+          <div className="absolute inset-0 bg-white/55 pointer-events-none" />
+          <div className="absolute inset-0 bg-gradient-to-r from-white/75 via-white/35 to-transparent pointer-events-none" />
 
           <div className="relative z-10 flex items-center justify-between">
             <div className="flex items-center gap-2.5 bg-white/85 backdrop-blur-md px-3.5 py-1.5 rounded-xl border border-white/80 shadow-xs">

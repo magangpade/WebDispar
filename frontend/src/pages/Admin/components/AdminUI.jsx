@@ -343,7 +343,9 @@ export const AdminLayout = ({ children, drawerOpen = false }) => {
   useEffect(() => {
     document.body.classList.add('admin-active');
     return () => {
-      document.body.classList.remove('admin-active');
+      if (!window.location.pathname.startsWith('/portal-internal-dispar')) {
+        document.body.classList.remove('admin-active');
+      }
       document.body.classList.remove('drawer-open');
       document.body.classList.remove('drawer-animating');
     };
@@ -363,34 +365,41 @@ export const AdminLayout = ({ children, drawerOpen = false }) => {
 
   useEffect(() => {
     let active = true;
-    const fetchNotifs = async () => {
+    const fetchNotifs = async (force = false) => {
       if (!localStorage.getItem('token')) return;
+      const now = Date.now();
+      if (!force && window.__adminNotifsCache && now - window.__adminNotifsCache.ts < 20000) {
+        if (active) setNotifs(window.__adminNotifsCache.data);
+        return;
+      }
       try {
         const res = await api.get('/ppid/notifications');
         if (active && res.data) {
-          setNotifs({
+          const next = {
             pesan: Number(res.data.pesan || 0),
             permohonan: Number(res.data.permohonan || 0),
             keberatan: Number(res.data.keberatan || 0),
             survey: Number(res.data.survey || 0),
             ppidForms: Number(res.data.ppidForms || 0),
             total: Number(res.data.total || 0),
-          });
+          };
+          window.__adminNotifsCache = { ts: Date.now(), data: next };
+          setNotifs(next);
         }
       } catch {
         // Ignore network errors silently
       }
     };
-    fetchNotifs();
-    const interval = setInterval(fetchNotifs, 30000);
-    const onRefresh = () => fetchNotifs();
+    fetchNotifs(false);
+    const interval = setInterval(() => fetchNotifs(true), 30000);
+    const onRefresh = () => fetchNotifs(true);
     window.addEventListener(ADMIN_NOTIF_EVENT, onRefresh);
     return () => {
       active = false;
       clearInterval(interval);
       window.removeEventListener(ADMIN_NOTIF_EVENT, onRefresh);
     };
-  }, [location.pathname, location.search]);
+  }, []);
 
   useEffect(() => {
     const onKeyDown = (e) => {

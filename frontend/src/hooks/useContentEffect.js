@@ -1,37 +1,51 @@
 import { useEffect, useEffectEvent } from 'react';
 import { CONTENT_UPDATED, CONTENT_STORAGE_KEY } from '../services/contentUpdates';
 
-// Like useEffect, but re-read public content after a CMS save or returning to a tab.
-// Callers may return a cleanup function to cancel an older request.
+const FOCUS_COOLDOWN_MS = 60000;
+
+// Like useEffect, but re-read public content after a CMS save or returning to a tab (with 60s cooldown).
 export default function useContentEffect(effect, dependencies) {
   const readContent = useEffectEvent(effect);
   useEffect(() => {
     let cleanup;
     let timer;
+    let lastRunAt = 0;
+
     const run = () => {
+      lastRunAt = Date.now();
       cleanup?.();
       cleanup = readContent();
     };
-    const refresh = () => {
+
+    const refreshImmediate = () => {
       if (document.visibilityState === 'hidden') return;
       clearTimeout(timer);
       timer = setTimeout(run, 100);
     };
-    const onStorage = (event) => {
-      if (event.key === CONTENT_STORAGE_KEY) refresh();
+
+    const refreshOnFocus = () => {
+      if (document.visibilityState === 'hidden') return;
+      if (Date.now() - lastRunAt < FOCUS_COOLDOWN_MS) return;
+      clearTimeout(timer);
+      timer = setTimeout(run, 150);
     };
+
+    const onStorage = (event) => {
+      if (event.key === CONTENT_STORAGE_KEY) refreshImmediate();
+    };
+
     run();
-    window.addEventListener(CONTENT_UPDATED, refresh);
+    window.addEventListener(CONTENT_UPDATED, refreshImmediate);
     window.addEventListener('storage', onStorage);
-    window.addEventListener('focus', refresh);
-    document.addEventListener('visibilitychange', refresh);
+    window.addEventListener('focus', refreshOnFocus);
+    document.addEventListener('visibilitychange', refreshOnFocus);
     return () => {
       clearTimeout(timer);
       cleanup?.();
-      window.removeEventListener(CONTENT_UPDATED, refresh);
+      window.removeEventListener(CONTENT_UPDATED, refreshImmediate);
       window.removeEventListener('storage', onStorage);
-      window.removeEventListener('focus', refresh);
-      document.removeEventListener('visibilitychange', refresh);
+      window.removeEventListener('focus', refreshOnFocus);
+      document.removeEventListener('visibilitychange', refreshOnFocus);
     };
-  }, dependencies); // The caller supplies the dependencies of its data effect.
+  }, dependencies);
 }

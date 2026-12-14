@@ -7,12 +7,14 @@ import {
   Briefcase,
   Building,
   Calendar,
+  ExternalLink,
   FileText,
   Palette,
   Pencil,
   Plus,
-  Save,
+  RefreshCw,
   Search,
+  ShieldCheck,
   Trash2,
   Users,
 } from 'lucide-react';
@@ -78,9 +80,19 @@ const AdminInfoPariwisata = () => {
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
 
-  // IKM state
-  const [ikm, setIkm] = useState({ nilai: 89.444, predikat: 'SANGAT BAIK', unsur: [] });
-  const [savingIkm, setSavingIkm] = useState(false);
+  // IKM state (otomatis by system dari tabel skm_responden, read-only)
+  const [ikm, setIkm] = useState({
+    nilai: 0,
+    predikat: 'BELUM ADA RESPONDEN',
+    nilaiIpak: 0,
+    kepercayaanPusat: 0,
+    kepercayaanDaerah: 0,
+    totalResponden: 0,
+    tahun: new Date().getFullYear(),
+    unsur: [],
+    perLayanan: [],
+    recentResponden: [],
+  });
 
   // Drawer CRUD state
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -124,9 +136,16 @@ const AdminInfoPariwisata = () => {
       const res = await api.get(activeEndpoint);
       if (activeTab === 'ikm') {
         setIkm({
-          nilai: Number(res.data?.nilai ?? 89.444),
-          predikat: res.data?.predikat || 'SANGAT BAIK',
+          nilai: Number(res.data?.nilai ?? 0),
+          predikat: res.data?.predikat || 'BELUM ADA RESPONDEN',
+          nilaiIpak: Number(res.data?.nilaiIpak ?? 0),
+          kepercayaanPusat: Number(res.data?.kepercayaanPusat ?? 0),
+          kepercayaanDaerah: Number(res.data?.kepercayaanDaerah ?? 0),
+          totalResponden: Number(res.data?.totalResponden ?? 0),
+          tahun: res.data?.tahun || new Date().getFullYear(),
           unsur: Array.isArray(res.data?.unsur) ? res.data.unsur : [],
+          perLayanan: Array.isArray(res.data?.perLayanan) ? res.data.perLayanan : [],
+          recentResponden: Array.isArray(res.data?.recentResponden) ? res.data.recentResponden : [],
         });
         setRows([]);
       } else {
@@ -295,20 +314,6 @@ const AdminInfoPariwisata = () => {
     }
   };
 
-  const handleSaveIkm = async (e) => {
-    e.preventDefault();
-    setSavingIkm(true);
-    try {
-      const res = await api.put('/statistik/ikm', ikm);
-      setIkm(res.data.data);
-      showToast('Nilai IKM berhasil diperbarui');
-    } catch (err) {
-      showToast(err.response?.data?.message || 'Gagal memperbarui nilai IKM', 'error');
-    } finally {
-      setSavingIkm(false);
-    }
-  };
-
   return (
     <AdminLayout drawerOpen={drawerOpen}>
       <AdminPageShell>
@@ -358,64 +363,183 @@ const AdminInfoPariwisata = () => {
           )}
 
           {activeTab === 'ikm' ? (
-            <form onSubmit={handleSaveIkm} className="glass" style={{ padding: 20, borderRadius: 18 }}>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 16, marginBottom: 20 }}>
-                <div className="admin-d-field" style={{ margin: 0 }}>
-                  <label htmlFor="ikmNilai">Nilai IKM (0 - 100)</label>
-                  <input
-                    id="ikmNilai"
-                    type="number"
-                    step="0.001"
-                    min="0"
-                    max="100"
-                    value={ikm.nilai}
-                    onChange={(e) => setIkm((prev) => ({ ...prev, nilai: e.target.value }))}
-                    required
-                  />
+            <div className="glass" style={{ padding: 20, borderRadius: 18 }}>
+              {/* Banner Penjelasan By System */}
+              <div
+                style={{
+                  display: 'flex',
+                  flexWrap: 'wrap',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: 12,
+                  padding: '14px 16px',
+                  borderRadius: 14,
+                  background: 'rgba(16, 185, 129, 0.10)',
+                  border: '1px solid rgba(16, 185, 129, 0.28)',
+                  marginBottom: 20,
+                }}
+              >
+                <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                  <ShieldCheck size={20} style={{ color: '#059669', flexShrink: 0 }} />
+                  <div>
+                    <div style={{ fontWeight: 700, fontSize: 13, color: '#065F46' }}>
+                      Dihitung Otomatis By System (Mode Read-Only)
+                    </div>
+                    <div style={{ fontSize: 12, color: '#047857' }}>
+                      Nilai IKM dihitung langsung dari pengisian Survei Kepuasan Masyarakat (SKM) publik sesuai PermenPAN-RB No. 14/2017 dan tidak dapat diubah manual oleh admin.
+                    </div>
+                  </div>
                 </div>
-                <div className="admin-d-field" style={{ margin: 0 }}>
-                  <label htmlFor="ikmPredikat">Predikat Mutu</label>
-                  <select
-                    id="ikmPredikat"
-                    value={ikm.predikat}
-                    onChange={(e) => setIkm((prev) => ({ ...prev, predikat: e.target.value }))}
-                    required
+                <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                  <a
+                    href="/skm"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="admin-btn admin-btn-ghost"
+                    style={{ textDecoration: 'none' }}
                   >
-                    {['SANGAT BAIK', 'BAIK', 'KURANG BAIK', 'TIDAK BAIK'].map((predikat) => (
-                      <option key={predikat} value={predikat}>{predikat}</option>
-                    ))}
-                  </select>
+                    <ExternalLink className="ic-sm" />
+                    <span>Buka Form SKM</span>
+                  </a>
+                  <button
+                    type="button"
+                    onClick={loadData}
+                    disabled={loading}
+                    className="admin-btn admin-btn-amber"
+                  >
+                    <RefreshCw className="ic-sm" />
+                    <span>{loading ? 'Memuat...' : 'Muat Ulang Data'}</span>
+                  </button>
                 </div>
               </div>
 
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 12, marginBottom: 20 }}>
-                {ikm.unsur.map((u, idx) => (
-                  <div key={u.kode || idx} className="admin-d-field" style={{ margin: 0 }}>
-                    <label>{u.kode} — {u.nama}</label>
-                    <input
-                      type="number"
-                      min="0"
-                      step="any"
-                      required
-                      value={u.nilai}
-                      onChange={(e) => {
-                        const val = Number(e.target.value) || 0;
-                        setIkm((prev) => {
-                          const next = [...prev.unsur];
-                          next[idx] = { ...next[idx], nilai: val };
-                          return { ...prev, unsur: next };
-                        });
-                      }}
-                    />
+              {/* Ringkasan Utama */}
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 14, marginBottom: 22 }}>
+                <div style={{ padding: 16, borderRadius: 14, background: 'rgba(255,255,255,0.75)', border: '1px solid rgba(15,23,42,0.08)' }}>
+                  <div style={{ fontSize: 12, color: '#64748B', fontWeight: 600 }}>Nilai IKM Otomatis (0 - 100)</div>
+                  <div style={{ fontSize: 28, fontWeight: 800, color: '#0F172A', marginTop: 4 }}>
+                    {ikm.totalResponden > 0 ? Number(ikm.nilai).toFixed(2) : '0.00'}
+                  </div>
+                </div>
+                <div style={{ padding: 16, borderRadius: 14, background: 'rgba(255,255,255,0.75)', border: '1px solid rgba(15,23,42,0.08)' }}>
+                  <div style={{ fontSize: 12, color: '#64748B', fontWeight: 600 }}>Predikat Mutu Pelayanan</div>
+                  <div style={{ fontSize: 18, fontWeight: 800, color: '#059669', marginTop: 8 }}>
+                    {ikm.predikat}
+                  </div>
+                </div>
+                <div style={{ padding: 16, borderRadius: 14, background: 'rgba(255,255,255,0.75)', border: '1px solid rgba(15,23,42,0.08)' }}>
+                  <div style={{ fontSize: 12, color: '#64748B', fontWeight: 600 }}>Total Responden Masyarakat</div>
+                  <div style={{ fontSize: 28, fontWeight: 800, color: '#0F172A', marginTop: 4 }}>
+                    {ikm.totalResponden}
+                  </div>
+                </div>
+                <div style={{ padding: 16, borderRadius: 14, background: 'rgba(255,255,255,0.75)', border: '1px solid rgba(15,23,42,0.08)' }}>
+                  <div style={{ fontSize: 12, color: '#64748B', fontWeight: 600 }}>Indeks Anti-Korupsi (IPAK)</div>
+                  <div style={{ fontSize: 28, fontWeight: 800, color: '#0284C7', marginTop: 4 }}>
+                    {ikm.totalResponden > 0 ? Number(ikm.nilaiIpak).toFixed(2) : '0.00'}
+                  </div>
+                  {ikm.totalResponden > 0 && (
+                    <div style={{ fontSize: 11, color: '#64748B', marginTop: 2 }}>
+                      Kepercayaan Pusat: <strong>{ikm.kepercayaanPusat}/10</strong> · Daerah: <strong>{ikm.kepercayaanDaerah}/10</strong>
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              {/* Rekap per 4 Layanan Resmi */}
+              <h3 style={{ fontSize: 14, fontWeight: 700, color: '#0F172A', marginBottom: 10 }}>
+                Rekapitulasi per Jenis Layanan (4 Survei Resmi)
+              </h3>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 12, marginBottom: 22 }}>
+                {(ikm.perLayanan || []).map((lay) => (
+                  <div
+                    key={lay.slug}
+                    style={{
+                      padding: 14,
+                      borderRadius: 14,
+                      background: 'rgba(255,255,255,0.75)',
+                      border: '1px solid rgba(15,23,42,0.08)',
+                    }}
+                  >
+                    <div style={{ fontSize: 13, fontWeight: 700, color: '#0F172A' }}>{lay.judul}</div>
+                    <div style={{ fontSize: 11, color: '#64748B', marginTop: 2 }}>{lay.subjudul}</div>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 10, paddingTop: 8, borderTop: '1px solid rgba(15,23,42,0.06)' }}>
+                      <span style={{ fontSize: 12, color: '#475569', fontWeight: 600 }}>{lay.responden} responden</span>
+                      <span style={{ fontSize: 13, fontWeight: 800, color: lay.responden > 0 ? '#059669' : '#94A3B8' }}>
+                        {lay.responden > 0 ? `${Number(lay.nilai).toFixed(2)} (${lay.predikat})` : 'Belum ada data'}
+                      </span>
+                    </div>
                   </div>
                 ))}
               </div>
 
-              <button type="submit" disabled={savingIkm || loading} className="admin-btn admin-btn-amber">
-                <Save className="ic-sm" />
-                <span>{savingIkm ? 'Menyimpan...' : 'Simpan Perubahan IKM'}</span>
-              </button>
-            </form>
+              {/* Rincian 9 Unsur Pelayanan */}
+              <h3 style={{ fontSize: 14, fontWeight: 700, color: '#0F172A', marginBottom: 10 }}>
+                Rincian 9 Unsur Pelayanan (U1 - U9)
+              </h3>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 10, marginBottom: 22 }}>
+                {(ikm.unsur || []).map((u, idx) => (
+                  <div
+                    key={u.kode || idx}
+                    style={{
+                      padding: 12,
+                      borderRadius: 12,
+                      background: 'rgba(248,250,252,0.9)',
+                      border: '1px solid rgba(15,23,42,0.08)',
+                    }}
+                  >
+                    <div style={{ fontSize: 12, fontWeight: 700, color: '#334155' }}>
+                      {u.kode} — {u.nama}
+                    </div>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 6, fontSize: 12 }}>
+                      <span style={{ color: '#64748B' }}>NRR: <strong>{ikm.totalResponden > 0 ? Number(u.nrr).toFixed(3) : '-'}</strong></span>
+                      <span style={{ color: '#059669', fontWeight: 800 }}>
+                        {ikm.totalResponden > 0 ? `${Number(u.nilai).toFixed(2)}` : '-'}
+                      </span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              {/* Responden Terbaru */}
+              <h3 style={{ fontSize: 14, fontWeight: 700, color: '#0F172A', marginBottom: 10 }}>
+                Responden Terbaru ({(ikm.recentResponden || []).length})
+              </h3>
+              {(ikm.recentResponden || []).length === 0 ? (
+                <div style={{ padding: 20, borderRadius: 12, background: 'rgba(248,250,252,0.9)', textAlign: 'center', fontSize: 13, color: '#64748B' }}>
+                  Belum ada masyarakat yang mengisi Survei SKM. Silakan klik tombol <strong>Buka Form SKM</strong> atau scan QR Code di Beranda untuk mencoba mengisi survei.
+                </div>
+              ) : (
+                <div style={{ overflowX: 'auto' }}>
+                  <table className="admin-table" style={{ width: '100%' }}>
+                    <thead>
+                      <tr>
+                        <th>Tanggal</th>
+                        <th>Layanan</th>
+                        <th>Profil Responden</th>
+                        <th>Skor IKM</th>
+                        <th>Saran / Masukan</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {ikm.recentResponden.map((r) => (
+                        <tr key={r.id}>
+                          <td style={{ whiteSpace: 'nowrap' }}>{formatDateId(r.created_at)}</td>
+                          <td style={{ fontWeight: 600 }}>{r.nama_layanan}</td>
+                          <td style={{ fontSize: 12, color: '#475569' }}>
+                            {r.pendidikan}, {r.usia} thn ({r.pekerjaan})
+                          </td>
+                          <td style={{ fontWeight: 800, color: '#059669' }}>{Number(r.nilai_ikm).toFixed(2)}</td>
+                          <td style={{ fontSize: 12, color: '#334155', maxWidth: 260 }}>
+                            {r.saran || <span style={{ color: '#94A3B8' }}>-</span>}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </div>
           ) : (
             <>
               <div className="admin-toolbar" style={{ marginBottom: 16 }}>
